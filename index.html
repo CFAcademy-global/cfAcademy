@@ -43,24 +43,62 @@ html[data-course="zh"] { background: #1c0406; }
     </svg>
     <p class="sp-name"><span class="b">Collins</span> <span class="w">French</span> <span class="r">Academy</span></p>
     <div class="sp-bar" aria-hidden="true"><span></span></div>
-    <p class="sp-hello"><span class="fr">Bonjour</span><span class="zh" lang="zh-Hans">你好</span></p>
+    <p class="sp-hello"><span class="fr">Bonjour</span><span class="zh" lang="zh-Latn-pinyin">Nǐ hǎo</span></p>
   </div>
 </div>
 <script>
+/* Loader (CFA_LOADER). Shows at once when a page starts, when the visitor opens another page, and while a command runs
+   (switching course, creating an account, logging in or out, sending a suggestion). It hides when the work is finished. */
 (function () {
-  var s = document.getElementById('splash'), done = false;
-  function hide() {
-    if (done || !s) return; done = true;
-    setTimeout(function () { s.classList.add('is-done'); setTimeout(function () { s.hidden = true; }, 600); }, Math.max(0, 1000 - (Date.now() - window.__t0)));
+  var s = document.getElementById('splash'), timer = null, ready = false;
+  if (!s) { window.CFA_LOADER = { show: function () {}, hide: function () {}, run: function (w) { return Promise.resolve(typeof w === 'function' ? w() : w); } }; return; }
+  s._t = window.__t0 || Date.now();
+  function show() {
+    clearTimeout(timer);
+    s.style.transition = 'none'; s.hidden = false; s.classList.remove('is-done'); void s.offsetWidth; s.style.transition = '';
+    s._t = Date.now();
   }
-  if (document.readyState === 'complete') hide(); else window.addEventListener('load', hide);
-  setTimeout(hide, 6000);
+  function hide(min) {
+    clearTimeout(timer);
+    timer = setTimeout(function () { s.classList.add('is-done'); timer = setTimeout(function () { s.hidden = true; }, 600); }, Math.max(0, min - (Date.now() - s._t)));
+  }
+  window.CFA_LOADER = {
+    show: show,
+    hide: function () { hide(500); },
+    run: function (work, min) {
+      show();
+      var p; try { p = Promise.resolve(typeof work === 'function' ? work() : work); } catch (e) { p = Promise.reject(e); }
+      var done = function () { hide(min || 500); };
+      p.then(done, done);
+      return p;
+    }
+  };
+  /* first load */
+  function first() { ready = true; hide(1000); }
+  if (document.readyState === 'complete') first(); else window.addEventListener('load', first);
+  setTimeout(function () { if (!ready) { ready = true; hide(0); } }, 6000);
+  /* coming back with the browser Back button */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) hide(0); });
+  /* opening another page of the site: loader first, then the page opens */
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var h = a.getAttribute('href');
+    if (!h || h.charAt(0) === '#' || a.target === '_blank' || a.hasAttribute('download') || /^(mailto:|tel:|javascript:)/i.test(h)) return;
+    var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+    if (u.origin !== location.origin) return;
+    if (u.pathname === location.pathname && u.search === location.search && u.hash) return;
+    e.preventDefault(); show();
+    setTimeout(function () { location.href = u.href; }, 160);
+  });
 })();
 </script>
 <title>Collins French Academy</title>
-<meta name="claude:search" content="Website for Collins French Academy (CFA), an online French academy. The fixed header shows the wordmark Collins French Academy | CFA in flag order (blue, white, red), a light and dark theme button, and a menu row with Home, Experience, an Administration drop-down (registration and log in, contact, suggestions) and About. The home page covers the CFA experience, levels A1 to B2 and the learner community channels. Deep navy, red and white.">
+<meta name="claude:search" content="Collins French Academy (CFA), an online academy for French and Chinese (Simplified). Simple menu: Home, Courses, Community, Account, About. Home page with the CFA experience, levels A1 to C2 and HSK 1 to HSK 6, and a pointer to the learner community. Navy, red and white; yellow and red for the Chinese course.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
 <style>
 /* Layout: deep-navy page in French identity colours (blue, white, red). The header is one fixed block: wordmark row with the
    theme button, then a row of menu buttons. The header stays navy in both themes so the flag-colour wordmark always reads.
@@ -412,67 +450,52 @@ a.contact-row:focus-visible { outline: 3px solid var(--focus); outline-offset: -
   .brandbar .brand { font-size: clamp(.8rem, 4.2vw, 1.1rem); gap: .5em; }
   .mobile-menu:not([hidden]) { display: block; position: absolute; left: 0; right: 0; top: 100%; z-index: 25; background: var(--hdr-surface); border-bottom: 1px solid var(--hdr-line-strong); padding: .5rem max(16px, env(safe-area-inset-left, 0px)) 1rem; max-height: calc(100vh - 4.5rem); max-height: calc(100dvh - 4.5rem); overflow-y: auto; overscroll-behavior: contain; }
 }
-/* Hero: text left, animated academy card right (under the buttons on phones) */
+/* Hero: text left, academy card right (under the buttons on phones) */
 .hero { max-width: none; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
 .hero-text { min-width: 0; max-width: 40rem; }
 .hero h1 { margin-top: 0; font-size: clamp(2.7rem, 5.6vw, 4.3rem); }
 @media (max-width: 860px) { .hero { grid-template-columns: 1fr; gap: 2.25rem; } }
-.showcase { position: relative; overflow: hidden; min-width: 0; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); background: linear-gradient(165deg, var(--surface), var(--bg)); padding: 1.5rem 1.4rem 1.1rem; }
-.showcase::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, var(--flag-blue) 0 33.3%, #fff 33.3% 66.6%, var(--flag-red) 66.6%); }
+/* Academy card: flat, quiet, one simple cross-fade between slides. No background drawings, no pop-in effects. */
+.showcase { position: relative; overflow: hidden; min-width: 0; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); padding: 1.5rem 1.4rem 1.2rem; }
+.showcase::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--flag-blue) 0 33.3%, var(--ink) 33.3% 66.6%, var(--flag-red) 66.6%); }
 .sc-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
 .sc-title { font: 700 .74rem var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--red-text); }
 .sc-dots { display: flex; }
 .sc-dot { width: 30px; height: 30px; padding: 0; background: none; border: 0; cursor: pointer; display: grid; place-items: center; }
-.sc-dot::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--line-strong); transition: width .25s ease, background .25s ease; }
-.sc-dot[aria-current="true"]::before { width: 22px; background: var(--red); }
-.sc-stage { position: relative; height: 16rem; }
-.sc-slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: .55rem; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease, visibility 0s linear .5s; }
-.sc-slide.is-active { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.sc-dot::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--line-strong); transition: background .3s ease; }
+.sc-dot[aria-current="true"]::before { background: var(--red); }
+.sc-stage { position: relative; height: 15.5rem; }
+.sc-slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: .7rem; opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s linear .4s; }
+.sc-slide.is-active { opacity: 1; visibility: visible; transition-delay: 0s; }
 .sc-big { font-size: clamp(2.4rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; color: var(--gold, var(--red-text)); }
 .sc-sub { color: var(--muted); font-size: .95rem; }
 .sc-kicker { font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; }
-.sc-chat { display: grid; gap: .55rem; margin-top: .4rem; }
-.bubble { max-width: 90%; padding: .6rem .9rem; border-radius: 14px; font-weight: 600; font-size: .95rem; line-height: 1.35; }
+.sc-chat { display: grid; gap: .55rem; margin-top: .3rem; }
+.bubble { max-width: 90%; padding: .6rem .9rem; border-radius: 12px; font-weight: 600; font-size: .95rem; line-height: 1.35; }
 .bubble small { display: block; font-weight: 500; font-size: .78rem; opacity: .75; margin-top: .1rem; }
-.b-l { justify-self: start; background: var(--bg); border: 1px solid var(--line-strong); border-bottom-left-radius: 4px; }
-.b-r { justify-self: end; background: var(--red); color: #fff; border-bottom-right-radius: 4px; }
-.sc-slide.is-active .b-l { animation: sc-pop .5s .25s both; }
-.sc-slide.is-active .b-r { animation: sc-pop .5s 1.1s both; }
-@keyframes sc-pop { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+.b-l { justify-self: start; background: var(--bg); border: 1px solid var(--line-strong); }
+.b-r { justify-self: end; background: var(--red); color: #fff; }
 .sc-chips { list-style: none; margin: .2rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 .sc-chips li { padding: .42rem .8rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--bg); font-weight: 600; font-size: .9rem; }
-.sc-chips small { color: var(--muted); font-weight: 500; margin-left: .2rem; }
-.sc-slide.is-active .sc-chips li { animation: sc-pop .45s both; }
-.sc-chips li:nth-child(1) { animation-delay: .1s; } .sc-chips li:nth-child(2) { animation-delay: .25s; } .sc-chips li:nth-child(3) { animation-delay: .4s; }
-.sc-chips li:nth-child(4) { animation-delay: .55s; } .sc-chips li:nth-child(5) { animation-delay: .7s; } .sc-chips li:nth-child(6) { animation-delay: .85s; }
-.sc-bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: .5rem; }
-.sc-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--flag-blue), var(--red)); transform-origin: left; transform: scaleX(0); }
-.sc-slide.is-active .sc-bar span { animation: sc-fill 2.6s .3s ease-out forwards; }
-@keyframes sc-fill { to { transform: scaleX(1); } }
-.sc-steps { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; }
-.sc-steps b { display: block; font-size: 1.05rem; font-weight: 800; }
-.sc-steps small { display: block; color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; }
-.sc-slide.is-active .sc-steps li { animation: sc-pop .45s both; }
-.sc-steps li:nth-child(1) { animation-delay: .35s; } .sc-steps li:nth-child(2) { animation-delay: .85s; } .sc-steps li:nth-child(3) { animation-delay: 1.35s; } .sc-steps li:nth-child(4) { animation-delay: 1.85s; }
+.sc-motto { font-weight: 700; font-size: .95rem; letter-spacing: .01em; color: var(--gold, var(--red-text)); }
+/* Stairs: the levels themselves are the steps, A1 to C2 (HSK 1 to HSK 6 for Chinese) */
+.sc-stairs, .sc-groups { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.sc-stairs { align-items: end; margin-top: .25rem; }
+.sc-stairs li { height: var(--h); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: .05rem; padding-top: .45rem; background: var(--bg); border: 1px solid var(--line-strong); border-top: 3px solid var(--st); border-radius: 6px 6px 0 0; font-weight: 800; line-height: 1.1; min-width: 0; }
+.sc-stairs li span { font-size: 1rem; letter-spacing: -.01em; }
+.sc-stairs li small { font-size: .6rem; font-weight: 700; letter-spacing: .1em; color: var(--muted); }
+.sc-groups { margin-top: .1rem; }
+.sc-groups span { grid-column: span 2; padding-top: .4rem; border-top: 2px solid var(--st); font: 600 .72rem var(--font); color: var(--muted); text-align: center; }
+.g-a { --st: var(--flag-blue); } .g-b { --st: var(--ink); } .g-c { --st: var(--flag-red); }
+:root[data-course="zh"] .only-fr, :root:not([data-course="zh"]) .only-zh { display: none; }
 .sc-rows { list-style: none; margin: .2rem 0 0; padding: 0; display: grid; gap: .55rem; }
 .sc-rows li { display: flex; align-items: center; gap: .8rem; padding: .55rem .8rem; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
-.sc-ico { flex: none; width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; background: var(--red); color: #fff; }
+.sc-ico { flex: none; width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; border: 1px solid var(--line-strong); color: var(--red-text); }
 .sc-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sc-rows strong { display: block; font-size: .95rem; line-height: 1.25; }
 .sc-rows small { display: block; color: var(--muted); font-size: .82rem; line-height: 1.35; }
-.sc-slide.is-active .sc-rows li { animation: sc-pop .45s both; }
-.sc-rows li:nth-child(1) { animation-delay: .15s; } .sc-rows li:nth-child(2) { animation-delay: .45s; } .sc-rows li:nth-child(3) { animation-delay: .75s; }
-/* Card backgrounds: one quiet line illustration per slide, faded in behind the text */
-.sc-scenes { position: absolute; inset: 0; z-index: 0; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 15%, #000 70%); mask-image: linear-gradient(90deg, transparent 15%, #000 70%); }
-.sc-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; color: var(--ink); fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .6s ease; }
-.sc-scene.is-active { opacity: .15; }
-.sc-scene.for-zh { display: none; }
-:root[data-course="zh"] .sc-scene.for-zh { display: block; }
-:root[data-course="zh"] .sc-scene.for-fr { display: none; }
-.sc-head, .sc-stage { position: relative; z-index: 1; }
-.sc-motto { font-weight: 700; font-size: .95rem; letter-spacing: .01em; color: var(--gold, var(--red-text)); }
-@media (max-width: 520px) { .sc-stage { height: 17rem; } .showcase { padding: 1.4rem 1.1rem 1rem; } }
-@media (prefers-reduced-motion: reduce) { .sc-slide, .sc-slide *, .sc-dot::before, .sc-scene { transition: none !important; animation: none !important; } .sc-bar span { transform: none; } }
+@media (max-width: 520px) { .sc-stage { height: 16.5rem; } .showcase { padding: 1.4rem 1.1rem 1rem; } }
+@media (prefers-reduced-motion: reduce) { .sc-slide, .sc-dot::before { transition: none !important; } }
 /* Header and footer stay pinned. The footer is a fixed bar; copyright and slogan scroll right to left without a break. */
 body { padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px)); }
 .site-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--hdr-bg); border-top: 1px solid var(--hdr-line); color: var(--hdr-ink); padding-block: .7rem; padding-bottom: calc(.7rem + env(safe-area-inset-bottom, 0px)); overflow: hidden; }
@@ -512,6 +535,44 @@ p, li { text-wrap: pretty; }
 :root[data-course="zh"] .hero h1 span.alt-b, :root[data-course="zh"] .page-head h1 span.alt-b { color: var(--gold); }
 .hero h1 span.alt-b, .page-head h1 span.alt-b { color: var(--muted); }
 @media (max-width: 520px) { .brand { font-size: .9rem; } .tools { gap: .35rem; } .tbtn.cbtn svg { display: none; } }
+/* Clickable cards: the whole card opens the courses page */
+a.card { color: inherit; text-decoration: none; transition: border-color .15s ease, transform .15s ease; }
+a.card:hover { border-color: var(--ink); }
+a.card:active { transform: scale(.99); }
+a.card:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.tagrow { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.more { font: 700 .88rem var(--font); letter-spacing: 0; color: var(--red-text); display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.more::after { content: "\2192"; display: inline-block; transition: transform .15s ease; }
+a.card:hover .more::after, a.card:focus-visible .more::after { transform: translateX(4px); }
+@media (hover: none) { a.card:hover { border-color: var(--line); } }
+.cards.levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 860px) { .cards.levels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .cards.levels { grid-template-columns: 1fr; } }
+.lv-c .code-lv { color: var(--red-text); }
+.menu a[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+.mm-link[aria-current="page"] { background: var(--hdr-bg); }
+.mm-link[aria-current="page"] strong::after { content: " \2022"; color: var(--flag-red); }
+/* Standard components: the same buttons, pills and cards on every page */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: .65rem 1.3rem; border-radius: 8px; font: 600 .95rem var(--font); text-align: center; text-decoration: none; }
+.btn svg { margin-left: 0; }
+.btn-sm { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: .5rem .9rem; border: 1px solid var(--line-strong); border-radius: 8px; background: none; color: var(--ink); font: 600 .85rem var(--font); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.btn-sm:hover { border-color: var(--ink); }
+.copy { min-height: 40px; }
+.pill { display: inline-flex; align-items: center; font: 600 .72rem var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 999px; padding: .25rem .7rem; white-space: nowrap; }
+.card { display: flex; flex-direction: column; gap: .7rem; min-width: 0; padding: clamp(1.1rem, 3vw, 1.6rem); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.cards { grid-auto-rows: 1fr; }
+@media (max-width: 520px) { .btn-sm { min-height: 44px; } }
+/* Animation card: every step, row and button is a real link */
+.sc-stage { height: 17rem; }
+@media (max-width: 520px) { .sc-stage { height: 18rem; } }
+.sc-link { align-self: flex-start; margin-top: .3rem; }
+.sc-stairs li { padding-top: 0; }
+.sc-stairs li a { display: flex; flex-direction: column; align-items: center; gap: .05rem; width: 100%; height: 100%; padding-top: .45rem; color: inherit; text-decoration: none; border-radius: 3px 3px 0 0; }
+.sc-stairs li a:hover { background: var(--surface); }
+.sc-rows li { display: block; padding: 0; border: 0; background: none; }
+.sc-row { display: flex; align-items: center; gap: .8rem; min-height: 44px; padding: .5rem .8rem; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: inherit; text-decoration: none; }
+.sc-row:hover { border-color: var(--ink); }
+.showcase a:focus-visible, .showcase button:focus-visible { outline-offset: -3px; }
 </style>
 <script>
 /* Apply a saved theme before the page paints */
@@ -545,17 +606,13 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       </button>
     </div>
   </div>
-  <!-- Phone menu: every button of the header in one panel, opened by the three dots -->
+  <!-- Phone menu: the same five links as the menu row, then course and theme -->
   <div class="mobile-menu" id="mobile-menu" hidden>
-    <a class="mm-link" href="#home"><strong>Home</strong></a>
-    <p class="mm-group">Experience</p>
-    <a class="mm-link mm-sub" href="#experience"><strong>CFA Experience</strong><small>Courses, culture and daily inspiration</small></a>
-    <a class="mm-link mm-sub" href="#community"><strong>Learner Community</strong><small>WhatsApp group and channel, TikTok, Facebook</small></a>
-    <p class="mm-group">Administration</p>
-    <a class="mm-link mm-sub" href="administration.html#access"><strong>Registration and log in</strong><small>Create an account, log in or log out</small></a>
-    <a class="mm-link mm-sub" href="administration.html#contact"><strong>Contact</strong><small>WhatsApp, phone and email</small></a>
-    <a class="mm-link mm-sub" href="administration.html#suggestions"><strong>Suggestions</strong><small>Share an idea with the team</small></a>
-    <a class="mm-link" href="about.html"><strong>About</strong></a>
+    <a class="mm-link" href="#home" aria-current="page"><strong>Home</strong><small>Start here</small></a>
+    <a class="mm-link" href="courses.html"><strong>Courses</strong><small>Levels, topics and your plan</small></a>
+    <a class="mm-link" href="community.html"><strong>Community</strong><small>WhatsApp group and channel</small></a>
+    <a class="mm-link" href="administration.html"><strong>Account</strong><small>Register, log in, contact, suggestions</small></a>
+    <a class="mm-link" href="about.html"><strong>About</strong><small>The academy and its method</small></a>
     <p class="mm-group">Settings</p>
     <div class="mm-settings">
       <button class="mm-set" id="m-course" type="button"><span class="mm-set-l">Course</span><span class="mm-set-v">FR</span></button>
@@ -565,27 +622,9 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   <nav aria-label="Main navigation">
     <div class="wrap menu-row">
       <a class="mbtn" href="#home" aria-current="page">Home</a>
-      <div class="has-menu">
-        <button class="mbtn" type="button" aria-expanded="false" aria-controls="dd-exp" aria-haspopup="true" data-dd="dd-exp">
-          Experience
-          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <ul class="menu" id="dd-exp" hidden>
-          <li><a href="#experience"><strong>CFA Experience</strong><small>Courses, culture and daily inspiration</small></a></li>
-          <li><a href="#community"><strong>Learner Community</strong><small>WhatsApp group and channel, TikTok, Facebook</small></a></li>
-        </ul>
-      </div>
-      <div class="has-menu">
-        <button class="mbtn" type="button" aria-expanded="false" aria-controls="dd-adm" aria-haspopup="true" data-dd="dd-adm">
-          Administration
-          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <ul class="menu" id="dd-adm" hidden>
-          <li><a href="administration.html#access"><strong>Registration and log in</strong><small>Create an account, log in or log out</small></a></li>
-          <li><a href="administration.html#contact"><strong>Contact</strong><small>WhatsApp, phone and email</small></a></li>
-          <li><a href="administration.html#suggestions"><strong>Suggestions</strong><small>Share an idea with the team</small></a></li>
-        </ul>
-      </div>
+      <a class="mbtn" href="courses.html">Courses</a>
+      <a class="mbtn" href="community.html">Community</a>
+      <a class="mbtn" href="administration.html">Account</a>
       <a class="mbtn" href="about.html">About</a>
     </div>
   </nav>
@@ -596,30 +635,16 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   <div class="hero" id="home">
     <div class="hero-text">
     <h1 data-c="hero-h1">French, <span>made simple.</span></h1>
-    <p class="lead" data-c="hero-lead">Welcome to Collins French Academy, the complete online academy to learn, practise and live French step by step, from discovery to independence.</p>
+    <p class="lead">Start at your own level and learn at your own pace, from your phone or your computer.</p>
     <div class="cta">
-      <div class="has-menu">
-        <button class="btn btn-red" type="button" aria-expanded="false" aria-controls="dd-course" aria-haspopup="true" data-dd="dd-course">Choose course <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
-        <ul class="menu" id="dd-course" hidden>
-          <li><a href="#experience" data-course="fr"><strong>French</strong><small>From A1 to B2</small></a></li>
-          <li><a href="#experience" data-course="zh"><strong>Chinese (Simplified)</strong><small>From HSK 1 to HSK 4</small></a></li>
-        </ul>
-      </div>
-      <a class="btn btn-line" href="#community">Join the community</a>
+      <a class="btn btn-red" href="administration.html#access">Create your account</a>
+      <a class="btn btn-line" href="courses.html">Explore courses</a>
     </div>
     </div>
-    <!-- Animated academy card: follows the chosen course (text comes from the data-c keys) -->
+    <!-- Academy card: five calm slides, simple cross-fade, no background drawings (text comes from the data-c keys) -->
     <aside class="showcase" id="showcase" aria-roledescription="carousel" aria-label="Academy preview">
-    <div class="sc-scenes" aria-hidden="true">
-      <svg class="sc-scene" data-slide="0" viewBox="0 0 400 300" preserveAspectRatio="xMaxYMax meet"><rect x="200" y="40" width="150" height="70" rx="22"/><path d="M235 110l-12 24 34-24"/><path d="M225 68h80M225 88h50"/><rect x="250" y="150" width="120" height="60" rx="20"/><path d="M340 210l10 20-28-20"/><path d="M275 174h70M275 192h40"/></svg>
-      <svg class="sc-scene for-fr" data-slide="1" viewBox="0 0 400 300" preserveAspectRatio="xMaxYMax meet"><path d="M270 40L262 120 248 180 228 280M270 40l8 80 14 60 20 100M257 120h26M243 180h54M257 120l40 60M283 120l-40 60M241 280q29-60 58 0M150 280h240M270 40v-12"/></svg>
-      <svg class="sc-scene for-zh" data-slide="1" viewBox="0 0 400 300" preserveAspectRatio="xMaxYMax meet"><path d="M270 84V50M244 100h14l4-16h16l4 16h14M258 100v40M282 100v40M228 156h18l6-16h36l6 16h18M254 156v40M286 156v40M218 212h20l8-16h48l8 16h20M248 212v56M292 212v56M150 280h240"/><circle cx="270" cy="46" r="4"/></svg>
-      <svg class="sc-scene" data-slide="2" viewBox="0 0 400 300" preserveAspectRatio="xMaxYMax meet"><path d="M120 280V240h60V200h60V160h60V120h60V280"/><path d="M330 120V70M330 70l30 12-30 12"/><path d="M150 280h240"/></svg>
-      <svg class="sc-scene" data-slide="3" viewBox="0 0 400 300" preserveAspectRatio="xMaxYMax meet"><g transform="translate(250 150) scale(1.15)"><circle cx="0" cy="0" r="14"/><path d="M-26 40c0-14 12-26 26-26s26 12 26 26"/></g><g transform="translate(190 190) scale(0.95)"><circle cx="0" cy="0" r="14"/><path d="M-26 40c0-14 12-26 26-26s26 12 26 26"/></g><g transform="translate(310 190) scale(0.95)"><circle cx="0" cy="0" r="14"/><path d="M-26 40c0-14 12-26 26-26s26 12 26 26"/></g><g transform="translate(140 230) scale(0.8)"><circle cx="0" cy="0" r="14"/><path d="M-26 40c0-14 12-26 26-26s26 12 26 26"/></g><g transform="translate(360 230) scale(0.8)"><circle cx="0" cy="0" r="14"/><path d="M-26 40c0-14 12-26 26-26s26 12 26 26"/></g><path d="M120 275H380"/></svg>
-      <svg class="sc-scene" data-slide="4" viewBox="0 0 400 300" preserveAspectRatio="xMaxYMax meet"><rect x="215" y="60" width="110" height="135" rx="12"/><path d="M237 100h66M237 124h66M237 148h40"/><path d="M237 174l10 10 20-22"/><rect x="280" y="205" width="110" height="70" rx="10"/><path d="M280 217l55 36 55-36"/></svg>
-    </div>
       <div class="sc-head">
-        <span class="sc-title" id="sc-title">Say hello</span>
+        <span class="sc-title" id="sc-title">Welcome</span>
         <div class="sc-dots">
           <button class="sc-dot" type="button" aria-label="Show slide 1"></button>
           <button class="sc-dot" type="button" aria-label="Show slide 2"></button>
@@ -629,43 +654,54 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
         </div>
       </div>
       <div class="sc-stage">
-        <div class="sc-slide is-active" data-title="Say hello">
+        <div class="sc-slide is-active" data-title="Welcome">
           <p class="sc-big" data-c="sc-hello">Bonjour</p>
           <p class="sc-sub" data-c="sc-hello-sub">Hello</p>
           <div class="sc-chat">
             <p class="bubble b-l" data-c="sc-b1">Bonjour, je m'appelle Lyna.<small>Hello, my name is Lyna.</small></p>
             <p class="bubble b-r" data-c="sc-b2">Enchantée !<small>Nice to meet you!</small></p>
           </div>
+          <a class="btn-sm sc-link" href="courses.html">Start learning</a>
         </div>
         <div class="sc-slide" data-title="Culture" aria-hidden="true">
           <p class="sc-kicker" data-c="sc-cult-k">The French-speaking world</p>
           <ul class="sc-chips" data-c="sc-cities"><li>Paris</li><li>Montréal</li><li>Dakar</li><li>Abidjan</li><li>Brussels</li><li>Geneva</li></ul>
-          <p class="sc-motto" data-c="sc-cult-s">Apprendre, Découvrir, S'amuser, S'inspirer</p>
+          <a class="btn-sm sc-link" href="courses.html?exp=discover">Explore culture</a>
         </div>
         <div class="sc-slide" data-title="Your path" aria-hidden="true">
-          <p class="sc-kicker">Four levels, one step at a time</p>
-          <div class="sc-bar"><span></span></div>
-          <ol class="sc-steps">
-            <li><b data-c="lv-c1">A1</b><small>Discovery</small></li>
-            <li><b data-c="lv-c2">A2</b><small>Elementary</small></li>
-            <li><b data-c="lv-c3">B1</b><small>Threshold</small></li>
-            <li><b data-c="lv-c4">B2</b><small>Advanced</small></li>
+          <p class="sc-kicker">Six levels, one step at a time</p>
+          <ol class="sc-stairs only-fr" aria-label="Levels A1 to C2">
+            <li class="g-a" style="--h:2.6rem"><a href="courses.html?level=1"><span>A1</span></a></li>
+            <li class="g-a" style="--h:3.6rem"><a href="courses.html?level=2"><span>A2</span></a></li>
+            <li class="g-b" style="--h:4.6rem"><a href="courses.html?level=3"><span>B1</span></a></li>
+            <li class="g-b" style="--h:5.6rem"><a href="courses.html?level=4"><span>B2</span></a></li>
+            <li class="g-c" style="--h:6.8rem"><a href="courses.html?level=5"><span>C1</span></a></li>
+            <li class="g-c" style="--h:8rem"><a href="courses.html?level=6"><span>C2</span></a></li>
           </ol>
+          <ol class="sc-stairs only-zh" aria-label="Levels HSK 1 to HSK 6">
+            <li class="g-a" style="--h:2.9rem"><a href="courses.html?level=1"><small>HSK</small><span>1</span></a></li>
+            <li class="g-a" style="--h:3.9rem"><a href="courses.html?level=2"><small>HSK</small><span>2</span></a></li>
+            <li class="g-b" style="--h:4.9rem"><a href="courses.html?level=3"><small>HSK</small><span>3</span></a></li>
+            <li class="g-b" style="--h:5.9rem"><a href="courses.html?level=4"><small>HSK</small><span>4</span></a></li>
+            <li class="g-c" style="--h:7rem"><a href="courses.html?level=5"><small>HSK</small><span>5</span></a></li>
+            <li class="g-c" style="--h:8.2rem"><a href="courses.html?level=6"><small>HSK</small><span>6</span></a></li>
+          </ol>
+          <div class="sc-groups" aria-hidden="true"><span class="g-a">Basic user</span><span class="g-b">Independent user</span><span class="g-c">Proficient user</span></div>
         </div>
         <div class="sc-slide" data-title="Community" aria-hidden="true">
-          <p class="sc-kicker">Learn together</p>
+          <p class="sc-kicker">Join the community</p>
           <ul class="sc-rows">
-            <li><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.4.3 4 2.2 4 4.8"/></svg></span><div><strong>WhatsApp group</strong><small>Chat and help each other</small></div></li>
-            <li><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg></span><div><strong>WhatsApp channel</strong><small>News and updates</small></div></li>
-            <li><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span><div><strong>TikTok and Facebook</strong><small>Coming soon</small></div></li>
+            <li><a class="sc-row" href="community.html#community"><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.4.3 4 2.2 4 4.8"/></svg></span><div><strong>WhatsApp group</strong><small>Chat and help each other</small></div></a></li>
+            <li><a class="sc-row" href="community.html#community"><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg></span><div><strong>WhatsApp channel</strong><small>News and updates</small></div></a></li>
+            <li><a class="sc-row" href="community.html#community"><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span><div><strong>TikTok and Facebook</strong><small>Coming soon</small></div></a></li>
           </ul>
         </div>
-        <div class="sc-slide" data-title="Administration" aria-hidden="true">
-          <p class="sc-kicker">Simple administration</p>
+        <div class="sc-slide" data-title="Account" aria-hidden="true">
+          <p class="sc-kicker">One simple account</p>
           <ul class="sc-rows">
-            <li><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg></span><div><strong>Registration and log in</strong><small>Create an account, log in</small></div></li>
-            <li><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg></span><div><strong>Contact</strong><small>WhatsApp, phone, email</small></div></li>
-            <li><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></span><div><strong>Suggestions</strong><small>Share an idea</small></div></li>
+            <li><a class="sc-row" href="administration.html#access"><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg></span><div><strong>Registration and log in</strong><small>Create an account, log in</small></div></a></li>
+            <li><a class="sc-row" href="administration.html#contact"><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg></span><div><strong>Contact</strong><small>WhatsApp, phone, email</small></div></a></li>
+            <li><a class="sc-row" href="administration.html#suggestions"><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></span><div><strong>Suggestions</strong><small>Share an idea</small></div></a></li>
           </ul>
         </div>
       </div>
@@ -676,125 +712,44 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     <div class="head">
       <p class="label">The CFA experience</p>
       <h2>Learn, discover, play, be inspired.</h2>
-      <p>A structured approach that turns every lesson into a chance to understand, practise and remember. Each part of the academy follows one word of our motto.</p>
+      <p>A structured approach that turns every lesson into a chance to understand, practise and remember. Each part of the academy follows one word of our motto. Select a card to explore it level by level.</p>
     </div>
     <div class="cards">
-      <article class="card">
+      <a class="card" href="courses.html?exp=learn">
         <span class="eyebrow" data-c="eb-learn">Apprendre</span>
         <h3>Structured courses</h3>
-        <p data-c="exp-1">Complete courses and step-by-step lessons, with a path that moves from A1 to B2.</p>
-      </article>
-      <article class="card">
+        <p data-c="exp-1">Complete courses and step-by-step lessons, with a path that moves from A1 to C2.</p>
+        <span class="tagrow"><span class="pill">All levels</span><span class="more">Explore</span></span>
+      </a>
+      <a class="card" href="courses.html?exp=discover">
         <span class="eyebrow" data-c="eb-discover">Découvrir</span>
         <h3 data-c="exp-2-h">Francophone culture</h3>
         <p data-c="exp-2-p">Discover the language through the countries, traditions and everyday life of the French-speaking world.</p>
-      </article>
-      <article class="card">
+        <span class="tagrow"><span class="pill">All levels</span><span class="more">Explore</span></span>
+      </a>
+      <a class="card" href="courses.html?exp=play">
         <span class="eyebrow" data-c="eb-play">S'amuser</span>
         <h3>Playful space</h3>
         <p>Quizzes, challenges and activities to learn without making learning feel heavy.</p>
-      </article>
-      <article class="card">
+        <span class="tagrow"><span class="pill">All levels</span><span class="more">Explore</span></span>
+      </a>
+      <a class="card" href="courses.html?exp=inspire">
         <span class="eyebrow" data-c="eb-inspire">S'inspirer</span>
         <h3>Daily inspiration</h3>
         <p>Quotes, expressions of the day and motivation to boost your practice.</p>
-      </article>
+        <span class="tagrow"><span class="pill">All levels</span><span class="more">Explore</span></span>
+      </a>
     </div>
   </section>
 
-  <section id="levels">
-    <div class="head">
-      <p class="label">Levels</p>
-      <h2 data-c="lv-h2">From A1 to B2, one level at a time.</h2>
-      <p data-c="lv-p">The path follows the Common European Framework of Reference (CEFR), the standard scale for describing how well you use a language.</p>
-    </div>
-    <div class="cards">
-      <article class="card lv-a">
-        <span class="code-lv" data-c="lv-c1">A1</span>
-        <h3>Discovery</h3>
-        <p data-c="lv-1-p">Greet people, introduce yourself, order food and ask simple questions.</p>
-        <span class="tagrow">Basic user</span>
-      </article>
-      <article class="card lv-a">
-        <span class="code-lv" data-c="lv-c2">A2</span>
-        <h3>Elementary</h3>
-        <p>Handle daily life: shopping, directions, and talking about your day.</p>
-        <span class="tagrow">Basic user</span>
-      </article>
-      <article class="card lv-b">
-        <span class="code-lv" data-c="lv-c3">B1</span>
-        <h3>Threshold</h3>
-        <p>Hold a conversation, tell a story, give an opinion and travel with ease.</p>
-        <span class="tagrow">Independent user</span>
-      </article>
-      <article class="card lv-b">
-        <span class="code-lv" data-c="lv-c4">B2</span>
-        <h3>Advanced</h3>
-        <p data-c="lv-4-p">Follow films and the news, defend a point of view, and work or study in French.</p>
-        <span class="tagrow">Independent user</span>
-      </article>
-    </div>
-  </section>
-
-  <!-- COMMUNITY -->
+  <!-- COMMUNITY: a short pointer, everything lives on the community page -->
   <section id="universe">
     <div class="head">
       <p class="label">Community</p>
-      <h2>Everything around the lessons.</h2>
-      <p>Meet other learners and follow the news of the academy. For accounts, contact and suggestions, use the Administration menu.</p>
+      <h2>Never learn alone.</h2>
+      <p>A friendly WhatsApp group and channel for every course.</p>
     </div>
-
-    <div id="community" class="anchor">
-      <h3 class="group-title" data-c="cm-title">Learner Community</h3>
-      <div class="tiles">
-        <a class="tile app-wa" href="https://chat.whatsapp.com/C5viQ4lgsNiF3tyRRovWMq" data-comm="g" data-fr-href="https://chat.whatsapp.com/C5viQ4lgsNiF3tyRRovWMq" data-zh-href="" target="_blank" rel="noopener noreferrer">
-          <div class="tile-top">
-            <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.4.3 4 2.2 4 4.8"/></svg></span>
-            <span class="kind">WhatsApp group</span>
-          </div>
-          <div class="tile-body">
-            <h3 data-c="cm-g-h">Community group</h3>
-            <p>Exchange ideas, help each other and join the discussions.</p>
-          </div>
-          <span class="go">Join the group</span>
-        </a>
-        <a class="tile app-wac" href="https://whatsapp.com/channel/0029VbCsnvZEAKWIGVzLE12t" data-comm="c" data-fr-href="https://whatsapp.com/channel/0029VbCsnvZEAKWIGVzLE12t" data-zh-href="" target="_blank" rel="noopener noreferrer">
-          <div class="tile-top">
-            <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg></span>
-            <span class="kind">WhatsApp channel</span>
-          </div>
-          <div class="tile-body">
-            <h3 data-c="cm-c-h">Academy channel</h3>
-            <p data-c="cm-c-p">Follow the news and updates from Collins French Academy.</p>
-          </div>
-          <span class="go">Follow the channel</span>
-        </a>
-        <!-- To activate TikTok: change this div to <a class="tile app-tt" href="TIKTOK URL" target="_blank" rel="noopener noreferrer"> (and its closing tag), remove "is-soon", and set the .go text to "Follow on TikTok". To use the official icon, put your own <img> inside .tile-ico in place of the svg. -->
-        <div class="tile app-tt is-soon">
-          <div class="tile-top">
-            <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span>
-            <span class="kind">TikTok</span>
-          </div>
-          <div class="tile-body">
-            <h3>TikTok</h3>
-            <p data-c="tile-tt">Short French lessons and expressions of the day.</p>
-          </div>
-          <span class="go">Link coming soon</span>
-        </div>
-        <!-- To activate Facebook: same change as the TikTok card, with the Facebook page URL and class app-fb -->
-        <div class="tile app-fb is-soon">
-          <div class="tile-top">
-            <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
-            <span class="kind">Facebook</span>
-          </div>
-          <div class="tile-body">
-            <h3>Facebook</h3>
-            <p>Announcements, events and learner stories.</p>
-          </div>
-          <span class="go">Link coming soon</span>
-        </div>
-      </div>
-    </div>
+    <div class="cta" style="margin-top:0"><a class="btn btn-red" href="community.html">Open the community page</a></div>
   </section>
 </main>
 
@@ -819,13 +774,13 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
 
 <script>
 (function () {
-  var ZH = {"hero-label": "Online Chinese academy", "hero-h1": "Chinese, <span>made simple.</span>", "hero-lead": "Welcome to Collins French Academy, the complete online academy to learn, practise and live Chinese (Simplified) step by step, from discovery to independence.", "exp-1": "Complete courses and step-by-step lessons, with a path that moves from HSK 1 to HSK 4.", "exp-2-h": "Chinese culture", "exp-2-p": "Discover the language through the regions, traditions and everyday life of the Chinese-speaking world.", "lv-h2": "From HSK 1 to HSK 4, one level at a time.", "lv-p": "The path follows the HSK (Hanyu Shuiping Kaoshi), the standard scale for describing how well you use Chinese.", "lv-c1": "HSK 1", "lv-c2": "HSK 2", "lv-c3": "HSK 3", "lv-c4": "HSK 4", "lv-1-p": "Say hello, introduce yourself, and learn your first characters and pinyin.", "lv-4-p": "Follow films and the news, defend a point of view, and work or study in Chinese.", "tile-tt": "Short Chinese lessons and expressions of the day.", "adm-new-p": "Create your learner account to follow the course from HSK 1 to HSK 4.", "opt-1": "HSK 1 - Discovery", "opt-2": "HSK 2 - Elementary", "opt-3": "HSK 3 - Threshold", "opt-4": "HSK 4 - Advanced", "ab-lead": "The complete online academy to learn, practise and live Chinese (Simplified) step by step, from discovery to independence.", "ab-who": "<strong>Collins French Academy (CFA)</strong> is an online language academy. The Chinese course follows a clear path from HSK 1 to HSK 4, using the HSK (Hanyu Shuiping Kaoshi), the standard scale for describing how well you use Chinese.", "ab-1": "Complete courses and step-by-step lessons, from HSK 1 to HSK 4.", "ab-2": "The language through the regions, traditions and everyday life of the Chinese-speaking world.", "ab-skills": "You leave each lesson having listened, spoken, read and written in Chinese, not just studied it.", "eb-learn": "<span lang=\"zh-Hans\">学习</span> xuéxí", "eb-discover": "<span lang=\"zh-Hans\">发现</span> fāxiàn", "eb-play": "<span lang=\"zh-Hans\">玩乐</span> wánlè", "eb-inspire": "<span lang=\"zh-Hans\">启发</span> qǐfā", "eb-listen": "<span lang=\"zh-Hans\">听</span> tīng", "eb-speak": "<span lang=\"zh-Hans\">说</span> shuō", "eb-read": "<span lang=\"zh-Hans\">读</span> dú", "eb-write": "<span lang=\"zh-Hans\">写</span> xiě", "ab-motto": "<span lang=\"zh-Hans\">学习</span> xuéxí, <span lang=\"zh-Hans\">发现</span> fāxiàn, <span lang=\"zh-Hans\">玩乐</span> wánlè, <span lang=\"zh-Hans\">启发</span> qǐfā.", "ft-motto": "Xuéxí, Fāxiàn, Wánlè, Qǐfā", "cm-title": "Chinese Learner Community", "cm-g-h": "Chinese community group", "cm-c-h": "Chinese academy channel", "cm-c-p": "Follow the news and updates of the Chinese course.", "sc-hello": "<span lang=\"zh-Hans\">你好</span>", "sc-hello-sub": "nǐ hǎo · Hello", "sc-b1": "<span lang=\"zh-Hans\">你好，我叫李明。</span><small>Nǐ hǎo, wǒ jiào Lǐ Míng.</small>", "sc-b2": "<span lang=\"zh-Hans\">很高兴认识你！</span><small>Hěn gāoxìng rènshi nǐ!</small>", "sc-cult-k": "The Chinese-speaking world", "sc-cities": "<li><span lang=\"zh-Hans\">北京</span><small>Běijīng</small></li><li><span lang=\"zh-Hans\">上海</span><small>Shànghǎi</small></li><li><span lang=\"zh-Hans\">台北</span><small>Táiběi</small></li><li><span lang=\"zh-Hans\">新加坡</span><small>Xīnjiāpō</small></li><li><span lang=\"zh-Hans\">香港</span><small>Xiānggǎng</small></li><li><span lang=\"zh-Hans\">吉隆坡</span><small>Jílóngpō</small></li>", "sc-cult-s": "Xuéxí, Fāxiàn, Wánlè, Qǐfā"};
-  var TR = {"Online French academy": ["Académie de français en ligne", null], "Online Chinese academy": [null, "在线中文学院 zàixiàn zhōngwén xuéyuàn"], "French, made simple.": ["Le français, tout simplement.", null], "Chinese, made simple.": [null, "中文，简单学 Zhōngwén, jiǎndān xué"], "Discovery": ["Découverte", "入门 rùmén"], "Elementary": ["Élémentaire", "初级 chūjí"], "Threshold": ["Seuil", "进阶 jìnjiē"], "Advanced": ["Avancé", "高级 gāojí"], "Welcome back.": ["Bon retour parmi nous.", "欢迎回来 huānyíng huílái"]};
+  var ZH = {"hero-label": "Online Chinese academy", "hero-h1": "Chinese, <span>made simple.</span>", "hero-lead": "Welcome to Collins French Academy, the complete online academy to learn, practise and live Chinese (Simplified) step by step, from discovery to independence.", "exp-1": "Complete courses and step-by-step lessons, with a path that moves from HSK 1 to HSK 6.", "exp-2-h": "Chinese culture", "exp-2-p": "Discover the language through the regions, traditions and everyday life of the Chinese-speaking world.", "lv-h2": "From HSK 1 to HSK 6, one level at a time.", "lv-p": "The path follows the HSK (Hanyu Shuiping Kaoshi), the standard scale for describing how well you use Chinese.", "lv-c1": "HSK 1", "lv-c2": "HSK 2", "lv-c3": "HSK 3", "lv-c4": "HSK 4", "lv-1-p": "Say hello, introduce yourself, and learn your first characters and pinyin.", "lv-4-p": "Follow films and the news, defend a point of view, and work or study in Chinese.", "tile-tt": "Short Chinese lessons and expressions of the day.", "adm-new-p": "Create your learner account to follow the course from HSK 1 to HSK 6.", "opt-1": "HSK 1 - Discovery", "opt-2": "HSK 2 - Elementary", "opt-3": "HSK 3 - Threshold", "opt-4": "HSK 4 - Advanced", "ab-lead": "The complete online academy to learn, practise and live Chinese (Simplified) step by step, from discovery to independence.", "ab-who": "<strong>Collins French Academy (CFA)</strong> is an online language academy. The Chinese course follows a clear path from HSK 1 to HSK 6, using the HSK (Hanyu Shuiping Kaoshi), the standard scale for describing how well you use Chinese.", "ab-1": "Complete courses and step-by-step lessons, from HSK 1 to HSK 6.", "ab-2": "The language through the regions, traditions and everyday life of the Chinese-speaking world.", "ab-skills": "You leave each lesson having listened, spoken, read and written in Chinese, not just studied it.", "eb-learn": "Xuéxí", "eb-discover": "Fāxiàn", "eb-play": "Wánlè", "eb-inspire": "Qǐfā", "eb-listen": "Tīng", "eb-speak": "Shuō", "eb-read": "Dú", "eb-write": "Xiě", "ab-motto": "Xuéxí, fāxiàn, wánlè, qǐfā.", "ft-motto": "Xuéxí, Fāxiàn, Wánlè, Qǐfā", "cm-title": "Chinese Learner Community", "cm-g-h": "Chinese community group", "cm-c-h": "Chinese academy channel", "cm-c-p": "Follow the news and updates of the Chinese course.", "sc-hello": "Nǐ hǎo", "sc-hello-sub": "Hello", "sc-b1": "Nǐ hǎo, wǒ jiào Lǐ Míng.<small>Hello, my name is Lǐ Míng.</small>", "sc-b2": "Hěn gāoxìng rènshi nǐ!<small>Nice to meet you!</small>", "sc-cult-k": "The Chinese-speaking world", "sc-cities": "<li>Běijīng</li><li>Shànghǎi</li><li>Táiběi</li><li>Xīnjiāpō</li><li>Xiānggǎng</li><li>Jílóngpō</li>", "sc-cult-s": "Xuéxí, Fāxiàn, Wánlè, Qǐfā", "lv-c5": "HSK 5", "lv-c6": "HSK 6", "opt-5": "HSK 5 - Proficient", "opt-6": "HSK 6 - Mastery"};
+  var TR = {"Online French academy": ["Académie de français en ligne", null], "Online Chinese academy": [null, "Zàixiàn zhōngwén xuéyuàn"], "French, made simple.": ["Le français, tout simplement.", null], "Chinese, made simple.": [null, "Zhōngwén, jiǎndān xué"], "Discovery": ["Découverte", "Rùmén"], "Elementary": ["Élémentaire", "Chūjí"], "Threshold": ["Seuil", "Jìnjiē"], "Advanced": ["Avancé", "Gāojí"], "Welcome back.": ["Bon retour parmi nous.", "Huānyíng huílái"], "Proficient": ["Autonome", "Shúliàn"], "Mastery": ["Maîtrise", "Jīngtōng"]};
   var root = document.documentElement;
   var mCourse = document.getElementById('m-course'), mTheme = document.getElementById('m-theme');
   function mLabels() {
     var zh = root.getAttribute('data-course') === 'zh', light = root.getAttribute('data-theme') === 'light';
-    mCourse.querySelector('.mm-set-v').innerHTML = zh ? '<span lang="zh-Hans">中文</span> (switch to French)' : 'French (switch to Chinese)';
+    mCourse.querySelector('.mm-set-v').innerHTML = zh ? 'Chinese (switch to French)' : 'French (switch to Chinese)';
     mTheme.querySelector('.mm-set-v').textContent = light ? 'Light (switch to dark)' : 'Dark (switch to light)';
   }
 
@@ -857,7 +812,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   }
   function addAlt(c) {
     document.querySelectorAll('.alt').forEach(function (n) { n.remove(); });
-    var idx = c === 'zh' ? 1 : 0, lang = c === 'zh' ? 'zh-Hans' : 'fr';
+    var idx = c === 'zh' ? 1 : 0, lang = c === 'zh' ? 'zh-Latn-pinyin' : 'fr';
     document.querySelectorAll('main *').forEach(function (el) {
       if (skipAlt(el)) return;
       var kids = Array.prototype.filter.call(el.children, function (k) { return k.tagName.toLowerCase() !== 'svg'; });
@@ -874,16 +829,21 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       if (svg) el.insertBefore(span, svg); else el.appendChild(span);
     });
   }
-  function savedCourse() { try { return localStorage.getItem('cfa-course') === 'zh' ? 'zh' : 'fr'; } catch (e) { return 'fr'; } }
+  /* A logged-in learner only has the courses they registered for (French, Chinese or both). Visitors can preview both. */
+  function acct() { try { var a = JSON.parse(localStorage.getItem('cfa-account') || 'null'); if (a && localStorage.getItem('cfa-session') === '1') { a.courses = a.courses && a.courses.length ? a.courses : [a.course === 'zh' ? 'zh' : 'fr']; return a; } } catch (e) {} return null; }
+  function allowed() { var a = acct(); return a ? a.courses : ['fr', 'zh']; }
+  function savedCourse() { var c; try { c = localStorage.getItem('cfa-course') === 'zh' ? 'zh' : 'fr'; } catch (e) { c = 'fr'; } var ok = allowed(); return ok.indexOf(c) >= 0 ? c : ok[0]; }
+  function syncCourseUI() { var one = allowed().length === 1; courseBtn.hidden = one; mCourse.hidden = one; }
+  window.CFA_syncCourseUI = syncCourseUI;
   function setCourse(c) {
     root.setAttribute('data-course', c);
     courseEls.forEach(function (el) {
       var k = el.getAttribute('data-c');
       el.innerHTML = (c === 'zh' && ZH[k] !== undefined) ? ZH[k] : el._fr;
     });
-    courseBtn.querySelector('.clabel').innerHTML = c === 'zh' ? '<span lang="zh-Hans">中文</span>' : 'FR';
+    courseBtn.querySelector('.clabel').textContent = c === 'zh' ? 'ZH' : 'FR';
     courseBtn.setAttribute('aria-label', c === 'zh' ? 'Course: Chinese (Simplified). Switch to French' : 'Course: French. Switch to Chinese (Simplified)');
-    document.querySelectorAll('[data-course]').forEach(function (a) { a.setAttribute('aria-current', String(a.getAttribute('data-course') === c)); });
+    document.querySelectorAll('a[data-course]').forEach(function (a) { a.setAttribute('aria-current', String(a.getAttribute('data-course') === c)); });
     document.querySelectorAll('[data-comm]').forEach(function (a) {
       var go = a.querySelector('.go');
       if (a._cls === undefined) { a._cls = a.className; a._go = go.textContent; }
@@ -891,12 +851,28 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       if (href) { a.setAttribute('href', href); a.className = a._cls; go.textContent = a._go; }
       else { a.removeAttribute('href'); a.className = a._cls + ' is-off'; go.textContent = 'Link coming soon'; }
     });
+    /* Join the community drop-down: same links as the community cards, disabled when the course has no link yet */
+    document.querySelectorAll('[data-mc]').forEach(function (a) {
+      var tile = document.querySelector('[data-comm="' + a.getAttribute('data-mc') + '"]');
+      var href = tile && tile.getAttribute('href'), sm = a.querySelector('small');
+      if (a._sm === undefined) a._sm = sm.textContent;
+      if (href) { a.setAttribute('href', href); a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); a.removeAttribute('aria-disabled'); sm.textContent = a._sm; }
+      else { a.removeAttribute('href'); a.removeAttribute('target'); a.setAttribute('aria-disabled', 'true'); sm.textContent = 'Link coming soon'; }
+    });
     addAlt(c);
     mLabels();
+    syncCourseUI();
   }
-  function chooseCourse(c) { try { localStorage.setItem('cfa-course', c); } catch (e) {} setCourse(c); }
+  function chooseCourse(c) {
+    if (allowed().indexOf(c) < 0) return;
+    var changed = root.getAttribute('data-course') !== c;
+    try { localStorage.setItem('cfa-course', c); } catch (e) {}
+    try { var ac = JSON.parse(localStorage.getItem('cfa-account') || 'null'); if (ac && ac.course !== c) { ac.course = c; localStorage.setItem('cfa-account', JSON.stringify(ac)); } } catch (e) {}
+    if (changed && window.CFA_LOADER) window.CFA_LOADER.run(function () { setCourse(c); }, 600); else setCourse(c);
+  }
+  window.CFA_setCourse = chooseCourse;
   courseBtn.addEventListener('click', function () { chooseCourse(root.getAttribute('data-course') === 'zh' ? 'fr' : 'zh'); });
-  document.querySelectorAll('[data-course]').forEach(function (a) { a.addEventListener('click', function () { chooseCourse(a.getAttribute('data-course')); }); });
+  document.querySelectorAll('a[data-course]').forEach(function (a) { a.addEventListener('click', function () { chooseCourse(a.getAttribute('data-course')); }); });
   window.addEventListener('storage', function (e) { if (e.key === 'cfa-course') setCourse(savedCourse()); });
   setCourse(savedCourse());
 
@@ -915,22 +891,20 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mm.hidden) { setMobile(false); kebab.focus(); } });
   window.addEventListener('resize', function () { if (window.innerWidth > 720) setMobile(false); });
 
-  /* Academy card: four slides, auto-rotating. Pauses on mouse hover, focus and hidden tabs; no auto-rotation with reduced motion. */
+  /* Academy card: five slides, calm cross-fade, auto-rotating. Pauses on mouse hover, focus and hidden tabs; no auto-rotation with reduced motion. */
   var sc = document.getElementById('showcase');
   if (sc) {
     var slides = Array.prototype.slice.call(sc.querySelectorAll('.sc-slide')), dots = Array.prototype.slice.call(sc.querySelectorAll('.sc-dot'));
-    var scenes = Array.prototype.slice.call(sc.querySelectorAll('.sc-scene'));
     var scTitle = document.getElementById('sc-title'), scIdx = 0, scTimer = null;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var scShow = function (i) {
       scIdx = (i + slides.length) % slides.length;
-      slides.forEach(function (s, k) { s.classList.toggle('is-active', k === scIdx); s.setAttribute('aria-hidden', String(k !== scIdx)); });
+      slides.forEach(function (s, k) { s.classList.toggle('is-active', k === scIdx); s.setAttribute('aria-hidden', String(k !== scIdx)); s.inert = k !== scIdx; });
       dots.forEach(function (d, k) { d.setAttribute('aria-current', String(k === scIdx)); });
-      scenes.forEach(function (g) { g.classList.toggle('is-active', Number(g.getAttribute('data-slide')) === scIdx); });
       scTitle.textContent = slides[scIdx].getAttribute('data-title');
     };
     var scStop = function () { if (scTimer) { clearInterval(scTimer); scTimer = null; } };
-    var scPlay = function () { if (reduce || scTimer || document.hidden) return; scTimer = setInterval(function () { scShow(scIdx + 1); }, 5200); };
+    var scPlay = function () { if (reduce || scTimer || document.hidden) return; scTimer = setInterval(function () { scShow(scIdx + 1); }, 6500); };
     dots.forEach(function (d, k) { d.addEventListener('click', function () { scShow(k); scStop(); scPlay(); }); });
     sc.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') scStop(); });
     sc.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') scPlay(); });
