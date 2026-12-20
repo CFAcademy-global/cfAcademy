@@ -94,7 +94,7 @@ html[data-course="zh"] { background: #1c0406; }
 })();
 </script>
 <title>Account | Collins French Academy</title>
-<meta name="claude:search" content="Account page of Collins French Academy (CFA). Create an account for French, Chinese or both, log in, manage your courses, contact the academy (WhatsApp, phone, email) and send a suggestion. Navy, red and white; yellow and red for the Chinese course.">
+<meta name="claude:search" content="Account page of Collins French Academy (CFA). Create an account for French, Chinese or both, log in, manage your courses, contact the team on WhatsApp or phone (email for the French course), and send a suggestion on one or more topics. Navy, red and white; yellow and red for the Chinese course.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
@@ -401,6 +401,8 @@ a.contact-row:focus-visible { outline: 3px solid var(--focus); outline-offset: -
 /* Row with a Copy button: main link stretches over the row, Copy sits above it */
 .contact-row.has-copy { position: relative; }
 .contact-row.has-copy .val a { text-decoration: none; }
+.contact-row.has-copy { gap: .6rem; }
+.contact-row.has-copy .txt { margin-right: auto; }
 .contact-row.has-copy .val a::after { content: ""; position: absolute; inset: 0; }
 .contact-row.has-copy .copy { position: relative; z-index: 1; min-height: 44px; }
 .contact-row.has-copy:focus-within { outline: 3px solid var(--focus); outline-offset: -3px; }
@@ -570,6 +572,10 @@ section.split { border-top: 1px solid var(--line); }
 .chk { display: flex; align-items: center; gap: .75rem; min-height: 44px; font-weight: 600; cursor: pointer; }
 .chk input { width: 20px; height: 20px; accent-color: var(--red); flex: none; }
 .chk small { color: var(--muted); font-weight: 500; margin-left: .5rem; }
+.topics-pick { border: 1px solid var(--line); border-radius: 10px; margin: 0 0 1rem; padding: .4rem .9rem .6rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; min-width: 0; }
+.topics-pick legend { font: 600 .85rem var(--font); color: var(--muted); padding: 0 .4rem; }
+@media (max-width: 520px) { .topics-pick { grid-template-columns: 1fr; } }
+#s-via { margin: .9rem 0 0; }
 .mm-link[aria-current="page"] { background: var(--hdr-bg); }
 .mm-link[aria-current="page"] strong::after { content: " \2022"; color: var(--flag-red); }
 /* Standard components: the same buttons, pills and cards on every page */
@@ -582,6 +588,17 @@ section.split { border-top: 1px solid var(--line); }
 .card { display: flex; flex-direction: column; gap: .7rem; min-width: 0; padding: clamp(1.1rem, 3vw, 1.6rem); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .cards { grid-auto-rows: 1fr; }
 @media (max-width: 520px) { .btn-sm { min-height: 44px; } }
+/* Desktop fit: wider column on large screens, no card overflow, sticky side headings */
+@media (min-width: 1100px) { .wrap { max-width: 1200px; } }
+/* Neat text: balanced headings, no one-word last lines, left-aligned text (justified text leaves uneven gaps) */
+h1, h2, h3, .lead { text-wrap: balance; }
+p, li, small { text-wrap: pretty; }
+.cta, .actions { align-items: stretch; }
+@media (min-width: 1600px) { .wrap { max-width: 1280px; } }
+.tagrow { flex-wrap: wrap; row-gap: .5rem; }
+.tagrow > * { min-width: 0; }
+.card h3, .card p, .topic span { overflow-wrap: anywhere; }
+@media (min-width: 861px) { section.split > .head { position: sticky; top: 9.5rem; align-self: start; } }
 </style>
 <script>
 /* Apply a saved theme before the page paints */
@@ -620,7 +637,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     <a class="mm-link" href="index.html"><strong>Home</strong><small>Start here</small></a>
     <a class="mm-link" href="courses.html"><strong>Courses</strong><small>Levels, topics and your plan</small></a>
     <a class="mm-link" href="community.html"><strong>Community</strong><small>WhatsApp group and channel</small></a>
-    <a class="mm-link" href="administration.html" aria-current="page"><strong>Account</strong><small>Register, log in, contact, suggestions</small></a>
+    <a class="mm-link" href="account.html" aria-current="page"><strong>Account</strong><small>Register, log in, contact, suggestions</small></a>
     <a class="mm-link" href="about.html"><strong>About</strong><small>The academy and its method</small></a>
     <p class="mm-group">Settings</p>
     <div class="mm-settings">
@@ -633,7 +650,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       <a class="mbtn" href="index.html">Home</a>
       <a class="mbtn" href="courses.html">Courses</a>
       <a class="mbtn" href="community.html">Community</a>
-      <a class="mbtn" href="administration.html" aria-current="page">Account</a>
+      <a class="mbtn" href="account.html" aria-current="page">Account</a>
       <a class="mbtn" href="about.html">About</a>
     </div>
   </nav>
@@ -642,8 +659,8 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
 <main class="wrap">
   <div class="page-head" id="top">
     <p class="label">Account</p>
-    <h1>Your account, <span>made simple.</span></h1>
-    <p class="lead">Register, log in or log out, contact the academy and share your ideas. Everything in one place.</p>
+    <h1>Join, log in <span>and get help.</span></h1>
+    <p class="lead">Create your account, contact the team on WhatsApp, or tell us how to make the academy better.</p>
   </div>
 
   <!-- One access panel that switches by itself: no account = register, account but logged out = log in, logged in = log out -->
@@ -711,9 +728,8 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       </ul></div>
     </div>
     <ul class="contact-list">
-      <li class="contact-row" data-contact="whatsapp"><div class="txt"><div class="kind">WhatsApp</div><div class="val pending">Number coming soon</div></div></li>
-      <li class="contact-row" data-contact="phone"><div class="txt"><div class="kind">Phone</div><div class="val pending">Number coming soon</div></div></li>
-      <li class="contact-row" data-contact="email"><div class="txt"><div class="kind">Email</div><div class="val pending">Address coming soon</div></div></li>
+      <li class="contact-row" data-contact="phone"><div class="txt"><div class="kind">WhatsApp and phone</div><div class="val pending">Loading</div></div></li>
+      <li class="contact-row" data-contact="email"><div class="txt"><div class="kind">Email</div><div class="val pending">Loading</div></div></li>
     </ul>
   </section>
 
@@ -726,10 +742,16 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     <div class="panel solo">
       <form id="f-suggest" novalidate>
         <div class="field"><label for="s-name">Your name (optional)</label><input id="s-name" name="name" type="text" autocomplete="name"></div>
-        <div class="field"><label for="s-topic">About</label>
-          <select id="s-topic" name="topic"><option>Courses and lessons</option><option>The website</option><option>The community</option><option>Something else</option></select></div>
+        <fieldset class="topics-pick">
+          <legend>About (tick one or more)</legend>
+          <label class="chk"><input type="checkbox" name="topic" value="Courses and lessons"><span>Courses and lessons</span></label>
+          <label class="chk"><input type="checkbox" name="topic" value="The website"><span>The website</span></label>
+          <label class="chk"><input type="checkbox" name="topic" value="The community"><span>The community</span></label>
+          <label class="chk"><input type="checkbox" name="topic" value="Something else"><span>Something else</span></label>
+        </fieldset>
         <div class="field"><label for="s-msg">Your suggestion</label><textarea id="s-msg" name="message" required></textarea></div>
         <button class="btn btn-red" type="submit">Send suggestion</button>
+        <p class="note" id="s-via"></p>
         <p class="status" role="status" data-status></p>
       </form>
     </div>
@@ -925,8 +947,12 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
 <script>
 (function () {
   var root = document.documentElement;
-  /* Fill these in when you have them: the Contact rows and the Suggestions form switch on by themselves. */
-  var CONTACT = { whatsapp: '', phone: '', email: '' };   /* e.g. whatsapp: '+2250700000000', phone: '+2250700000000', email: 'hello@example.com' */
+  /* Official contacts, one set per course. The number is both the WhatsApp and the phone contact (Kenya, +254). */
+  var CONTACT = {
+    fr: { phone: '0764705694', email: 'collinsfrenchacademycfa@gmail.com' },
+    zh: { phone: '0781848341', email: '' }   /* the academy email is for the French course only */
+  };
+  function contactNow() { return CONTACT[root.getAttribute('data-course') === 'zh' ? 'zh' : 'fr']; }
 
   /* Account storage. Preview mode keeps name, email and course on this device only (no password).
      To go live, replace the three functions with your server calls (for example Supabase signUp, signInWithPassword, signOut). */
@@ -992,28 +1018,54 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   window.addEventListener('storage', function () { show(); paintCourse(); });
   paintCourse();
 
-  /* Contact rows */
-  function href(k, v) { return k === 'email' ? 'mailto:' + v : k === 'phone' ? 'tel:' + v.replace(/\s/g, '') : 'https://wa.me/' + v.replace(/\D/g, ''); }
-  document.querySelectorAll('[data-contact]').forEach(function (row) {
-    var k = row.getAttribute('data-contact'), v = (CONTACT[k] || '').trim(); if (!v) return;
-    var val = row.querySelector('.val'); val.className = 'val';
-    val.innerHTML = '<a href="' + href(k, v) + '"' + (k === 'whatsapp' ? ' target="_blank" rel="noopener noreferrer"' : '') + '></a>';
-    val.firstChild.textContent = v;
-    var cp = document.createElement('button'); cp.type = 'button'; cp.className = 'copy'; cp.textContent = 'Copy';
+  /* Contact rows: rebuilt for the course in use, so French and Chinese each show their own official contact */
+  function intl(n) { n = n.replace(/\D/g, ''); return n.charAt(0) === '0' ? '254' + n.slice(1) : n; }
+  function pretty(n) { return n.replace(/\D/g, '').replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3'); }
+  function mk(tag, cls, txt, attrs) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
+  function copyBtn(v) {
+    var cp = mk('button', 'btn-sm copy', 'Copy', { type: 'button' });
     cp.addEventListener('click', function () { try { navigator.clipboard.writeText(v); cp.textContent = 'Copied'; setTimeout(function () { cp.textContent = 'Copy'; }, 1500); } catch (e) {} });
-    row.appendChild(cp); row.classList.add('has-copy');
-  });
+    return cp;
+  }
+  function renderContacts() {
+    var c = contactNow(), team = root.getAttribute('data-course') === 'zh' ? 'Chinese team' : 'French team';
+    document.querySelectorAll('[data-contact]').forEach(function (row) {
+      var k = row.getAttribute('data-contact'), txt = mk('div', 'txt'), val = mk('div', 'val');
+      row.innerHTML = '';
+      row.hidden = (k === 'email' && !c.email);
+      if (row.hidden) return;
+      if (k === 'phone') {
+        txt.appendChild(mk('div', 'kind', 'WhatsApp and phone \u00b7 ' + team));
+        val.textContent = pretty(c.phone); txt.appendChild(val); row.appendChild(txt);
+        row.appendChild(mk('a', 'btn-sm copy', 'WhatsApp', { href: 'https://wa.me/' + intl(c.phone), target: '_blank', rel: 'noopener noreferrer' }));
+        row.appendChild(mk('a', 'btn-sm copy', 'Call', { href: 'tel:+' + intl(c.phone) }));
+        row.appendChild(copyBtn(pretty(c.phone)));
+      } else {
+        txt.appendChild(mk('div', 'kind', 'Email \u00b7 French team'));
+        val.appendChild(mk('a', '', c.email, { href: 'mailto:' + c.email })); txt.appendChild(val); row.appendChild(txt);
+        row.appendChild(copyBtn(c.email));
+      }
+      row.classList.add('has-copy');
+    });
+    var via = document.getElementById('s-via');
+    if (via) via.textContent = c.email ? 'Your suggestion opens in your email app, addressed to the academy.' : 'Your suggestion opens in WhatsApp, addressed to the Chinese team.';
+  }
+  new MutationObserver(renderContacts).observe(root, { attributes: true, attributeFilter: ['data-course'] });
+  renderContacts();
 
   /* Suggestions: opens the visitor's email app once an email address is set above */
   var fs = document.getElementById('f-suggest');
   fs.addEventListener('submit', function (e) {
     e.preventDefault(); var err = valid(fs); if (err) return say(fs, err, false);
-    if (!CONTACT.email) return say(fs, 'Sending is not connected yet. Please use the community channel in the meantime.', false);
-    var body = (fs.name.value ? 'From: ' + fs.name.value + '\n' : '') + fs.message.value;
+    var c = contactNow(), picked = Array.prototype.map.call(fs.querySelectorAll('input[name="topic"]:checked'), function (x) { return x.value; });
+    var subject = 'Suggestion' + (picked.length ? ': ' + picked.join(', ') : '');
+    var body = (fs.name.value ? 'From: ' + fs.name.value + '\n' : '') + (picked.length ? 'About: ' + picked.join(', ') + '\n' : '') + fs.message.value;
+    var url = c.email ? 'mailto:' + c.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body)
+                      : 'https://wa.me/' + intl(c.phone) + '?text=' + encodeURIComponent(subject + '\n' + body);
     window.CFA_LOADER.run(function () {
-      location.href = 'mailto:' + CONTACT.email + '?subject=' + encodeURIComponent('Suggestion: ' + fs.topic.value) + '&body=' + encodeURIComponent(body);
+      if (c.email) location.href = url; else window.open(url, '_blank', 'noopener');
       return new Promise(function (r) { setTimeout(r, 500); });
-    }, 600).then(function () { say(fs, 'Your email app is opening with your suggestion. Thank you!', true); });
+    }, 600).then(function () { say(fs, c.email ? 'Your email app is opening with your suggestion. Thank you!' : 'WhatsApp is opening with your suggestion. Thank you!', true); });
   });
 })();
 </script>
