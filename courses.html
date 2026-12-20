@@ -618,6 +618,17 @@ a.card:hover .more::after, a.card:focus-visible .more::after { transform: transl
 .card { display: flex; flex-direction: column; gap: .7rem; min-width: 0; padding: clamp(1.1rem, 3vw, 1.6rem); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .cards { grid-auto-rows: 1fr; }
 @media (max-width: 520px) { .btn-sm { min-height: 44px; } }
+/* Desktop fit: wider column on large screens, no card overflow, sticky side headings */
+@media (min-width: 1100px) { .wrap { max-width: 1200px; } }
+/* Neat text: balanced headings, no one-word last lines, left-aligned text (justified text leaves uneven gaps) */
+h1, h2, h3, .lead { text-wrap: balance; }
+p, li, small { text-wrap: pretty; }
+.cta, .actions { align-items: stretch; }
+@media (min-width: 1600px) { .wrap { max-width: 1280px; } }
+.tagrow { flex-wrap: wrap; row-gap: .5rem; }
+.tagrow > * { min-width: 0; }
+.card h3, .card p, .topic span { overflow-wrap: anywhere; }
+@media (min-width: 861px) { section.split > .head { position: sticky; top: 9.5rem; align-self: start; } }
 </style>
 <script>
 /* Apply a saved theme before the page paints */
@@ -656,7 +667,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     <a class="mm-link" href="index.html"><strong>Home</strong><small>Start here</small></a>
     <a class="mm-link" href="courses.html" aria-current="page"><strong>Courses</strong><small>Levels, topics and your plan</small></a>
     <a class="mm-link" href="community.html"><strong>Community</strong><small>WhatsApp group and channel</small></a>
-    <a class="mm-link" href="administration.html"><strong>Account</strong><small>Register, log in, contact, suggestions</small></a>
+    <a class="mm-link" href="account.html"><strong>Account</strong><small>Register, log in, contact, suggestions</small></a>
     <a class="mm-link" href="about.html"><strong>About</strong><small>The academy and its method</small></a>
     <p class="mm-group">Settings</p>
     <div class="mm-settings">
@@ -669,7 +680,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       <a class="mbtn" href="index.html">Home</a>
       <a class="mbtn" href="courses.html" aria-current="page">Courses</a>
       <a class="mbtn" href="community.html">Community</a>
-      <a class="mbtn" href="administration.html">Account</a>
+      <a class="mbtn" href="account.html">Account</a>
       <a class="mbtn" href="about.html">About</a>
     </div>
   </nav>
