@@ -94,7 +94,7 @@ html[data-course="zh"] { background: #1c0406; }
 })();
 </script>
 <title>Learner community | Collins French Academy</title>
-<meta name="claude:search" content="Learner community page of Collins French Academy (CFA). WhatsApp group and channel for the chosen course (French or Chinese), TikTok and Facebook coming soon, how the community works and community guidelines. Navy, red and white; yellow and red for the Chinese course.">
+<meta name="claude:search" content="Learner community page of Collins French Academy (CFA). For each course (French or Chinese): WhatsApp group, WhatsApp channel and TikTok; Facebook and the Les Chevaliers de MMUST channel for French. How the community works and guidelines. Navy, red and white; yellow and red for the Chinese course.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
@@ -273,6 +273,17 @@ a.tile:hover .go::after, a.tile:focus-visible .go::after { transform: translateX
 .tile.is-soon .go { color: var(--muted); }
 /* A live card with no link for the chosen course is dimmed and shows the same badge */
 .tile.is-off { opacity: .6; }
+/* Campus channel: one slim row under the cards, so the grid stays calm */
+.campus { display: flex; align-items: center; gap: 1rem; margin-top: 1.1rem; padding: .9rem 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: inherit; text-decoration: none; transition: border-color .15s ease; }
+.campus:hover { border-color: var(--ink); }
+.campus:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.campus-t { flex: 1; min-width: 0; display: grid; gap: .1rem; }
+.campus-t strong { font-size: 1.02rem; }
+.campus-t small { color: var(--muted); font-size: .88rem; }
+.campus .go { font: 700 .88rem var(--font); color: var(--red-text); white-space: nowrap; }
+.campus .go::after { content: " \2192"; }
+.campus .pill { flex: none; }
+@media (max-width: 520px) { .campus { flex-wrap: wrap; align-items: flex-start; gap: .5rem .8rem; } .campus-t { flex: 1 1 60%; } .campus .go { width: 100%; padding-top: .2rem; } }
 @media (hover: none) { a.tile:hover { border-color: transparent; }  }
 
 /* Contact / administration */
@@ -562,6 +573,17 @@ a.card:hover .more::after, a.card:focus-visible .more::after { transform: transl
 .card { display: flex; flex-direction: column; gap: .7rem; min-width: 0; padding: clamp(1.1rem, 3vw, 1.6rem); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .cards { grid-auto-rows: 1fr; }
 @media (max-width: 520px) { .btn-sm { min-height: 44px; } }
+/* Desktop fit: wider column on large screens, no card overflow, sticky side headings */
+@media (min-width: 1100px) { .wrap { max-width: 1200px; } }
+/* Neat text: balanced headings, no one-word last lines, left-aligned text (justified text leaves uneven gaps) */
+h1, h2, h3, .lead { text-wrap: balance; }
+p, li, small { text-wrap: pretty; }
+.cta, .actions { align-items: stretch; }
+@media (min-width: 1600px) { .wrap { max-width: 1280px; } }
+.tagrow { flex-wrap: wrap; row-gap: .5rem; }
+.tagrow > * { min-width: 0; }
+.card h3, .card p, .topic span { overflow-wrap: anywhere; }
+@media (min-width: 861px) { section.split > .head { position: sticky; top: 9.5rem; align-self: start; } }
 </style>
 <script>
 /* Apply a saved theme before the page paints */
@@ -600,7 +622,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     <a class="mm-link" href="index.html"><strong>Home</strong><small>Start here</small></a>
     <a class="mm-link" href="courses.html"><strong>Courses</strong><small>Levels, topics and your plan</small></a>
     <a class="mm-link" href="community.html" aria-current="page"><strong>Community</strong><small>WhatsApp group and channel</small></a>
-    <a class="mm-link" href="administration.html"><strong>Account</strong><small>Register, log in, contact, suggestions</small></a>
+    <a class="mm-link" href="account.html"><strong>Account</strong><small>Register, log in, contact, suggestions</small></a>
     <a class="mm-link" href="about.html"><strong>About</strong><small>The academy and its method</small></a>
     <p class="mm-group">Settings</p>
     <div class="mm-settings">
@@ -613,7 +635,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       <a class="mbtn" href="index.html">Home</a>
       <a class="mbtn" href="courses.html">Courses</a>
       <a class="mbtn" href="community.html" aria-current="page">Community</a>
-      <a class="mbtn" href="administration.html">Account</a>
+      <a class="mbtn" href="account.html">Account</a>
       <a class="mbtn" href="about.html">About</a>
     </div>
   </nav>
@@ -630,7 +652,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     <div id="community" class="anchor">
       <h3 class="group-title" data-c="cm-title">Learner Community</h3>
       <div class="tiles">
-        <a class="tile app-wa" href="https://chat.whatsapp.com/C5viQ4lgsNiF3tyRRovWMq" data-comm="g" data-fr-href="https://chat.whatsapp.com/C5viQ4lgsNiF3tyRRovWMq" data-zh-href="" target="_blank" rel="noopener noreferrer">
+        <a class="tile app-wa" href="https://chat.whatsapp.com/C5viQ4lgsNiF3tyRRovWMq" data-comm="g" data-fr-href="https://chat.whatsapp.com/C5viQ4lgsNiF3tyRRovWMq" data-zh-href="https://chat.whatsapp.com/Jh1nSIIHp3c9qENWZuZ8LJ" target="_blank" rel="noopener noreferrer">
           <div class="tile-top">
             <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.4.3 4 2.2 4 4.8"/></svg></span>
             <span class="kind">WhatsApp group</span>
@@ -641,7 +663,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
           </div>
           <span class="go">Join the group</span>
         </a>
-        <a class="tile app-wac" href="https://whatsapp.com/channel/0029VbCsnvZEAKWIGVzLE12t" data-comm="c" data-fr-href="https://whatsapp.com/channel/0029VbCsnvZEAKWIGVzLE12t" data-zh-href="" target="_blank" rel="noopener noreferrer">
+        <a class="tile app-wac" href="https://whatsapp.com/channel/0029VbCsnvZEAKWIGVzLE12t" data-comm="c" data-fr-href="https://whatsapp.com/channel/0029VbCsnvZEAKWIGVzLE12t" data-zh-href="https://whatsapp.com/channel/0029Vb8ws1s3wtb7g0lCb607" target="_blank" rel="noopener noreferrer">
           <div class="tile-top">
             <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg></span>
             <span class="kind">WhatsApp channel</span>
@@ -652,8 +674,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
           </div>
           <span class="go">Follow the channel</span>
         </a>
-        <!-- To activate TikTok: change this div to <a class="tile app-tt" href="TIKTOK URL" target="_blank" rel="noopener noreferrer"> (and its closing tag), remove "is-soon", and set the .go text to "Follow on TikTok". To use the official icon, put your own <img> inside .tile-ico in place of the svg. -->
-        <div class="tile app-tt is-soon">
+        <a class="tile app-tt" href="https://www.tiktok.com/@cfacademy1?_r=1&_t=ZS-9CNLfCDPSUu" data-comm="t" data-fr-href="https://www.tiktok.com/@cfacademy1?_r=1&_t=ZS-9CNLfCDPSUu" data-zh-href="https://www.tiktok.com/@mmust.chinese.club?_r=1&_t=ZS-9CNM6BiiJcq" target="_blank" rel="noopener noreferrer">
           <div class="tile-top">
             <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span>
             <span class="kind">TikTok</span>
@@ -662,10 +683,9 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
             <h3>TikTok</h3>
             <p data-c="tile-tt">Short French lessons and expressions of the day.</p>
           </div>
-          <span class="go">Link coming soon</span>
-        </div>
-        <!-- To activate Facebook: same change as the TikTok card, with the Facebook page URL and class app-fb -->
-        <div class="tile app-fb is-soon">
+          <span class="go">Follow on TikTok</span>
+        </a>
+        <a class="tile app-fb" href="https://www.facebook.com/share/19wUYcjsTH/" data-comm="f" data-hide-empty data-fr-href="https://www.facebook.com/share/19wUYcjsTH/" data-zh-href="" target="_blank" rel="noopener noreferrer">
           <div class="tile-top">
             <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
             <span class="kind">Facebook</span>
@@ -674,9 +694,14 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
             <h3>Facebook</h3>
             <p>Announcements, events and learner stories.</p>
           </div>
-          <span class="go">Link coming soon</span>
-        </div>
+          <span class="go">Follow on Facebook</span>
+        </a>
       </div>
+      <a class="campus" href="https://whatsapp.com/channel/0029VacykkT3WHTVfka2I91g" data-comm="m" data-hide-empty data-fr-href="https://whatsapp.com/channel/0029VacykkT3WHTVfka2I91g" data-zh-href="" target="_blank" rel="noopener noreferrer">
+        <span class="pill">Campus</span>
+        <span class="campus-t"><strong>Les Chevaliers de MMUST</strong><small>Another WhatsApp channel, from MMUST</small></span>
+        <span class="go">Follow the channel</span>
+      </a>
     </div>
   </section>
 
@@ -705,7 +730,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       <li>No spam, advertising or unrelated links.</li>
       <li>Protect privacy: never share other people's personal details.</li>
     </ul>
-    <div class="cta"><a class="btn btn-red" href="administration.html#access">Create your account</a><a class="btn btn-line" href="courses.html">Find your level</a></div>
+    <div class="cta"><a class="btn btn-red" href="account.html#access">Create your account</a><a class="btn btn-line" href="courses.html">Find your level</a></div>
     </div>
   </section>
 </main>
@@ -731,7 +756,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
 
 <script>
 (function () {
-  var ZH = {"hero-label": "Online Chinese academy", "hero-h1": "Chinese, <span>made simple.</span>", "hero-lead": "Welcome to Collins French Academy, the complete online academy to learn, practise and live Chinese (Simplified) step by step, from discovery to independence.", "exp-1": "Complete courses and step-by-step lessons, with a path that moves from HSK 1 to HSK 6.", "exp-2-h": "Chinese culture", "exp-2-p": "Discover the language through the regions, traditions and everyday life of the Chinese-speaking world.", "lv-h2": "From HSK 1 to HSK 6, one level at a time.", "lv-p": "The path follows the HSK (Hanyu Shuiping Kaoshi), the standard scale for describing how well you use Chinese.", "lv-c1": "HSK 1", "lv-c2": "HSK 2", "lv-c3": "HSK 3", "lv-c4": "HSK 4", "lv-1-p": "Say hello, introduce yourself, and learn your first characters and pinyin.", "lv-4-p": "Follow films and the news, defend a point of view, and work or study in Chinese.", "tile-tt": "Short Chinese lessons and expressions of the day.", "adm-new-p": "Create your learner account to follow the course from HSK 1 to HSK 6.", "opt-1": "HSK 1 - Discovery", "opt-2": "HSK 2 - Elementary", "opt-3": "HSK 3 - Threshold", "opt-4": "HSK 4 - Advanced", "ab-lead": "The complete online academy to learn, practise and live Chinese (Simplified) step by step, from discovery to independence.", "ab-who": "<strong>Collins French Academy (CFA)</strong> is an online language academy. The Chinese course follows a clear path from HSK 1 to HSK 6, using the HSK (Hanyu Shuiping Kaoshi), the standard scale for describing how well you use Chinese.", "ab-1": "Complete courses and step-by-step lessons, from HSK 1 to HSK 6.", "ab-2": "The language through the regions, traditions and everyday life of the Chinese-speaking world.", "ab-skills": "You leave each lesson having listened, spoken, read and written in Chinese, not just studied it.", "eb-learn": "Xuéxí", "eb-discover": "Fāxiàn", "eb-play": "Wánlè", "eb-inspire": "Qǐfā", "eb-listen": "Tīng", "eb-speak": "Shuō", "eb-read": "Dú", "eb-write": "Xiě", "ab-motto": "Xuéxí, fāxiàn, wánlè, qǐfā.", "ft-motto": "Xuéxí, Fāxiàn, Wánlè, Qǐfā", "cm-title": "Chinese Learner Community", "cm-g-h": "Chinese community group", "cm-c-h": "Chinese academy channel", "cm-c-p": "Follow the news and updates of the Chinese course.", "sc-hello": "Nǐ hǎo", "sc-hello-sub": "Hello", "sc-b1": "Nǐ hǎo, wǒ jiào Lǐ Míng.<small>Hello, my name is Lǐ Míng.</small>", "sc-b2": "Hěn gāoxìng rènshi nǐ!<small>Nice to meet you!</small>", "sc-cult-k": "The Chinese-speaking world", "sc-cities": "<li>Běijīng</li><li>Shànghǎi</li><li>Táiběi</li><li>Xīnjiāpō</li><li>Xiānggǎng</li><li>Jílóngpō</li>", "sc-cult-s": "Xuéxí, Fāxiàn, Wánlè, Qǐfā", "lv-c5": "HSK 5", "lv-c6": "HSK 6", "opt-5": "HSK 5 - Proficient", "opt-6": "HSK 6 - Mastery"};
+  var ZH = {"cm-c-h": "MMUST Chinese Club channel", "hero-label": "Online Chinese academy", "hero-h1": "Chinese, <span>made simple.</span>", "hero-lead": "Welcome to Collins French Academy, the complete online academy to learn, practise and live Chinese (Simplified) step by step, from discovery to independence.", "exp-1": "Complete courses and step-by-step lessons, with a path that moves from HSK 1 to HSK 6.", "exp-2-h": "Chinese culture", "exp-2-p": "Discover the language through the regions, traditions and everyday life of the Chinese-speaking world.", "lv-h2": "From HSK 1 to HSK 6, one level at a time.", "lv-p": "The path follows the HSK (Hanyu Shuiping Kaoshi), the standard scale for describing how well you use Chinese.", "lv-c1": "HSK 1", "lv-c2": "HSK 2", "lv-c3": "HSK 3", "lv-c4": "HSK 4", "lv-1-p": "Say hello, introduce yourself, and learn your first characters and pinyin.", "lv-4-p": "Follow films and the news, defend a point of view, and work or study in Chinese.", "tile-tt": "Short Chinese lessons and expressions of the day.", "adm-new-p": "Create your learner account to follow the course from HSK 1 to HSK 6.", "opt-1": "HSK 1 - Discovery", "opt-2": "HSK 2 - Elementary", "opt-3": "HSK 3 - Threshold", "opt-4": "HSK 4 - Advanced", "ab-lead": "The complete online academy to learn, practise and live Chinese (Simplified) step by step, from discovery to independence.", "ab-who": "<strong>Collins French Academy (CFA)</strong> is an online language academy. The Chinese course follows a clear path from HSK 1 to HSK 6, using the HSK (Hanyu Shuiping Kaoshi), the standard scale for describing how well you use Chinese.", "ab-1": "Complete courses and step-by-step lessons, from HSK 1 to HSK 6.", "ab-2": "The language through the regions, traditions and everyday life of the Chinese-speaking world.", "ab-skills": "You leave each lesson having listened, spoken, read and written in Chinese, not just studied it.", "eb-learn": "Xuéxí", "eb-discover": "Fāxiàn", "eb-play": "Wánlè", "eb-inspire": "Qǐfā", "eb-listen": "Tīng", "eb-speak": "Shuō", "eb-read": "Dú", "eb-write": "Xiě", "ab-motto": "Xuéxí, fāxiàn, wánlè, qǐfā.", "ft-motto": "Xuéxí, Fāxiàn, Wánlè, Qǐfā", "cm-title": "Chinese Learner Community", "cm-g-h": "Chinese community group", "cm-c-h": "Chinese academy channel", "cm-c-p": "Follow the news and updates of the Chinese course.", "sc-hello": "Nǐ hǎo", "sc-hello-sub": "Hello", "sc-b1": "Nǐ hǎo, wǒ jiào Lǐ Míng.<small>Hello, my name is Lǐ Míng.</small>", "sc-b2": "Hěn gāoxìng rènshi nǐ!<small>Nice to meet you!</small>", "sc-cult-k": "The Chinese-speaking world", "sc-cities": "<li>Běijīng</li><li>Shànghǎi</li><li>Táiběi</li><li>Xīnjiāpō</li><li>Xiānggǎng</li><li>Jílóngpō</li>", "sc-cult-s": "Xuéxí, Fāxiàn, Wánlè, Qǐfā", "lv-c5": "HSK 5", "lv-c6": "HSK 6", "opt-5": "HSK 5 - Proficient", "opt-6": "HSK 6 - Mastery"};
   var TR = {"Online French academy": ["Académie de français en ligne", null], "Online Chinese academy": [null, "Zàixiàn zhōngwén xuéyuàn"], "French, made simple.": ["Le français, tout simplement.", null], "Chinese, made simple.": [null, "Zhōngwén, jiǎndān xué"], "Discovery": ["Découverte", "Rùmén"], "Elementary": ["Élémentaire", "Chūjí"], "Threshold": ["Seuil", "Jìnjiē"], "Advanced": ["Avancé", "Gāojí"], "Welcome back.": ["Bon retour parmi nous.", "Huānyíng huílái"], "Proficient": ["Autonome", "Shúliàn"], "Mastery": ["Maîtrise", "Jīngtōng"]};
   var root = document.documentElement;
   var mCourse = document.getElementById('m-course'), mTheme = document.getElementById('m-theme');
@@ -805,6 +830,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       var go = a.querySelector('.go');
       if (a._cls === undefined) { a._cls = a.className; a._go = go.textContent; }
       var href = a.getAttribute(c === 'zh' ? 'data-zh-href' : 'data-fr-href');
+      a.hidden = !href && a.hasAttribute('data-hide-empty');
       if (href) { a.setAttribute('href', href); a.className = a._cls; go.textContent = a._go; }
       else { a.removeAttribute('href'); a.className = a._cls + ' is-off'; go.textContent = 'Link coming soon'; }
     });
