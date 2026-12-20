@@ -1,8 +1,12 @@
 <!doctype html><html><head><meta name="google-site-verification" content="EQ_9Rf6JTWbCuj0zCVjOoNrrCEhQfa9ZUsLckQ08OEQ" /><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!-- Loading screen: runs first, in the saved course colours, and fades out when the page has loaded -->
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html{background:#030c28}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!-- Loading screen: runs first, in the saved course colours, and fades out when the page has loaded -->
 <script>
 window.__t0 = Date.now();
-try { document.documentElement.setAttribute('data-course', localStorage.getItem('cfa-course') === 'zh' ? 'zh' : 'fr'); } catch (e) { document.documentElement.setAttribute('data-course', 'fr'); }
+/* A shared link carries its course (?course=zh or ?course=fr): the person who opens it lands in the same language */
+try { var m = /[?&](?:course|lang)=(fr|zh)(?:&|#|$)/.exec(location.search); if (m) { try { localStorage.setItem('cfa-course', m[1]); } catch (e) {} } } catch (e) {}
+try { document.documentElement.setAttribute('data-course', localStorage.getItem('cfa-course') === 'zh' ? 'zh' : 'fr'); } catch (e) { document.documentElement.setAttribute('data-course', (/[?&](?:course|lang)=zh(?:&|#|$)/.test(location.search)) ? 'zh' : 'fr'); }
 </script>
 <style>
 html { background: #030c28; }
@@ -584,6 +588,39 @@ p, li, small { text-wrap: pretty; }
 .tagrow > * { min-width: 0; }
 .card h3, .card p, .topic span { overflow-wrap: anywhere; }
 @media (min-width: 861px) { section.split > .head { position: sticky; top: 9.5rem; align-self: start; } }
+/* ===== Standard card: one design everywhere, with the identity of the course =====
+   French: navy, white and red tricolour. Chinese: red and gold. The accent bar, eyebrows and hover colour follow the course. */
+:root { --id-bar: linear-gradient(90deg, var(--flag-blue) 0 33.34%, var(--ink) 33.34% 66.67%, var(--flag-red) 66.67% 100%); --id-hover: var(--flag-blue); }
+:root[data-course="zh"] { --id-bar: linear-gradient(90deg, var(--flag-red) 0 50%, var(--gold) 50% 100%); --id-hover: var(--gold); }
+.card, .skills li, .panel, .contact-list, .campus, .lvl .card {
+  position: relative; overflow: hidden; min-width: 0;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+}
+.card, .skills li, .panel { padding: clamp(1.1rem, 3vw, 1.6rem); }
+.card, .skills li { display: flex; flex-direction: column; gap: .7rem; }
+.card::before, .skills li::before, .panel::before, .contact-list::before, .campus::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--id-bar); pointer-events: none;
+}
+.card h3, .skills h3, .panel h3 { font-size: 1.25rem; letter-spacing: -0.02em; margin: 0; }
+.card p, .skills p { color: var(--muted); font-size: .95rem; margin: 0; }
+.card .eyebrow, .skills .eyebrow { display: block; color: var(--red-text); margin: 0; }
+.showcase::before { background: var(--id-bar); }
+a.card:hover, a.campus:hover, a.sc-row:hover, a.contact-row:hover { border-color: var(--id-hover); }
+a.card:focus-visible, a.campus:focus-visible, a.sc-row:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Link tiles keep their app colours but share the same shape and spacing */
+.tile { border-radius: 12px; padding: clamp(1.1rem, 3vw, 1.6rem); }
+.campus { padding: .9rem 1.2rem; }
+/* Animation card: same card design as every other card, with the identity of the course */
+.showcase { border: 1px solid var(--line); border-radius: 12px; padding: clamp(1.3rem, 3vw, 1.6rem) clamp(1.1rem, 3vw, 1.6rem) 1.1rem; }
+.sc-title { color: var(--red-text); }
+.sc-kicker { font-size: 1.25rem; letter-spacing: -0.02em; }
+.sc-sub { font-size: .95rem; }
+.sc-rows li, .sc-row { border-radius: 12px; }
+.sc-chips li, .sc-stairs li { border-color: var(--line-strong); }
+.sc-dot[aria-current="true"]::before { background: var(--flag-red); }
+:root[data-course="zh"] .sc-dot[aria-current="true"]::before { background: var(--gold); }
+:root[data-course="zh"] .g-a { --st: var(--gold); } :root[data-course="zh"] .g-b { --st: #ff8a3d; } :root[data-course="zh"] .g-c { --st: var(--flag-red); }
+:root[data-course="zh"] .b-r { background: var(--red); }
 </style>
 <script>
 /* Apply a saved theme before the page paints */
@@ -704,7 +741,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
           <ul class="sc-rows">
             <li><a class="sc-row" href="community.html#community"><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.4.3 4 2.2 4 4.8"/></svg></span><div><strong>WhatsApp group</strong><small>Chat and help each other</small></div></a></li>
             <li><a class="sc-row" href="community.html#community"><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg></span><div><strong>WhatsApp channel</strong><small>News and updates</small></div></a></li>
-            <li><a class="sc-row" href="community.html#community"><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span><div><strong>TikTok and Facebook</strong><small>Coming soon</small></div></a></li>
+            <li><a class="sc-row" href="community.html#community"><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span><div><strong data-c="sc-r3-h">TikTok and Facebook</strong><small data-c="sc-r3-p">Short videos and news</small></div></a></li>
           </ul>
         </div>
         <div class="sc-slide" data-title="Account" aria-hidden="true">
@@ -785,7 +822,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
 
 <script>
 (function () {
-  var ZH = {"hero-label": "Online Chinese academy", "hero-h1": "Chinese, <span>made simple.</span>", "hero-lead": "Welcome to Collins French Academy, the complete online academy to learn, practise and live Chinese (Simplified) step by step, from discovery to independence.", "exp-1": "Complete courses and step-by-step lessons, with a path that moves from HSK 1 to HSK 6.", "exp-2-h": "Chinese culture", "exp-2-p": "Discover the language through the regions, traditions and everyday life of the Chinese-speaking world.", "lv-h2": "From HSK 1 to HSK 6, one level at a time.", "lv-p": "The path follows the HSK (Hanyu Shuiping Kaoshi), the standard scale for describing how well you use Chinese.", "lv-c1": "HSK 1", "lv-c2": "HSK 2", "lv-c3": "HSK 3", "lv-c4": "HSK 4", "lv-1-p": "Say hello, introduce yourself, and learn your first characters and pinyin.", "lv-4-p": "Follow films and the news, defend a point of view, and work or study in Chinese.", "tile-tt": "Short Chinese lessons and expressions of the day.", "adm-new-p": "Create your learner account to follow the course from HSK 1 to HSK 6.", "opt-1": "HSK 1 - Discovery", "opt-2": "HSK 2 - Elementary", "opt-3": "HSK 3 - Threshold", "opt-4": "HSK 4 - Advanced", "ab-lead": "The complete online academy to learn, practise and live Chinese (Simplified) step by step, from discovery to independence.", "ab-who": "<strong>Collins French Academy (CFA)</strong> is an online language academy. The Chinese course follows a clear path from HSK 1 to HSK 6, using the HSK (Hanyu Shuiping Kaoshi), the standard scale for describing how well you use Chinese.", "ab-1": "Complete courses and step-by-step lessons, from HSK 1 to HSK 6.", "ab-2": "The language through the regions, traditions and everyday life of the Chinese-speaking world.", "ab-skills": "You leave each lesson having listened, spoken, read and written in Chinese, not just studied it.", "eb-learn": "Xuéxí", "eb-discover": "Fāxiàn", "eb-play": "Wánlè", "eb-inspire": "Qǐfā", "eb-listen": "Tīng", "eb-speak": "Shuō", "eb-read": "Dú", "eb-write": "Xiě", "ab-motto": "Xuéxí, fāxiàn, wánlè, qǐfā.", "ft-motto": "Xuéxí, Fāxiàn, Wánlè, Qǐfā", "cm-title": "Chinese Learner Community", "cm-g-h": "Chinese community group", "cm-c-h": "Chinese academy channel", "cm-c-p": "Follow the news and updates of the Chinese course.", "sc-hello": "Nǐ hǎo", "sc-hello-sub": "Hello", "sc-b1": "Nǐ hǎo, wǒ jiào Lǐ Míng.<small>Hello, my name is Lǐ Míng.</small>", "sc-b2": "Hěn gāoxìng rènshi nǐ!<small>Nice to meet you!</small>", "sc-cult-k": "The Chinese-speaking world", "sc-cities": "<li>Běijīng</li><li>Shànghǎi</li><li>Táiběi</li><li>Xīnjiāpō</li><li>Xiānggǎng</li><li>Jílóngpō</li>", "sc-cult-s": "Xuéxí, Fāxiàn, Wánlè, Qǐfā", "lv-c5": "HSK 5", "lv-c6": "HSK 6", "opt-5": "HSK 5 - Proficient", "opt-6": "HSK 6 - Mastery"};
+  var ZH = {"sc-r3-h": "TikTok", "sc-r3-p": "Short videos from the Chinese club", "hero-label": "Online Chinese academy", "hero-h1": "Chinese, <span>made simple.</span>", "hero-lead": "Welcome to Collins French Academy, the complete online academy to learn, practise and live Chinese (Simplified) step by step, from discovery to independence.", "exp-1": "Complete courses and step-by-step lessons, with a path that moves from HSK 1 to HSK 6.", "exp-2-h": "Chinese culture", "exp-2-p": "Discover the language through the regions, traditions and everyday life of the Chinese-speaking world.", "lv-h2": "From HSK 1 to HSK 6, one level at a time.", "lv-p": "The path follows the HSK (Hanyu Shuiping Kaoshi), the standard scale for describing how well you use Chinese.", "lv-c1": "HSK 1", "lv-c2": "HSK 2", "lv-c3": "HSK 3", "lv-c4": "HSK 4", "lv-1-p": "Say hello, introduce yourself, and learn your first characters and pinyin.", "lv-4-p": "Follow films and the news, defend a point of view, and work or study in Chinese.", "tile-tt": "Short Chinese lessons and expressions of the day.", "adm-new-p": "Create your learner account to follow the course from HSK 1 to HSK 6.", "opt-1": "HSK 1 - Discovery", "opt-2": "HSK 2 - Elementary", "opt-3": "HSK 3 - Threshold", "opt-4": "HSK 4 - Advanced", "ab-lead": "The complete online academy to learn, practise and live Chinese (Simplified) step by step, from discovery to independence.", "ab-who": "<strong>Collins French Academy (CFA)</strong> is an online language academy. The Chinese course follows a clear path from HSK 1 to HSK 6, using the HSK (Hanyu Shuiping Kaoshi), the standard scale for describing how well you use Chinese.", "ab-1": "Complete courses and step-by-step lessons, from HSK 1 to HSK 6.", "ab-2": "The language through the regions, traditions and everyday life of the Chinese-speaking world.", "ab-skills": "You leave each lesson having listened, spoken, read and written in Chinese, not just studied it.", "eb-learn": "Xuéxí", "eb-discover": "Fāxiàn", "eb-play": "Wánlè", "eb-inspire": "Qǐfā", "eb-listen": "Tīng", "eb-speak": "Shuō", "eb-read": "Dú", "eb-write": "Xiě", "ab-motto": "Xuéxí, fāxiàn, wánlè, qǐfā.", "ft-motto": "Xuéxí, Fāxiàn, Wánlè, Qǐfā", "cm-title": "Chinese Learner Community", "cm-g-h": "Chinese community group", "cm-c-h": "Chinese academy channel", "cm-c-p": "Follow the news and updates of the Chinese course.", "sc-hello": "Nǐ hǎo", "sc-hello-sub": "Hello", "sc-b1": "Nǐ hǎo, wǒ jiào Lǐ Míng.<small>Hello, my name is Lǐ Míng.</small>", "sc-b2": "Hěn gāoxìng rènshi nǐ!<small>Nice to meet you!</small>", "sc-cult-k": "The Chinese-speaking world", "sc-cities": "<li>Běijīng</li><li>Shànghǎi</li><li>Táiběi</li><li>Xīnjiāpō</li><li>Xiānggǎng</li><li>Jílóngpō</li>", "sc-cult-s": "Xuéxí, Fāxiàn, Wánlè, Qǐfā", "lv-c5": "HSK 5", "lv-c6": "HSK 6", "opt-5": "HSK 5 - Proficient", "opt-6": "HSK 6 - Mastery"};
   var TR = {"Online French academy": ["Académie de français en ligne", null], "Online Chinese academy": [null, "Zàixiàn zhōngwén xuéyuàn"], "French, made simple.": ["Le français, tout simplement.", null], "Chinese, made simple.": [null, "Zhōngwén, jiǎndān xué"], "Discovery": ["Découverte", "Rùmén"], "Elementary": ["Élémentaire", "Chūjí"], "Threshold": ["Seuil", "Jìnjiē"], "Advanced": ["Avancé", "Gāojí"], "Welcome back.": ["Bon retour parmi nous.", "Huānyíng huílái"], "Proficient": ["Autonome", "Shúliàn"], "Mastery": ["Maîtrise", "Jīngtōng"]};
   var root = document.documentElement;
   var mCourse = document.getElementById('m-course'), mTheme = document.getElementById('m-theme');
@@ -846,8 +883,24 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   function savedCourse() { var c; try { c = localStorage.getItem('cfa-course') === 'zh' ? 'zh' : 'fr'; } catch (e) { c = 'fr'; } var ok = allowed(); return ok.indexOf(c) >= 0 ? c : ok[0]; }
   function syncCourseUI() { var one = allowed().length === 1; courseBtn.hidden = one; mCourse.hidden = one; }
   window.CFA_syncCourseUI = syncCourseUI;
+  /* Keep the course in the address bar and in every page link, so any link copied or shared keeps the language */
+  function tagHref(h, c) {
+    if (!h || /^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(h) || !/\.html?(?:[?#]|$)/i.test(h)) return h;
+    var hi = h.indexOf('#'), hash = hi >= 0 ? h.slice(hi) : '', rest = hi >= 0 ? h.slice(0, hi) : h;
+    var qi = rest.indexOf('?'), base = qi >= 0 ? rest.slice(0, qi) : rest, q = new URLSearchParams(qi >= 0 ? rest.slice(qi + 1) : '');
+    q.set('course', c); return base + '?' + q.toString() + hash;
+  }
+  function syncUrl(c) {
+    try { var u = new URL(location.href); u.searchParams.set('course', c); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
+    document.querySelectorAll('a[href]').forEach(function (a) {
+      if (a._h0 === undefined) a._h0 = a.getAttribute('href');
+      var n = tagHref(a._h0, c); if (n !== a.getAttribute('href')) a.setAttribute('href', n);
+    });
+  }
+  window.CFA_syncUrl = syncUrl;
   function setCourse(c) {
     root.setAttribute('data-course', c);
+    syncUrl(c);
     courseEls.forEach(function (el) {
       var k = el.getAttribute('data-c');
       el.innerHTML = (c === 'zh' && ZH[k] !== undefined) ? ZH[k] : el._fr;
