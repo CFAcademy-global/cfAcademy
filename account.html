@@ -2,7 +2,9 @@
 <!-- Loading screen: runs first, in the saved course colours, and fades out when the page has loaded -->
 <script>
 window.__t0 = Date.now();
-try { document.documentElement.setAttribute('data-course', localStorage.getItem('cfa-course') === 'zh' ? 'zh' : 'fr'); } catch (e) { document.documentElement.setAttribute('data-course', 'fr'); }
+/* A shared link carries its course (?course=zh or ?course=fr): the person who opens it lands in the same language */
+try { var m = /[?&](?:course|lang)=(fr|zh)(?:&|#|$)/.exec(location.search); if (m) { try { localStorage.setItem('cfa-course', m[1]); } catch (e) {} } } catch (e) {}
+try { document.documentElement.setAttribute('data-course', localStorage.getItem('cfa-course') === 'zh' ? 'zh' : 'fr'); } catch (e) { document.documentElement.setAttribute('data-course', (/[?&](?:course|lang)=zh(?:&|#|$)/.test(location.search)) ? 'zh' : 'fr'); }
 </script>
 <style>
 html { background: #030c28; }
@@ -599,6 +601,28 @@ p, li, small { text-wrap: pretty; }
 .tagrow > * { min-width: 0; }
 .card h3, .card p, .topic span { overflow-wrap: anywhere; }
 @media (min-width: 861px) { section.split > .head { position: sticky; top: 9.5rem; align-self: start; } }
+/* ===== Standard card: one design everywhere, with the identity of the course =====
+   French: navy, white and red tricolour. Chinese: red and gold. The accent bar, eyebrows and hover colour follow the course. */
+:root { --id-bar: linear-gradient(90deg, var(--flag-blue) 0 33.34%, var(--ink) 33.34% 66.67%, var(--flag-red) 66.67% 100%); --id-hover: var(--flag-blue); }
+:root[data-course="zh"] { --id-bar: linear-gradient(90deg, var(--flag-red) 0 50%, var(--gold) 50% 100%); --id-hover: var(--gold); }
+.card, .skills li, .panel, .contact-list, .campus, .lvl .card {
+  position: relative; overflow: hidden; min-width: 0;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+}
+.card, .skills li, .panel { padding: clamp(1.1rem, 3vw, 1.6rem); }
+.card, .skills li { display: flex; flex-direction: column; gap: .7rem; }
+.card::before, .skills li::before, .panel::before, .contact-list::before, .campus::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--id-bar); pointer-events: none;
+}
+.card h3, .skills h3, .panel h3 { font-size: 1.25rem; letter-spacing: -0.02em; margin: 0; }
+.card p, .skills p { color: var(--muted); font-size: .95rem; margin: 0; }
+.card .eyebrow, .skills .eyebrow { display: block; color: var(--red-text); margin: 0; }
+.showcase::before { background: var(--id-bar); }
+a.card:hover, a.campus:hover, a.sc-row:hover, a.contact-row:hover { border-color: var(--id-hover); }
+a.card:focus-visible, a.campus:focus-visible, a.sc-row:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Link tiles keep their app colours but share the same shape and spacing */
+.tile { border-radius: 12px; padding: clamp(1.1rem, 3vw, 1.6rem); }
+.campus { padding: .9rem 1.2rem; }
 </style>
 <script>
 /* Apply a saved theme before the page paints */
@@ -840,8 +864,24 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   function savedCourse() { var c; try { c = localStorage.getItem('cfa-course') === 'zh' ? 'zh' : 'fr'; } catch (e) { c = 'fr'; } var ok = allowed(); return ok.indexOf(c) >= 0 ? c : ok[0]; }
   function syncCourseUI() { var one = allowed().length === 1; courseBtn.hidden = one; mCourse.hidden = one; }
   window.CFA_syncCourseUI = syncCourseUI;
+  /* Keep the course in the address bar and in every page link, so any link copied or shared keeps the language */
+  function tagHref(h, c) {
+    if (!h || /^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(h) || !/\.html?(?:[?#]|$)/i.test(h)) return h;
+    var hi = h.indexOf('#'), hash = hi >= 0 ? h.slice(hi) : '', rest = hi >= 0 ? h.slice(0, hi) : h;
+    var qi = rest.indexOf('?'), base = qi >= 0 ? rest.slice(0, qi) : rest, q = new URLSearchParams(qi >= 0 ? rest.slice(qi + 1) : '');
+    q.set('course', c); return base + '?' + q.toString() + hash;
+  }
+  function syncUrl(c) {
+    try { var u = new URL(location.href); u.searchParams.set('course', c); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
+    document.querySelectorAll('a[href]').forEach(function (a) {
+      if (a._h0 === undefined) a._h0 = a.getAttribute('href');
+      var n = tagHref(a._h0, c); if (n !== a.getAttribute('href')) a.setAttribute('href', n);
+    });
+  }
+  window.CFA_syncUrl = syncUrl;
   function setCourse(c) {
     root.setAttribute('data-course', c);
+    syncUrl(c);
     courseEls.forEach(function (el) {
       var k = el.getAttribute('data-c');
       el.innerHTML = (c === 'zh' && ZH[k] !== undefined) ? ZH[k] : el._fr;
