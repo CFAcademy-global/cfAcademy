@@ -2,11 +2,97 @@
 <!-- Loading screen: runs first, in the saved course colours, and fades out when the page has loaded -->
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html{background:#030c28}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!-- Loading screen: runs first, in the saved course colours, and fades out when the page has loaded -->
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html{background:#030c28}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!-- Loading screen: runs first, in the saved course colours, and fades out when the page has loaded -->
 <script>
 window.__t0 = Date.now();
-/* A shared link carries its course (?course=zh or ?course=fr): the person who opens it lands in the same language */
-try { var m = /[?&](?:course|lang)=(fr|zh)(?:&|#|$)/.exec(location.search); if (m) { try { localStorage.setItem('cfa-course', m[1]); } catch (e) {} } } catch (e) {}
-try { document.documentElement.setAttribute('data-course', localStorage.getItem('cfa-course') === 'zh' ? 'zh' : 'fr'); } catch (e) { document.documentElement.setAttribute('data-course', (/[?&](?:course|lang)=zh(?:&|#|$)/.test(location.search)) ? 'zh' : 'fr'); }
+/* Learner communities: each one has its own name, short code, course, footer, loader, links and team. */
+window.CFA_COMM = (function () {
+  var FM = "Apprendre, D\u00e9couvrir, S'amuser, S'inspirer";
+  var L = {
+    cfa: { id: 'cfa', course: 'fr', short: 'CFA', parts: ['Collins', 'French', 'Academy'], name: 'Collins French Academy', motto: FM, offers: 'French, A1 to C2', logo: true },
+    lcm: { id: 'lcm', course: 'fr', short: 'LCM', parts: ['Les', 'Chevaliers de', 'MMUST'], name: 'Les Chevaliers de MMUST', motto: FM, offers: 'French, A1 to C2', parent: 'Masinde Muliro University of Science and Technology' },
+    mcc: { id: 'mcc', course: 'zh', short: 'MCC', parts: ['MMUST', 'Chinese', 'Club'], name: 'MMUST Chinese Club', motto: 'Xu\u00e9x\u00ed, F\u0101xi\u00e0n, W\u00e1nl\u00e8, Q\u01d0f\u0101', offers: 'Chinese (Simplified), HSK 1 to HSK 6', parent: 'Masinde Muliro University of Science and Technology' },
+    kik: { id: 'kik', course: 'ki', short: 'KIK', parts: ['', 'Kikuyu', ''], name: 'Kikuyu', motto: '', offers: 'Coming soon', soon: true }
+  };
+  var ORDER = ['cfa', 'lcm', 'mcc', 'kik'];
+  /* Texts that change with the community (the rest follows the course) */
+  var TXT = {
+    lcm: {
+      'ab-who': '<strong>Les Chevaliers de MMUST</strong> is a learner community of <strong>Masinde Muliro University of Science and Technology (MMUST)</strong>. Its French course is offered through Collins French Academy (CFA) and follows a clear path from A1 to C2, using the Common European Framework of Reference (CEFR), the standard scale for describing how well you use a language.',
+      'cm-title': 'Les Chevaliers de MMUST', 'cm-c-h': 'Les Chevaliers channel', 'cm-c-p': 'Follow the news and updates from Les Chevaliers de MMUST.'
+    },
+    mcc: {
+      'ab-who': '<strong>MMUST Chinese Club (MCC)</strong> is a learner community of <strong>Masinde Muliro University of Science and Technology (MMUST)</strong>. Its Chinese course is offered through Collins French Academy (CFA) and follows a clear path from HSK 1 to HSK 6, using the HSK (Hanyu Shuiping Kaoshi), the standard scale for describing how well you use Chinese.',
+      'cm-title': 'MMUST Chinese Club', 'cm-c-p': 'Follow the news and updates from the MMUST Chinese Club.'
+    }
+  };
+  function get(id) { return L[id] || L.cfa; }
+  function fromCourse(c) { return c === 'zh' ? 'mcc' : 'cfa'; }
+  function live() { return ORDER.filter(function (k) { return !L[k].soon; }); }
+  function coursesOf(list) { var o = []; list.forEach(function (k) { var c = get(k).course; if (o.indexOf(c) < 0) o.push(c); }); return o; }
+  /* The logged-in account, with the list of communities (older accounts are converted from their courses) */
+  function account() {
+    try {
+      var a = JSON.parse(localStorage.getItem('cfa-account') || 'null');
+      if (!a || localStorage.getItem('cfa-session') !== '1') return null;
+      var cs = Array.isArray(a.communities) ? a.communities.filter(function (k) { return L[k] && !L[k].soon; }) : [];
+      if (!cs.length) cs = (a.courses && a.courses.length ? a.courses : [a.course === 'zh' ? 'zh' : 'fr']).map(fromCourse);
+      a.communities = cs.filter(function (k, i) { return cs.indexOf(k) === i; });
+      return a;
+    } catch (e) { return null; }
+  }
+  function allowed() { var a = account(); return a ? a.communities : live(); }
+  /* A shared link carries its community (?community=mcc). Older links with ?course=zh or ?course=fr still work. */
+  function active() {
+    var id = null, q = location.search, m;
+    if ((m = /[?&]community=(cfa|lcm|mcc)(?:&|#|$)/.exec(q))) id = m[1];
+    else if ((m = /[?&](?:course|lang)=(fr|zh)(?:&|#|$)/.exec(q))) id = fromCourse(m[1]);
+    var ok = allowed();
+    if (id && ok.indexOf(id) >= 0) { try { localStorage.setItem('cfa-community', id); } catch (e) {} return id; }
+    try { id = localStorage.getItem('cfa-community') || fromCourse(localStorage.getItem('cfa-course')); } catch (e) { id = 'cfa'; }
+    return ok.indexOf(id) >= 0 ? id : ok[0];
+  }
+  function text(id, k, dflt) { var t = TXT[id]; return t && t[k] !== undefined ? t[k] : dflt; }
+  function letters(el, short) {
+    el.textContent = '';
+    short.split('').forEach(function (ch, i) { var s = document.createElement('i'); s.className = ['b', 'w', 'r'][Math.min(i, 2)]; s.textContent = ch; s.style.animationDelay = (0.15 + i * 0.18) + 's'; el.appendChild(s); });
+  }
+  function parts(el, p) { ['b', 'w', 'r'].forEach(function (k, i) { var s = el.querySelector('.' + k); if (s) s.textContent = p[i]; }); }
+  function paintSplash(id) {
+    var s = document.getElementById('splash'); if (!s) return; var c = get(id);
+    var logo = s.querySelector('.sp-logo'), tx = s.querySelector('.sp-txt'), sub = s.querySelector('.sp-sub'), nm = s.querySelector('.sp-name');
+    if (logo) logo.style.display = c.logo ? '' : 'none';
+    if (tx) { tx.hidden = !!c.logo; if (!c.logo) letters(tx, c.short); }
+    if (nm) parts(nm, c.parts);
+    if (sub) { sub.hidden = !c.parent; sub.textContent = c.parent ? 'A ' + c.parent + ' learner community' : ''; }
+  }
+  /* Name, short code, footer, tab title: everything that carries the identity of the community */
+  function apply(id) {
+    var c = get(id), d = document, brand = d.querySelector('.brand');
+    if (brand) {
+      var nm = brand.querySelector('.wm-name'); if (nm) parts(nm, c.parts);
+      var lg = brand.querySelector('.wm-cfa'), tx = brand.querySelector('.wm-txt');
+      if (lg) lg.style.display = c.logo ? '' : 'none';
+      if (tx) { tx.hidden = !!c.logo; if (!c.logo) letters(tx, c.short); }
+      brand.setAttribute('aria-label', c.name + ' | ' + c.short + ', home');
+    }
+    d.querySelectorAll('[data-ft]').forEach(function (e) {
+      var k = e.getAttribute('data-ft');
+      e.textContent = k === 'copy' ? '\u00a9 2026 ' + c.name + ' | ' + c.short : (k === 'part' && c.parent ? 'A ' + c.parent + ' learner community' : c.motto);
+    });
+    d.querySelectorAll('[data-tpl]').forEach(function (e) { e.textContent = e.getAttribute('data-tpl').replace('{short}', c.short).replace('{name}', c.name); });
+    var de = d.documentElement; if (de._pt === undefined) de._pt = d.title.split(' | ')[0];
+    d.title = de._pt === 'Collins French Academy' ? c.name : de._pt + ' | ' + c.name;
+    paintSplash(id);
+  }
+  return { get: get, order: function () { return ORDER.slice(); }, live: live, fromCourse: fromCourse, coursesOf: coursesOf, account: account, allowed: allowed, active: active, text: text, apply: apply, paintSplash: paintSplash };
+})();
+(function () {
+  var r = document.documentElement, id = window.CFA_COMM.active(), c = window.CFA_COMM.get(id).course;
+  r.setAttribute('data-community', id); r.setAttribute('data-course', c);
+  try { localStorage.setItem('cfa-course', c); } catch (e) {}
+})();
 </script>
 <style>
 html { background: #030c28; }
@@ -45,7 +131,9 @@ html[data-course="zh"] { background: #1c0406; }
       <path class="sp-f" d="M25 0 H47 V6.5 H32 V12.5 H44 V18.5 H32 V32 H25 Z"/>
       <path class="sp-a" fill-rule="evenodd" d="M50 32 L59.2 0 H66.8 L76 32 H68.8 L67.07 26 H58.93 L57.2 32 Z M63 11.8 L65.35 20 H60.65 Z"/>
     </svg>
+    <div class="sp-txt" hidden aria-hidden="true"></div>
     <p class="sp-name"><span class="b">Collins</span> <span class="w">French</span> <span class="r">Academy</span></p>
+    <p class="sp-sub" hidden></p>
     <div class="sp-bar" aria-hidden="true"><span></span></div>
     <p class="sp-hello"><span class="fr">Bonjour</span><span class="zh" lang="zh-Latn-pinyin">Nǐ hǎo</span></p>
   </div>
@@ -53,6 +141,7 @@ html[data-course="zh"] { background: #1c0406; }
 <script>
 /* Loader (CFA_LOADER). Shows at once when a page starts, when the visitor opens another page, and while a command runs
    (switching course, creating an account, logging in or out, sending a suggestion). It hides when the work is finished. */
+if (window.CFA_COMM) window.CFA_COMM.paintSplash(window.CFA_COMM.active());
 (function () {
   var s = document.getElementById('splash'), timer = null, ready = false;
   if (!s) { window.CFA_LOADER = { show: function () {}, hide: function () {}, run: function (w) { return Promise.resolve(typeof w === 'function' ? w() : w); } }; return; }
@@ -98,7 +187,7 @@ html[data-course="zh"] { background: #1c0406; }
 })();
 </script>
 <title>Collins French Academy</title>
-<meta name="claude:search" content="Collins French Academy (CFA), an online academy for French and Chinese (Simplified). Simple menu: Home, Courses, Community, Account, About. Home page with the CFA experience, levels A1 to C2 and HSK 1 to HSK 6, and a pointer to the learner community. Navy, red and white; yellow and red for the Chinese course.">
+<meta name="claude:search" content="Collins French Academy (CFA) and its learner communities: Les Chevaliers de MMUST (French) and MMUST Chinese Club (MCC, Chinese), learner communities of Masinde Muliro University of Science and Technology, and Kikuyu (coming soon). Simple menu: Home, Courses, Community, Account, About. Each community has its own name, footer and loading screen. Navy, red and white; yellow and red for the Chinese course.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
@@ -621,6 +710,51 @@ a.card:focus-visible, a.campus:focus-visible, a.sc-row:focus-visible { outline: 
 :root[data-course="zh"] .sc-dot[aria-current="true"]::before { background: var(--gold); }
 :root[data-course="zh"] .g-a { --st: var(--gold); } :root[data-course="zh"] .g-b { --st: #ff8a3d; } :root[data-course="zh"] .g-c { --st: var(--flag-red); }
 :root[data-course="zh"] .b-r { background: var(--red); }
+/* ===== Learner communities: text wordmark, loader letters, header menu, cards, registration list ===== */
+.tbtn[hidden], .mm-set[hidden] { display: none !important; }
+.wm-txt { display: inline-flex; align-self: center; font-weight: 900; font-size: .86em; letter-spacing: .06em; line-height: 1; }
+.wm-txt[hidden] { display: none !important; }
+.wm-txt .b { color: var(--flag-blue); } .wm-txt .w { color: #fff; } .wm-txt .r { color: var(--flag-red); }
+.wm-txt i { font-style: normal; }
+#splash .sp-txt { display: flex; gap: .08em; font-weight: 900; font-size: clamp(3rem, 15vw, 4.6rem); line-height: 1; letter-spacing: .02em; }
+#splash .sp-txt[hidden], #splash .sp-sub[hidden] { display: none !important; }
+#splash .sp-txt i { font-style: normal; animation: sp-rise .6s ease both; }
+#splash .sp-txt .b { color: var(--c1); } #splash .sp-txt .w { color: #fff; } #splash .sp-txt .r { color: var(--c2); }
+#splash .sp-sub { margin: -.4rem 0 0; font-size: .82rem; letter-spacing: .06em; color: var(--mut); animation: sp-fade .5s .8s ease both; }
+.comm-menu { position: fixed; z-index: 900; width: min(23rem, calc(100vw - 2rem)); padding: .5rem; border: 1px solid var(--hdr-line-strong); border-radius: 12px; background: var(--hdr-bg); color: var(--hdr-ink); box-shadow: 0 18px 40px rgba(0,0,0,.45); display: grid; gap: .25rem; }
+.comm-menu[hidden] { display: none !important; }
+.cm-head { margin: 0; padding: .45rem .6rem .35rem; font: 700 .72rem var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--hdr-muted); }
+.cm-item { display: flex; align-items: center; gap: .8rem; width: 100%; min-height: 56px; padding: .55rem .7rem; border: 1px solid transparent; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cm-item:hover:not(:disabled) { border-color: var(--hdr-line-strong); background: var(--hdr-surface); }
+.cm-item[aria-checked="true"] { border-color: var(--flag-red); }
+.cm-item:disabled { opacity: .55; cursor: not-allowed; }
+.cm-item:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cm-code { flex: none; min-width: 3.1rem; padding: .3rem .5rem; border: 1px solid var(--hdr-line-strong); border-radius: 8px; font: 800 .8rem var(--font); letter-spacing: .08em; text-align: center; color: var(--flag-blue); }
+.cm-t { flex: 1; min-width: 0; display: grid; gap: .1rem; }
+.cm-t strong { font-size: .95rem; line-height: 1.2; }
+.cm-t small { color: var(--hdr-muted); font-size: .8rem; }
+.cm-state { flex: none; font-size: .75rem; font-weight: 700; color: var(--flag-red); }
+.comm-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.1rem; grid-auto-rows: 1fr; }
+button.comm-card { text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; }
+.comm-card .cc-top { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.comm-card .cc-code { font: 800 .85rem var(--font); letter-spacing: .1em; color: var(--red-text); }
+.comm-card .cc-part { font-size: .82rem; }
+.comm-card .cc-go { margin-top: auto; padding-top: .4rem; font: 700 .9rem var(--font); color: var(--red-text); }
+.comm-card .cc-go::after { content: " \2192"; }
+.comm-card:disabled { opacity: .6; cursor: not-allowed; }
+.comm-card:disabled .cc-go::after { content: ""; }
+.comm-card[aria-pressed="true"] { border-color: var(--id-hover); }
+.comm-card:hover:not(:disabled) { border-color: var(--id-hover); }
+.comm-card:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.comm-pick { border: 1px solid var(--line); border-radius: 10px; margin: 0 0 1.1rem; padding: .4rem .6rem .6rem; min-width: 0; }
+.comm-pick legend { font: 600 .85rem var(--font); color: var(--muted); padding: 0 .4rem; }
+.comm-list { display: grid; gap: .45rem; }
+.comm-opt { display: flex; align-items: center; gap: .8rem; min-height: 56px; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); cursor: pointer; }
+.comm-opt:has(input:checked) { border-color: var(--id-hover); }
+.comm-opt input { width: 20px; height: 20px; accent-color: var(--red); flex: none; }
+.co-code { flex: none; min-width: 3rem; font: 800 .8rem var(--font); letter-spacing: .08em; color: var(--red-text); }
+.co-t { display: grid; gap: .1rem; min-width: 0; } .co-t small { color: var(--muted); font-size: .85rem; }
+.comm-opt.is-soon { opacity: .55; cursor: not-allowed; }
 </style>
 <script>
 /* Apply a saved theme before the page paints */
@@ -637,6 +771,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
         <path d="M25 0 H47 V6.5 H32 V12.5 H44 V18.5 H32 V32 H25 Z" fill="#ffffff"/>
         <path class="wm-a" fill="#e5242b" fill-rule="evenodd" d="M50 32 L59.2 0 H66.8 L76 32 H68.8 L67.07 26 H58.93 L57.2 32 Z M63 11.8 L65.35 20 H60.65 Z"/>
       </svg>
+      <span class="wm-txt" aria-hidden="true" hidden></span>
     </a>
     <div class="tools">
       <button class="tbtn cbtn" id="course-btn" type="button" aria-label="Course: French. Switch to Chinese (Simplified)">
@@ -663,7 +798,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     <a class="mm-link" href="about.html"><strong>About</strong><small>The academy and its method</small></a>
     <p class="mm-group">Settings</p>
     <div class="mm-settings">
-      <button class="mm-set" id="m-course" type="button"><span class="mm-set-l">Course</span><span class="mm-set-v">FR</span></button>
+      <button class="mm-set" id="m-course" type="button"><span class="mm-set-l">Community</span><span class="mm-set-v">FR</span></button>
       <button class="mm-set" id="m-theme" type="button"><span class="mm-set-l">Theme</span><span class="mm-set-v">Light</span></button>
     </div>
   </div>
@@ -758,7 +893,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
 
   <section id="experience">
     <div class="head">
-      <p class="label">The CFA experience</p>
+      <p class="label" data-tpl="The {short} experience">The CFA experience</p>
       <h2>Learn, discover, play, be inspired.</h2>
       <p>A structured approach that turns every lesson into a chance to understand, practise and remember. Each part of the academy follows one word of our motto. Select a card to explore it level by level.</p>
     </div>
@@ -790,14 +925,15 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     </div>
   </section>
 
-  <!-- COMMUNITY: a short pointer, everything lives on the community page -->
+  <!-- LEARNER COMMUNITIES: choose one or several; every page then follows the community in use -->
   <section id="universe">
     <div class="head">
-      <p class="label">Community</p>
-      <h2>Never learn alone.</h2>
-      <p>A friendly WhatsApp group and channel for every course.</p>
+      <p class="label">Learner communities</p>
+      <h2>Choose your community.</h2>
+      <p>Join one community, or several. Each has its own course, news and team.</p>
     </div>
-    <div class="cta" style="margin-top:0"><a class="btn btn-red" href="community.html">Open the community page</a></div>
+    <div class="comm-cards" id="comm-cards"></div>
+    <div class="cta"><a class="btn btn-line" href="community.html">See the community links</a></div>
   </section>
 </main>
 
@@ -805,16 +941,16 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   <div class="mq">
     <div class="mq-track">
       <div class="mq-group">
-        <span>© 2026 Collins French Academy | CFA</span>
-        <span data-c="ft-motto">Apprendre, Découvrir, S'amuser, S'inspirer</span>
-        <span>© 2026 Collins French Academy | CFA</span>
-        <span data-c="ft-motto">Apprendre, Découvrir, S'amuser, S'inspirer</span>
+        <span data-ft="copy">© 2026 Collins French Academy | CFA</span>
+        <span data-ft="motto">Apprendre, Découvrir, S'amuser, S'inspirer</span>
+        <span data-ft="copy">© 2026 Collins French Academy | CFA</span>
+        <span data-ft="part">Apprendre, Découvrir, S'amuser, S'inspirer</span>
       </div>
       <div class="mq-group" aria-hidden="true">
-        <span>© 2026 Collins French Academy | CFA</span>
-        <span data-c="ft-motto">Apprendre, Découvrir, S'amuser, S'inspirer</span>
-        <span>© 2026 Collins French Academy | CFA</span>
-        <span data-c="ft-motto">Apprendre, Découvrir, S'amuser, S'inspirer</span>
+        <span data-ft="copy">© 2026 Collins French Academy | CFA</span>
+        <span data-ft="motto">Apprendre, Découvrir, S'amuser, S'inspirer</span>
+        <span data-ft="copy">© 2026 Collins French Academy | CFA</span>
+        <span data-ft="part">Apprendre, Découvrir, S'amuser, S'inspirer</span>
       </div>
     </div>
   </div>
@@ -827,8 +963,8 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   var root = document.documentElement;
   var mCourse = document.getElementById('m-course'), mTheme = document.getElementById('m-theme');
   function mLabels() {
-    var zh = root.getAttribute('data-course') === 'zh', light = root.getAttribute('data-theme') === 'light';
-    mCourse.querySelector('.mm-set-v').innerHTML = zh ? 'Chinese (switch to French)' : 'French (switch to Chinese)';
+    var cm = window.CFA_COMM.get(root.getAttribute('data-community')), light = root.getAttribute('data-theme') === 'light';
+    mCourse.querySelector('.mm-set-v').textContent = cm.short + ' (change)';
     mTheme.querySelector('.mm-set-v').textContent = light ? 'Light (switch to dark)' : 'Dark (switch to light)';
   }
 
@@ -877,21 +1013,22 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       if (svg) el.insertBefore(span, svg); else el.appendChild(span);
     });
   }
-  /* A logged-in learner only has the courses they registered for (French, Chinese or both). Visitors can preview both. */
-  function acct() { try { var a = JSON.parse(localStorage.getItem('cfa-account') || 'null'); if (a && localStorage.getItem('cfa-session') === '1') { a.courses = a.courses && a.courses.length ? a.courses : [a.course === 'zh' ? 'zh' : 'fr']; return a; } } catch (e) {} return null; }
-  function allowed() { var a = acct(); return a ? a.courses : ['fr', 'zh']; }
-  function savedCourse() { var c; try { c = localStorage.getItem('cfa-course') === 'zh' ? 'zh' : 'fr'; } catch (e) { c = 'fr'; } var ok = allowed(); return ok.indexOf(c) >= 0 ? c : ok[0]; }
-  function syncCourseUI() { var one = allowed().length === 1; courseBtn.hidden = one; mCourse.hidden = one; }
+  /* A logged-in learner only has the communities they joined. Visitors can look at every community. */
+  var CM = window.CFA_COMM;
+  function allowedComm() { return CM.allowed(); }
+  function activeComm() { return CM.active(); }
+  function savedCourse() { return CM.get(activeComm()).course; }
+  function syncCourseUI() { var few = allowedComm().length < 2; courseBtn.hidden = few; mCourse.hidden = few; }
   window.CFA_syncCourseUI = syncCourseUI;
   /* Keep the course in the address bar and in every page link, so any link copied or shared keeps the language */
   function tagHref(h, c) {
     if (!h || /^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(h) || !/\.html?(?:[?#]|$)/i.test(h)) return h;
     var hi = h.indexOf('#'), hash = hi >= 0 ? h.slice(hi) : '', rest = hi >= 0 ? h.slice(0, hi) : h;
     var qi = rest.indexOf('?'), base = qi >= 0 ? rest.slice(0, qi) : rest, q = new URLSearchParams(qi >= 0 ? rest.slice(qi + 1) : '');
-    q.set('course', c); return base + '?' + q.toString() + hash;
+    q.delete('course'); q.set('community', c); return base + '?' + q.toString() + hash;
   }
   function syncUrl(c) {
-    try { var u = new URL(location.href); u.searchParams.set('course', c); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
+    try { var u = new URL(location.href); u.searchParams.delete('course'); u.searchParams.set('community', c); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
     document.querySelectorAll('a[href]').forEach(function (a) {
       if (a._h0 === undefined) a._h0 = a.getAttribute('href');
       var n = tagHref(a._h0, c); if (n !== a.getAttribute('href')) a.setAttribute('href', n);
@@ -900,18 +1037,20 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   window.CFA_syncUrl = syncUrl;
   function setCourse(c) {
     root.setAttribute('data-course', c);
-    syncUrl(c);
+    syncUrl(root.getAttribute('data-community'));
     courseEls.forEach(function (el) {
       var k = el.getAttribute('data-c');
-      el.innerHTML = (c === 'zh' && ZH[k] !== undefined) ? ZH[k] : el._fr;
+      el.innerHTML = CM.text(root.getAttribute('data-community'), k, (c === 'zh' && ZH[k] !== undefined) ? ZH[k] : el._fr);
     });
-    courseBtn.querySelector('.clabel').textContent = c === 'zh' ? 'ZH' : 'FR';
-    courseBtn.setAttribute('aria-label', c === 'zh' ? 'Course: Chinese (Simplified). Switch to French' : 'Course: French. Switch to Chinese (Simplified)');
+    var cmNow = CM.get(root.getAttribute('data-community'));
+    courseBtn.querySelector('.clabel').textContent = cmNow.short;
+    courseBtn.setAttribute('aria-label', 'Learner community: ' + cmNow.name + '. Change community');
+    courseBtn.setAttribute('aria-haspopup', 'true'); courseBtn.setAttribute('aria-expanded', 'false');
     document.querySelectorAll('a[data-course]').forEach(function (a) { a.setAttribute('aria-current', String(a.getAttribute('data-course') === c)); });
     document.querySelectorAll('[data-comm]').forEach(function (a) {
       var go = a.querySelector('.go');
       if (a._cls === undefined) { a._cls = a.className; a._go = go.textContent; }
-      var href = a.getAttribute(c === 'zh' ? 'data-zh-href' : 'data-fr-href');
+      var href = a.getAttribute('data-' + root.getAttribute('data-community') + '-href');
       if (href) { a.setAttribute('href', href); a.className = a._cls; go.textContent = a._go; }
       else { a.removeAttribute('href'); a.className = a._cls + ' is-off'; go.textContent = 'Link coming soon'; }
     });
@@ -923,21 +1062,70 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       if (href) { a.setAttribute('href', href); a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); a.removeAttribute('aria-disabled'); sm.textContent = a._sm; }
       else { a.removeAttribute('href'); a.removeAttribute('target'); a.setAttribute('aria-disabled', 'true'); sm.textContent = 'Link coming soon'; }
     });
+    CM.apply(root.getAttribute('data-community'));
+    buildCards();
     addAlt(c);
     mLabels();
     syncCourseUI();
   }
-  function chooseCourse(c) {
-    if (allowed().indexOf(c) < 0) return;
-    var changed = root.getAttribute('data-course') !== c;
-    try { localStorage.setItem('cfa-course', c); } catch (e) {}
-    try { var ac = JSON.parse(localStorage.getItem('cfa-account') || 'null'); if (ac && ac.course !== c) { ac.course = c; localStorage.setItem('cfa-account', JSON.stringify(ac)); } } catch (e) {}
-    if (changed && window.CFA_LOADER) window.CFA_LOADER.run(function () { setCourse(c); }, 600); else setCourse(c);
+  /* Learner community: the header menu, the home page cards and the account page all use these functions. */
+  function chooseCommunity(id) {
+    var cm = CM.get(id);
+    if (cm.soon || allowedComm().indexOf(id) < 0) return;
+    var changed = root.getAttribute('data-community') !== id;
+    try { localStorage.setItem('cfa-community', id); localStorage.setItem('cfa-course', cm.course); } catch (e) {}
+    try { var ac = JSON.parse(localStorage.getItem('cfa-account') || 'null'); if (ac && ac.community !== id) { ac.community = id; ac.course = cm.course; localStorage.setItem('cfa-account', JSON.stringify(ac)); } } catch (e) {}
+    var go = function () { root.setAttribute('data-community', id); setCourse(cm.course); };
+    if (changed && window.CFA_LOADER) { CM.paintSplash(id); window.CFA_LOADER.run(go, 700); } else go();
   }
-  window.CFA_setCourse = chooseCourse;
-  courseBtn.addEventListener('click', function () { chooseCourse(root.getAttribute('data-course') === 'zh' ? 'fr' : 'zh'); });
-  document.querySelectorAll('a[data-course]').forEach(function (a) { a.addEventListener('click', function () { chooseCourse(a.getAttribute('data-course')); }); });
-  window.addEventListener('storage', function (e) { if (e.key === 'cfa-course') setCourse(savedCourse()); });
+  window.CFA_setCommunity = chooseCommunity;
+  window.CFA_setCourse = function (c) { chooseCommunity(CM.fromCourse(c)); };
+  function mkEl(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+  var menu = mkEl('div', 'comm-menu'); menu.id = 'comm-menu'; menu.setAttribute('role', 'menu'); menu.hidden = true; document.body.appendChild(menu);
+  function listable(id) { var c = CM.get(id); return c.soon ? !CM.account() : allowedComm().indexOf(id) >= 0; }
+  function buildMenu() {
+    menu.textContent = '';
+    menu.appendChild(mkEl('p', 'cm-head', 'Choose your learner community'));
+    var cur = root.getAttribute('data-community');
+    CM.order().filter(listable).forEach(function (id) {
+      var c = CM.get(id), b = mkEl('button', 'cm-item'), t = mkEl('span', 'cm-t');
+      b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(id === cur)); b.disabled = !!c.soon;
+      t.appendChild(mkEl('strong', '', c.name)); t.appendChild(mkEl('small', '', c.soon ? 'Coming soon' : c.offers));
+      b.appendChild(mkEl('span', 'cm-code', c.short)); b.appendChild(t); b.appendChild(mkEl('span', 'cm-state', id === cur ? 'Current' : ''));
+      b.addEventListener('click', function () { closeMenu(); chooseCommunity(id); });
+      menu.appendChild(b);
+    });
+  }
+  function openMenu() {
+    buildMenu();
+    var r = courseBtn.getBoundingClientRect(), hb = document.querySelector('.site-header').getBoundingClientRect();
+    menu.style.top = Math.round((r.width ? r.bottom : hb.bottom) + 8) + 'px';
+    menu.style.right = (r.width ? Math.max(16, Math.round(window.innerWidth - r.right)) : 16) + 'px';
+    menu.hidden = false; courseBtn.setAttribute('aria-expanded', 'true');
+    var f = menu.querySelector('.cm-item[aria-checked="true"]') || menu.querySelector('.cm-item:not(:disabled)'); if (f) f.focus();
+  }
+  function closeMenu() { menu.hidden = true; courseBtn.setAttribute('aria-expanded', 'false'); }
+  courseBtn.addEventListener('click', function () { if (menu.hidden) openMenu(); else closeMenu(); });
+  document.addEventListener('click', function (e) { if (!menu.hidden && !e.target.closest('#comm-menu, #course-btn, #m-course')) closeMenu(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { closeMenu(); courseBtn.focus(); } });
+  /* Home page: one card for each community */
+  function buildCards() {
+    var box = document.getElementById('comm-cards'); if (!box) return;
+    box.textContent = '';
+    var cur = root.getAttribute('data-community');
+    CM.order().filter(listable).forEach(function (id) {
+      var c = CM.get(id), b = mkEl('button', 'card comm-card'), top = mkEl('div', 'cc-top');
+      b.type = 'button'; b.disabled = !!c.soon; b.setAttribute('aria-pressed', String(id === cur));
+      top.appendChild(mkEl('span', 'cc-code', c.short)); top.appendChild(mkEl('span', 'pill', id === cur ? 'Current' : (c.soon ? 'Soon' : (c.course === 'zh' ? 'Chinese' : 'French'))));
+      b.appendChild(top); b.appendChild(mkEl('h3', '', c.name)); b.appendChild(mkEl('p', '', c.offers));
+      if (c.parent) b.appendChild(mkEl('p', 'cc-part', 'A ' + c.parent + ' learner community'));
+      b.appendChild(mkEl('span', 'cc-go', c.soon ? 'Coming soon' : (id === cur ? 'You are here' : 'Enter this community')));
+      b.addEventListener('click', function () { chooseCommunity(id); });
+      box.appendChild(b);
+    });
+  }
+  window.addEventListener('storage', function (e) { if (e.key === 'cfa-community' || e.key === 'cfa-account') { var id = activeComm(); root.setAttribute('data-community', id); setCourse(CM.get(id).course); } });
+  root.setAttribute('data-community', activeComm());
   setCourse(savedCourse());
 
   /* Phone menu: three dots open one panel with every header button. Course and theme use the same code as the desktop buttons. */
@@ -949,7 +1137,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   }
   kebab.addEventListener('click', function () { setMobile(kebab.getAttribute('aria-expanded') !== 'true'); });
   mm.addEventListener('click', function (e) { if (e.target.closest('a')) setMobile(false); });
-  mCourse.addEventListener('click', function () { courseBtn.click(); });
+  mCourse.addEventListener('click', function () { setMobile(false); courseBtn.click(); });
   mTheme.addEventListener('click', function () { themeBtn.click(); });
   document.addEventListener('click', function (e) { if (!e.target.closest('.site-header')) setMobile(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mm.hidden) { setMobile(false); kebab.focus(); } });
