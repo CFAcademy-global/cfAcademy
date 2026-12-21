@@ -1,0 +1,2036 @@
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html{background:#030c28}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><meta name="robots" content="noindex"></head><body><a class="skip" href="#main">Skip to main content</a>
+<!-- Loading screen: runs first, in the saved course colours, and fades out when the page has loaded -->
+<script>
+window.__t0 = Date.now();
+/* Learner communities: each one has its own name, short code, course, footer, loader, links and team. */
+window.CFA_COMM = (function () {
+  var FM = "Apprendre, D\u00e9couvrir, S'amuser, S'inspirer";
+  var L = {
+    cfa: { id: 'cfa', course: 'fr', short: 'CFA', parts: ['Collins', 'French', 'Academy'], name: 'Collins French Academy', motto: FM, offers: 'French, A1 to C2', logo: true },
+    lcm: { id: 'lcm', course: 'fr', short: 'LCM', parts: ['Les', 'Chevaliers de', 'MMUST'], name: 'Les Chevaliers de MMUST', motto: FM, offers: 'French, A1 to C2', parent: 'Masinde Muliro University of Science and Technology' },
+    mcc: { id: 'mcc', course: 'zh', short: 'MCC', parts: ['MMUST', 'Chinese', 'Club'], name: 'MMUST Chinese Club', motto: 'Xu\u00e9x\u00ed, F\u0101xi\u00e0n, W\u00e1nl\u00e8, Q\u01d0f\u0101', offers: 'Chinese (Simplified), HSK 1 to HSK 6', parent: 'Masinde Muliro University of Science and Technology' },
+    kik: { id: 'kik', course: 'ki', short: 'KIK', parts: ['', 'Kikuyu', ''], name: 'Kikuyu', motto: '', offers: 'Coming soon', soon: true }
+  };
+  var ORDER = ['cfa', 'lcm', 'mcc', 'kik'];
+  /* Texts that change with the community (the rest follows the course) */
+  var TXT = {
+    lcm: {
+      'ab-who': '<strong>Les Chevaliers de MMUST</strong> is a learner community of <strong>Masinde Muliro University of Science and Technology (MMUST)</strong>. Its French course is offered through Collins French Academy (CFA) and follows a clear path from A1 to C2, using the Common European Framework of Reference (CEFR), the standard scale for describing how well you use a language.',
+      'cm-title': 'Les Chevaliers de MMUST', 'cm-c-h': 'Les Chevaliers channel', 'cm-c-p': 'Follow the news and updates from Les Chevaliers de MMUST.'
+    },
+    mcc: {
+      'ab-who': '<strong>MMUST Chinese Club (MCC)</strong> is a learner community of <strong>Masinde Muliro University of Science and Technology (MMUST)</strong>. Its Chinese course is offered through Collins French Academy (CFA) and follows a clear path from HSK 1 to HSK 6, using the HSK (Hanyu Shuiping Kaoshi), the standard scale for describing how well you use Chinese.',
+      'cm-title': 'MMUST Chinese Club', 'cm-c-p': 'Follow the news and updates from the MMUST Chinese Club.'
+    }
+  };
+  function get(id) { return L[id] || L.cfa; }
+  function fromCourse(c) { return c === 'zh' ? 'mcc' : 'cfa'; }
+  function live() { return ORDER.filter(function (k) { return !L[k].soon; }); }
+  function coursesOf(list) { var o = []; list.forEach(function (k) { var c = get(k).course; if (o.indexOf(c) < 0) o.push(c); }); return o; }
+  /* The logged-in account, with the list of communities (older accounts are converted from their courses) */
+  function account() {
+    try {
+      var a = JSON.parse(localStorage.getItem('cfa-account') || 'null');
+      if (!a || localStorage.getItem('cfa-session') !== '1') return null;
+      var cs = Array.isArray(a.communities) ? a.communities.filter(function (k) { return L[k] && !L[k].soon; }) : [];
+      if (!cs.length) cs = (a.courses && a.courses.length ? a.courses : [a.course === 'zh' ? 'zh' : 'fr']).map(fromCourse);
+      a.communities = cs.filter(function (k, i) { return cs.indexOf(k) === i; });
+      return a;
+    } catch (e) { return null; }
+  }
+  function allowed() { var a = account(); return a ? a.communities : live(); }
+  /* A shared link carries its community (?community=mcc). Older links with ?course=zh or ?course=fr still work. */
+  function active() {
+    var id = null, q = location.search, m;
+    if ((m = /[?&]community=(cfa|lcm|mcc)(?:&|#|$)/.exec(q))) id = m[1];
+    else if ((m = /[?&](?:course|lang)=(fr|zh)(?:&|#|$)/.exec(q))) id = fromCourse(m[1]);
+    var ok = allowed();
+    if (id && ok.indexOf(id) >= 0) { try { localStorage.setItem('cfa-community', id); } catch (e) {} return id; }
+    try { id = localStorage.getItem('cfa-community') || fromCourse(localStorage.getItem('cfa-course')); } catch (e) { id = 'cfa'; }
+    return ok.indexOf(id) >= 0 ? id : ok[0];
+  }
+  function text(id, k, dflt) { var t = TXT[id]; return t && t[k] !== undefined ? t[k] : dflt; }
+  function letters(el, short) {
+    el.textContent = '';
+    short.split('').forEach(function (ch, i) { var s = document.createElement('i'); s.className = ['b', 'w', 'r'][Math.min(i, 2)]; s.textContent = ch; s.style.animationDelay = (0.15 + i * 0.18) + 's'; el.appendChild(s); });
+  }
+  function parts(el, p) { ['b', 'w', 'r'].forEach(function (k, i) { var s = el.querySelector('.' + k); if (s) s.textContent = p[i]; }); }
+  function paintSplash(id) {
+    var s = document.getElementById('splash'); if (!s) return; var c = get(id);
+    var logo = s.querySelector('.sp-logo'), tx = s.querySelector('.sp-txt'), sub = s.querySelector('.sp-sub'), nm = s.querySelector('.sp-name');
+    if (logo) logo.style.display = c.logo ? '' : 'none';
+    if (tx) { tx.hidden = !!c.logo; if (!c.logo) letters(tx, c.short); }
+    if (nm) parts(nm, c.parts);
+    if (sub) { sub.hidden = !c.parent; sub.textContent = c.parent ? 'A ' + c.parent + ' learner community' : ''; }
+  }
+  /* Name, short code, footer, tab title: everything that carries the identity of the community */
+  function apply(id) {
+    var c = get(id), d = document, brand = d.querySelector('.brand');
+    if (brand) {
+      var nm = brand.querySelector('.wm-name'); if (nm) parts(nm, c.parts);
+      var lg = brand.querySelector('.wm-cfa'), tx = brand.querySelector('.wm-txt');
+      if (lg) lg.style.display = c.logo ? '' : 'none';
+      if (tx) { tx.hidden = !!c.logo; if (!c.logo) letters(tx, c.short); }
+      brand.setAttribute('aria-label', c.name + ' | ' + c.short + ', home');
+    }
+    d.querySelectorAll('[data-ft]').forEach(function (e) {
+      var k = e.getAttribute('data-ft');
+      e.textContent = k === 'copy' ? '\u00a9 2026 ' + c.name + ' | ' + c.short : (k === 'part' && c.parent ? 'A ' + c.parent + ' learner community' : c.motto);
+    });
+    d.querySelectorAll('[data-tpl]').forEach(function (e) { e.textContent = e.getAttribute('data-tpl').replace('{short}', c.short).replace('{name}', c.name); });
+    var de = d.documentElement; if (de._pt === undefined) de._pt = d.title.split(' | ')[0];
+    d.title = de._pt === 'Collins French Academy' ? c.name : de._pt + ' | ' + c.name;
+    paintSplash(id);
+  }
+  return { get: get, order: function () { return ORDER.slice(); }, live: live, fromCourse: fromCourse, coursesOf: coursesOf, account: account, allowed: allowed, active: active, text: text, apply: apply, paintSplash: paintSplash };
+})();
+(function () {
+  var r = document.documentElement, id = window.CFA_COMM.active(), c = window.CFA_COMM.get(id).course;
+  r.setAttribute('data-community', id); r.setAttribute('data-course', c);
+  try { localStorage.setItem('cfa-course', c); } catch (e) {}
+})();
+</script>
+<style>
+html { background: #030c28; }
+html[data-course="zh"] { background: #1c0406; }
+#splash { --c1: #3b74e3; --c2: #e5242b; --bg: #030c28; --mut: #a6b5d8; position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.05), transparent 60%), var(--bg); color: #fff; font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; transition: opacity .45s ease, visibility 0s linear .45s; animation: sp-failsafe .4s 8s forwards; }
+:root[data-course="zh"] #splash { --c1: #ffcc00; --c2: #f0382a; --bg: #1c0406; --mut: #e8c3a4; }
+#splash.is-done { opacity: 0; visibility: hidden; }
+#splash .sp-inner { display: grid; justify-items: center; gap: 1.1rem; }
+#splash .sp-logo { width: clamp(84px, 24vw, 120px); height: auto; display: block; overflow: visible; }
+#splash .sp-c { fill: none; stroke: var(--c1); stroke-width: 6.5; stroke-dasharray: 100; stroke-dashoffset: 100; animation: sp-draw .9s .1s ease forwards; }
+#splash .sp-f { fill: #fff; animation: sp-fade .5s .45s ease both; }
+#splash .sp-a { fill: var(--c2); animation: sp-fade .5s .65s ease both; }
+#splash .sp-name { margin: 0; font-weight: 800; font-size: clamp(1.05rem, 4.4vw, 1.5rem); letter-spacing: .012em; word-spacing: .14em; line-height: 1.1; animation: sp-rise .6s .5s ease both; }
+#splash .sp-name .b { color: var(--c1); } #splash .sp-name .w { color: #fff; } #splash .sp-name .r { color: var(--c2); }
+#splash .sp-bar { width: min(180px, 52vw); height: 3px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; animation: sp-fade .4s .7s ease both; }
+#splash .sp-bar span { display: block; width: 40%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--c1), #fff, var(--c2)); animation: sp-slide 1.2s 0s ease-in-out infinite; }
+#splash .sp-hello { margin: 0; font-size: .95rem; letter-spacing: .08em; color: var(--mut); animation: sp-fade .5s .9s ease both; }
+#splash .sp-hello .zh { display: none; }
+:root[data-course="zh"] #splash .sp-hello .zh { display: inline; }
+:root[data-course="zh"] #splash .sp-hello .fr { display: none; }
+@keyframes sp-draw { to { stroke-dashoffset: 0; } }
+@keyframes sp-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sp-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes sp-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes sp-failsafe { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  #splash, #splash * { animation: none !important; transition: none !important; }
+  #splash .sp-c { stroke-dashoffset: 0; }
+  #splash .sp-bar span { width: 100%; opacity: .6; }
+}
+</style>
+<div id="splash" role="status" aria-live="polite" aria-label="Loading">
+  <div class="sp-inner">
+    <svg class="sp-logo" viewBox="0 -6 78 38" aria-hidden="true" focusable="false">
+      <path class="sp-c" pathLength="100" d="M18.4 8.5 A8.5 12.75 0 1 0 18.4 23.5"/>
+      <path class="sp-f" d="M25 0 H47 V6.5 H32 V12.5 H44 V18.5 H32 V32 H25 Z"/>
+      <path class="sp-a" fill-rule="evenodd" d="M50 32 L59.2 0 H66.8 L76 32 H68.8 L67.07 26 H58.93 L57.2 32 Z M63 11.8 L65.35 20 H60.65 Z"/>
+    </svg>
+    <div class="sp-txt" hidden aria-hidden="true"></div>
+    <p class="sp-name"><span class="b">Collins</span> <span class="w">French</span> <span class="r">Academy</span></p>
+    <p class="sp-sub" hidden></p>
+    <div class="sp-bar" aria-hidden="true"><span></span></div>
+    <p class="sp-hello"><span class="fr">Bonjour</span><span class="zh" lang="zh-Latn-pinyin">Nǐ hǎo</span></p>
+  </div>
+</div>
+<script>
+/* Loader (CFA_LOADER). Shows at once when a page starts, when the visitor opens another page, and while a command runs
+   (switching course, creating an account, logging in or out, sending a suggestion). It hides when the work is finished. */
+if (window.CFA_COMM) window.CFA_COMM.paintSplash(window.CFA_COMM.active());
+(function () {
+  var s = document.getElementById('splash'), timer = null, ready = false;
+  if (!s) { window.CFA_LOADER = { show: function () {}, hide: function () {}, run: function (w) { return Promise.resolve(typeof w === 'function' ? w() : w); } }; return; }
+  s._t = window.__t0 || Date.now();
+  function show() {
+    clearTimeout(timer);
+    s.style.transition = 'none'; s.hidden = false; s.classList.remove('is-done'); void s.offsetWidth; s.style.transition = '';
+    s._t = Date.now();
+  }
+  function hide(min) {
+    clearTimeout(timer);
+    timer = setTimeout(function () { s.classList.add('is-done'); timer = setTimeout(function () { s.hidden = true; }, 600); }, Math.max(0, min - (Date.now() - s._t)));
+  }
+  window.CFA_LOADER = {
+    show: show,
+    hide: function () { hide(500); },
+    run: function (work, min) {
+      show();
+      var p; try { p = Promise.resolve(typeof work === 'function' ? work() : work); } catch (e) { p = Promise.reject(e); }
+      var done = function () { hide(min || 500); };
+      p.then(done, done);
+      return p;
+    }
+  };
+  /* first load */
+  function first() { ready = true; hide(1000); }
+  if (document.readyState === 'complete') first(); else window.addEventListener('load', first);
+  setTimeout(function () { if (!ready) { ready = true; hide(0); } }, 6000);
+  /* coming back with the browser Back button */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) hide(0); });
+  /* opening another page of the site: loader first, then the page opens */
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var h = a.getAttribute('href');
+    if (!h || h.charAt(0) === '#' || a.target === '_blank' || a.hasAttribute('download') || /^(mailto:|tel:|javascript:)/i.test(h)) return;
+    var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+    if (u.origin !== location.origin) return;
+    if (u.pathname === location.pathname && u.search === location.search && u.hash) return;
+    e.preventDefault(); show();
+    setTimeout(function () { location.href = u.href; }, 160);
+  });
+})();
+</script>
+<title>Admin Centre | Collins French Academy</title>
+<meta name="claude:search" content="About page of Collins French Academy (CFA): who we are, the four-skill method (listen, speak, read, write) and how to reach the team. Navy, red and white; yellow and red for the Chinese course.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
+<style>
+/* Layout: deep-navy page in French identity colours (blue, white, red). The header is one fixed block: wordmark row with the
+   theme button, then a row of menu buttons. The header stays navy in both themes so the flag-colour wordmark always reads.
+   Everything else follows the theme tokens: dark navy by default, white and navy in the light theme. */
+:root {
+  --hdr-bg: #030c28;
+  --hdr-surface: #071538;
+  --hdr-line: #14295f;
+  --hdr-line-strong: #2a4584;
+  --hdr-ink: #f4f6fb;
+  --hdr-muted: #a6b5d8;
+  --flag-blue: #3b74e3;
+  --flag-red: #e5242b;
+  --red: #cd1318;
+  --red-hover: #e3161c;
+  --tile-navy: #0c1f66;
+
+  --bg: #030c28;
+  --surface: #071538;
+  --line: #14295f;
+  --line-strong: #2a4584;
+  --ink: #f4f6fb;
+  --muted: #a6b5d8;
+  --red-text: #ff6b73;
+  --focus: #8fb4ff;
+
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+:root[data-theme="dark"] {
+  --bg: #030c28; --surface: #071538; --line: #14295f; --line-strong: #2a4584;
+  --ink: #f4f6fb; --muted: #a6b5d8; --red-text: #ff6b73; --focus: #8fb4ff;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #ffffff; --surface: #f2f5fb; --line: #d6dff0; --line-strong: #9fb1d4;
+  --ink: #0a1a46; --muted: #46567f; --red-text: #c4121a; --focus: #1a4fb8;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 400 1rem/1.6 var(--font);
+  margin: 0;
+  padding-block: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--hdr-bg); }
+h1, h2, h3 { font-weight: 800; line-height: 1.1; margin: 0; text-wrap: balance; letter-spacing: -0.03em; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+.wrap { max-width: 1080px; margin-inline: auto; }
+.label { font: 700 .78rem var(--font); color: var(--red-text); letter-spacing: .14em; text-transform: uppercase; }
+
+
+
+/* Header: one fixed block, both rows stay in view while scrolling */
+.site-header {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--hdr-bg); border-bottom: 1px solid var(--hdr-line);
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px));
+}
+.brandbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .85rem .75rem; }
+.brand { display: inline-flex; align-items: baseline; gap: .65em; font-size: 1.9rem; text-decoration: none; font-weight: 800; line-height: 1; min-width: 0; }
+.wm-name { letter-spacing: .012em; word-spacing: .14em; white-space: nowrap; }
+.wm-name .b { color: var(--flag-blue); }
+.wm-name .w { color: #fff; }
+.wm-name .r { color: var(--flag-red); }
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
+.skip{position:absolute;left:8px;top:-60px;z-index:100;background:#fff;color:#0b1b4d;font:700 .95rem var(--font);padding:.7rem 1rem;border-radius:8px;text-decoration:none}
+.skip:focus{top:8px;outline:3px solid var(--focus)}
+#main:focus{outline:none}
+:root:not([data-course="zh"]) .wm-name .b{color:#5b8cf0}
+:root:not([data-course="zh"]) .wm-name .r{color:#f0474d}
+
+.wm-sep { width: 1px; height: .95em; background: var(--hdr-line-strong); flex: none; align-self: center; }
+/* Letter height equals the cap height of the name (Inter caps are 0.727em) */
+.wm-cfa { height: .863em; width: auto; display: block; flex: none; }
+
+.tbtn {
+  display: inline-flex; align-items: center; gap: .5rem; flex: none; font: 600 .88rem var(--font); color: var(--hdr-ink); cursor: pointer;
+  background: var(--hdr-surface); border: 1px solid var(--hdr-line-strong); border-radius: 8px; padding: .55rem .85rem;
+}
+.tbtn:hover { border-color: #fff; }
+.tbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tbtn .ico-moon { display: none; }
+:root[data-theme="light"] .tbtn .ico-sun { display: none; }
+:root[data-theme="light"] .tbtn .ico-moon { display: block; }
+
+.menu-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding-block: .6rem; position: relative; border-top: 1px solid var(--hdr-line); }
+.mbtn {
+  display: inline-flex; align-items: center; gap: .45rem; font: 600 .92rem var(--font); color: var(--hdr-ink); text-decoration: none; white-space: nowrap; cursor: pointer;
+  background: var(--hdr-surface); border: 1px solid var(--hdr-line); border-radius: 8px; padding: .6rem 1.05rem;
+}
+.mbtn:hover, .mbtn[aria-expanded="true"] { border-color: #fff; }
+.mbtn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s ease; }
+.mbtn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.mbtn[aria-current="page"] { border-color: var(--red); }
+.has-menu { position: relative; }
+.menu {
+  position: absolute; top: calc(100% + .45rem); left: 0; min-width: 20rem; z-index: 25; margin: 0; padding: .4rem; list-style: none;
+  background: var(--hdr-surface); border: 1px solid var(--hdr-line-strong); border-radius: 10px; color: var(--hdr-ink);
+}
+.menu a { display: block; padding: .7rem .85rem; border-radius: 6px; text-decoration: none; }
+.menu a:hover { background: var(--hdr-bg); }
+.menu strong { display: block; font-size: .95rem; line-height: 1.3; }
+.menu small { display: block; color: var(--hdr-muted); font-size: .84rem; line-height: 1.4; margin-top: .1rem; }
+
+.btn { display: inline-block; text-decoration: none; font: 600 .95rem var(--font); padding: .75rem 1.3rem; border-radius: 8px; border: 1px solid transparent; white-space: nowrap; cursor: pointer; }
+.btn-red { background: var(--red); color: #fff; }
+.btn-red:hover { background: var(--red-hover); }
+.btn-line { border-color: var(--line-strong); color: var(--ink); background: none; }
+.btn-line:hover { border-color: var(--ink); }
+
+/* Home */
+.hero { padding-block: 4.5rem 5.5rem; scroll-margin-top: 9rem; max-width: 46rem; }
+.hero h1 { font-size: clamp(2.8rem, 7.5vw, 4.9rem); margin-block: 1rem 1.25rem; }
+.hero h1 span { color: var(--red); }
+.lead { color: var(--muted); font-size: 1.15rem; max-width: 34rem; }
+.cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+
+/* Sections */
+section { padding-block: 5rem; border-top: 1px solid var(--line); scroll-margin-top: 7rem; }
+.head { max-width: 40rem; margin-bottom: 2.5rem; display: grid; gap: .75rem; }
+.head h2 { font-size: clamp(2rem, 4.6vw, 2.8rem); }
+.head p { color: var(--muted); }
+.group-title { font: 700 1.2rem var(--font); letter-spacing: -0.01em; margin-bottom: 1.25rem; display: flex; align-items: center; gap: .75rem; }
+.group-title::after { content: ""; height: 1px; flex: 1; background: var(--line); }
+.anchor { scroll-margin-top: 7rem; }
+
+/* Cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.1rem; }
+.card { min-width: 0; padding: 1.6rem; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; gap: .7rem; }
+.eyebrow { font: 600 .72rem var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--red-text); }
+.card h3 { font-size: 1.3rem; letter-spacing: -0.02em; }
+.card p { color: var(--muted); font-size: .97rem; }
+.code-lv { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+.lv-a .code-lv { color: var(--ink); }
+.lv-b .code-lv { color: var(--red-text); }
+.tagrow { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--line); font: 600 .78rem var(--font); letter-spacing: .04em; color: var(--muted); }
+
+.method { display: grid; grid-template-columns: 1fr 1.2fr; gap: 3.5rem; align-items: start; }
+.method > * { min-width: 0; }
+.method h2 { font-size: clamp(2rem, 4.6vw, 2.8rem); margin-block: .75rem 1rem; }
+.method .sub { color: var(--muted); max-width: 30rem; }
+.skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; list-style: none; margin: 0; padding: 0; }
+.skills li { min-width: 0; padding: 1.4rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.skills .eyebrow { display: block; margin-bottom: .6rem; }
+.skills h3 { font-size: 1.25rem; margin-bottom: .4rem; }
+.skills p { color: var(--muted); font-size: .95rem; }
+
+/* Tiles */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
+.tile { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; min-width: 0; min-height: 11rem; padding: clamp(1.1rem, 3vw, 1.6rem); border-radius: 12px; color: #fff; text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: border-color .15s ease, transform .15s ease; }
+a.tile:hover { border-color: var(--ink); }
+a.tile:active { transform: scale(.99); }
+a.tile:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+/* App colours: each card carries its app's colour. Live cards are solid; "coming soon" cards are tinted with the same colour. */
+.tile.app-wa  { --app: #0f8a4b; background: var(--app); border-color: var(--app); }
+.tile.app-wac { --app: #075e54; background: var(--app); border-color: var(--app); }
+.tile.app-tt  { --app: #fe2c55; --badge: #0d0d12; }
+.tile.app-fb  { --app: #1877f2; --badge: #1877f2; }
+.tile.app-tt:not(.is-soon), .tile.app-fb:not(.is-soon) { background: var(--badge); border-color: var(--badge); }
+.tile .kind { font: 600 .72rem var(--font); opacity: .85; letter-spacing: .1em; text-transform: uppercase; }
+.tile h3 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); letter-spacing: -0.025em; margin-top: .35rem; }
+.tile p { font-weight: 500; font-size: 1rem; margin-top: .5rem; opacity: .92; max-width: 30rem; text-wrap: pretty; }
+/* The whole card is the link: .go is only a visual cue, with an arrow that nudges on hover/focus */
+.tile .go { font-weight: 700; font-size: .92rem; display: inline-flex; align-items: center; gap: .4rem; }
+a.tile:not(.is-off) .go::after { content: "\2192"; display: inline-block; transition: transform .15s ease; }
+a.tile:hover .go::after, a.tile:focus-visible .go::after { transform: translateX(4px); }
+/* Not-yet-live cards: same size as the others, tinted with the app colour, text follows the theme */
+.tile.is-soon { cursor: default; color: var(--ink); background: var(--surface); background: color-mix(in srgb, var(--app) 16%, var(--surface)); border: 1px dashed var(--app); border-color: color-mix(in srgb, var(--app) 65%, var(--line-strong)); }
+.tile.is-soon p { color: var(--muted); opacity: 1; }
+.tile.is-soon .kind { color: var(--muted); opacity: 1; }
+.tile.is-soon .go, .tile.is-off .go { font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; border: 1px solid currentColor; border-radius: 999px; padding: .25rem .7rem; white-space: nowrap; align-self: flex-start; }
+.tile.is-soon .go { color: var(--muted); }
+/* A live card with no link for the chosen course is dimmed and shows the same badge */
+.tile.is-off { opacity: .6; }
+@media (hover: none) { a.tile:hover { border-color: transparent; }  }
+
+/* Contact / administration */
+.admin { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2.5rem; align-items: start; }
+.admin > * { min-width: 0; }
+.queries h3 { font-size: 1.6rem; margin-bottom: .75rem; }
+.queries p { color: var(--muted); }
+.queries ul { margin: 1.25rem 0 0; padding: 0; list-style: none; display: grid; gap: .6rem; }
+.queries li { display: flex; gap: .7rem; font-weight: 500; }
+.queries li::before { content: ""; width: 8px; height: 8px; margin-top: .55rem; border-radius: 50%; background: var(--red); flex: none; }
+.contact-list { display: grid; gap: .8rem; margin: 0; padding: 0; list-style: none; }
+.contact-row { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.contact-row .txt { min-width: 0; flex: 1; }
+.contact-row .kind { font: 600 .72rem var(--font); color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+.contact-row .val { font-weight: 700; font-size: 1.15rem; overflow-wrap: anywhere; }
+.contact-row .val.pending { color: var(--muted); font-weight: 500; font-size: 1rem; }
+.copy { font: 600 .82rem var(--font); color: var(--ink); background: none; border: 1px solid var(--line-strong); border-radius: 8px; padding: .5rem .85rem; cursor: pointer; white-space: nowrap; text-decoration: none; }
+.copy:hover { border-color: var(--ink); }
+
+/* Registration / log in centre */
+.join-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
+.panel { padding: 1.8rem; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); min-width: 0; }
+.panel.new { border-color: var(--red); }
+.panel h3 { font-size: 1.5rem; margin-bottom: .4rem; }
+.panel > p { color: var(--muted); margin-bottom: 1.5rem; }
+.field { display: grid; gap: .35rem; margin-bottom: 1rem; }
+.field label { font: 600 .85rem var(--font); color: var(--muted); }
+.field input, .field select, .field textarea { width: 100%; font: 500 1rem var(--font); color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong); border-radius: 8px; padding: .75rem .9rem; }
+.field input:hover, .field select:hover, .field textarea:hover { border-color: var(--ink); }
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.field textarea { min-height: 9rem; resize: vertical; }
+.status { margin-top: 1rem; font-size: .92rem; min-height: 1.4em; }
+.status:empty { display: none; }
+.panel .btn { width: 100%; text-align: center; margin-top: .25rem; }
+
+.site-footer { border-top: 1px solid var(--line); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 2rem; padding-block: 2rem; font-size: .85rem; color: var(--muted); }
+
+@media (max-width: 860px) {
+  .brand { font-size: 1.5rem; }
+  .method, .admin { grid-template-columns: 1fr; gap: 2.5rem; }
+  .join-grid, .tiles { grid-template-columns: 1fr; }
+  .hero { padding-block: 3rem 3.5rem; }
+  section { padding-block: 3.5rem; }
+  .has-menu { position: static; }
+  .menu { left: 0; right: 0; min-width: 0; }
+}
+@media (max-width: 520px) {
+  .brandbar { padding-block: .7rem .6rem; gap: .5rem; }
+  .brand { font-size: 1.02rem; gap: .55em; }
+  .tbtn { padding: .5rem; }
+  .tbtn .tlabel { display: none; }
+  .menu-row { gap: .35rem; padding-block: .5rem; }
+  .mbtn { font-size: .8rem; padding: .5rem .6rem; gap: .3rem; }
+  .mbtn svg { width: 12px; height: 12px; }
+  .skills { grid-template-columns: 1fr; }
+  .contact-row { flex-wrap: wrap; }
+}
+.page-head { padding-block: 4rem 2.5rem; scroll-margin-top: 9rem; max-width: 46rem; display: grid; gap: .9rem; }
+.page-head h1 { font-size: clamp(2.4rem, 6vw, 3.8rem); }
+.page-head h1 span { color: var(--red); }
+.page-head .lead { margin-top: .25rem; }
+.panel.solo { max-width: 34rem; }
+.prose { max-width: 42rem; display: grid; gap: 1rem; color: var(--muted); font-size: 1.05rem; }
+.prose strong { color: var(--ink); }
+section.first { border-top: 0; padding-top: 1rem; }
+/* One access panel that switches by itself: new (no account), returning (account, logged out), in (logged in) */
+.acc { display: none; }
+:root:not([data-access]) .acc-new, :root[data-access="new"] .acc-new,
+:root[data-access="returning"] .acc-returning, :root[data-access="in"] .acc-in { display: block; }
+.swap { margin-top: 1rem; background: none; border: 0; padding: 0; font: 600 .9rem var(--font); color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.swap:hover { color: var(--ink); }
+/* Course switcher (header) and course drop-down (home) */
+.tools { display: flex; align-items: center; gap: .5rem; flex: none; }
+.btn svg { width: 15px; height: 15px; margin-left: .45rem; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s ease; }
+.btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.cta .has-menu { position: relative; }
+.cta .menu { left: 0; right: auto; min-width: min(20rem, calc(100vw - 2.5rem)); }
+.menu a[aria-current="true"] strong::after { content: " \2713"; color: var(--red-text, #e5242b); }
+@media (max-width: 520px) { .tbtn.cbtn { padding: .5rem .65rem; } }
+/* Second language line (English plus French, or English plus Chinese) */
+.alt { font-weight: 500; }
+.alt-i { opacity: .78; }
+.alt-b { display: block; margin-top: .35em; color: var(--muted); line-height: 1.35; letter-spacing: 0; text-transform: none; }
+h1 .alt-b { font-size: .36em; font-weight: 500; }
+h2 .alt-b { font-size: .5em; font-weight: 500; }
+h3 .alt-b { font-size: .72em; font-weight: 500; }
+p .alt-b, li .alt-b, small .alt-b { font-size: .94em; }
+.menu .alt-b, .site-header .alt-b { color: var(--hdr-muted); }
+.wm-c { stroke: var(--flag-blue); }
+.wm-a { fill: var(--flag-red); }
+/* Chinese course: red and yellow. The wordmark reads yellow, white, red. */
+:root[data-course="zh"] {
+  --hdr-bg: #1c0406; --hdr-surface: #2d0a0e; --hdr-line: #4d151b; --hdr-line-strong: #86262f; --hdr-ink: #fff7e0; --hdr-muted: #e8c3a4;
+  --flag-blue: #ffcc00; --flag-red: #f0382a; --red: #d9261c; --red-hover: #ef3b2f; --tile-navy: #5c0f14; --gold: #ffcc00;
+}
+:root[data-course="zh"][data-theme="dark"], :root[data-course="zh"]:not([data-theme]) {
+  --bg: #1c0406; --surface: #2d0a0e; --line: #4d151b; --line-strong: #86262f; --ink: #fff7e0; --muted: #e8c3a4; --red-text: #ffd23f; --focus: #ffd23f; --gold: #ffcc00;
+}
+:root[data-course="zh"][data-theme="light"] {
+  --bg: #fffaf0; --surface: #fff1d1; --line: #f0d9a3; --line-strong: #d3a94a; --ink: #3a0a0d; --muted: #7b4a3b; --red-text: #b3120f; --focus: #b07d00; --gold: #b07d00;
+}
+/* Administration page: clean two-column layout */
+.quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.qcard { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); text-decoration: none; min-width: 0; }
+.qcard:hover { border-color: var(--line-strong); }
+.qico { flex: none; width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; border: 1px solid var(--line-strong); color: var(--red-text); }
+.qico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.qtxt strong { display: block; font-size: 1rem; line-height: 1.3; }
+.qtxt small { display: block; color: var(--muted); font-size: .86rem; line-height: 1.4; }
+section.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem; align-items: start; padding-block: 4rem; }
+section.split .head { margin-bottom: 0; max-width: none; }
+section.split .head h2 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); }
+section.split .panel.solo { max-width: none; }
+.panel.new { border-color: var(--line); }
+.contact-list { gap: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.contact-list .contact-row { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+.contact-list .contact-row:first-child { border-top: 0; }
+.tile.is-off { pointer-events: none; cursor: default; }
+/* Clickable cards: a whole row/card is the link. Use for contact rows and quick cards on the administration page. */
+a.contact-row { color: inherit; text-decoration: none; transition: background .15s ease; }
+a.contact-row:hover { background: var(--bg); }
+a.contact-row:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.contact-row .go { font: 700 .88rem var(--font); color: var(--red-text); white-space: nowrap; }
+.contact-row .go::after { content: " \2192"; }
+/* Row with a Copy button: main link stretches over the row, Copy sits above it */
+.contact-row.has-copy { position: relative; }
+.contact-row.has-copy .val a { text-decoration: none; }
+.contact-row.has-copy .val a::after { content: ""; position: absolute; inset: 0; }
+.contact-row.has-copy .copy { position: relative; z-index: 1; min-height: 44px; }
+.contact-row.has-copy:focus-within { outline: 3px solid var(--focus); outline-offset: -3px; }
+.qcard { min-height: 44px; transition: border-color .15s ease; }
+.qcard:active { transform: scale(.99); }
+@media (hover: none) { a.contact-row:hover { background: none; } .qcard:hover { border-color: var(--line); } }
+/* Card icons. To use an official platform icon, put an <img src="..."> inside .tile-ico in place of the <svg>. */
+.tile-top { display: flex; align-items: center; gap: .85rem; min-width: 0; }
+.tile-body { min-width: 0; flex: 1; }
+.tile-ico { flex: none; width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.16); color: #fff; }
+.tile-ico svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tile-ico img { width: 66%; height: 66%; object-fit: contain; display: block; }
+.tile.is-soon .tile-ico { background: var(--badge, var(--app)); color: #fff; }
+/* Equal-size cards: two columns, one column on phones, every card the same height */
+.tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+.tile { min-height: 12rem; }
+.tile-body p { max-width: 26rem; }
+@media (max-width: 560px) {
+  .tiles { grid-template-columns: 1fr; }
+  .tile { min-height: 10.5rem; }
+  .tile-ico { width: 42px; height: 42px; border-radius: 10px; }
+  .tile-ico svg { width: 23px; height: 23px; }
+}
+/* Translated line under a label: normal case, never uppercase */
+.label .alt-b { font-size: 1.2em; font-weight: 500; text-transform: none; letter-spacing: 0; margin-top: .3em; }
+/* Phone menu (three dots): all header buttons in one panel */
+.tools .kebab { display: none; }
+.kebab .ico-x { display: none; }
+.kebab[aria-expanded="true"] .ico-dots { display: none; }
+.kebab[aria-expanded="true"] .ico-x { display: block; }
+.mobile-menu { display: none; }
+.mm-link { display: block; text-decoration: none; color: var(--hdr-ink); padding: .8rem 1rem; border-radius: 8px; min-height: 48px; }
+.mm-link:hover, .mm-link:active { background: var(--hdr-bg); }
+.mm-link strong { display: block; font-size: 1rem; line-height: 1.3; }
+.mm-link small { display: block; color: var(--hdr-muted); font-size: .84rem; line-height: 1.4; margin-top: .1rem; }
+.mm-sub { margin-left: .5rem; border-left: 2px solid var(--hdr-line-strong); border-radius: 0 8px 8px 0; }
+.mm-group { font: 700 .72rem var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--hdr-muted); padding: .9rem 1rem .3rem; }
+.mm-settings { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: .25rem 0 .5rem; }
+.mm-set { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; min-height: 48px; font: 600 .95rem var(--font); color: var(--hdr-ink); background: var(--hdr-bg); border: 1px solid var(--hdr-line-strong); border-radius: 8px; padding: .65rem .9rem; cursor: pointer; text-align: left; }
+.mm-set-l { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--hdr-muted); }
+@media (max-width: 720px) {
+  .menu-row { display: none; }
+  .tools .cbtn, .tools #theme-btn { display: none; }
+  .tools .kebab { display: inline-flex; padding: .6rem .7rem; }
+  .tbtn.kebab svg { width: 22px; height: 22px; }
+  .kebab .ico-x { stroke: currentColor; }
+  .brandbar .brand { font-size: clamp(.8rem, 4.2vw, 1.1rem); gap: .5em; }
+  .mobile-menu:not([hidden]) { display: block; position: absolute; left: 0; right: 0; top: 100%; z-index: 25; background: var(--hdr-surface); border-bottom: 1px solid var(--hdr-line-strong); padding: .5rem max(16px, env(safe-area-inset-left, 0px)) 1rem; max-height: calc(100vh - 4.5rem); max-height: calc(100dvh - 4.5rem); overflow-y: auto; overscroll-behavior: contain; }
+}
+/* Hero: text left, academy card right (under the buttons on phones) */
+.hero { max-width: none; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+.hero-text { min-width: 0; max-width: 40rem; }
+.hero h1 { margin-top: 0; font-size: clamp(2.7rem, 5.6vw, 4.3rem); }
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; gap: 2.25rem; } }
+/* Academy card: flat, quiet, one simple cross-fade between slides. No background drawings, no pop-in effects. */
+.showcase { position: relative; overflow: hidden; min-width: 0; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); padding: 1.5rem 1.4rem 1.2rem; }
+.showcase::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--flag-blue) 0 33.3%, var(--ink) 33.3% 66.6%, var(--flag-red) 66.6%); }
+.sc-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
+.sc-title { font: 700 .74rem var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--red-text); }
+.sc-dots { display: flex; }
+.sc-dot { width: 30px; height: 30px; padding: 0; background: none; border: 0; cursor: pointer; display: grid; place-items: center; }
+.sc-dot::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--line-strong); transition: background .3s ease; }
+.sc-dot[aria-current="true"]::before { background: var(--red); }
+.sc-stage { position: relative; height: 15.5rem; }
+.sc-slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: .7rem; opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s linear .4s; }
+.sc-slide.is-active { opacity: 1; visibility: visible; transition-delay: 0s; }
+.sc-big { font-size: clamp(2.4rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; color: var(--gold, var(--red-text)); }
+.sc-sub { color: var(--muted); font-size: .95rem; }
+.sc-kicker { font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; }
+.sc-chat { display: grid; gap: .55rem; margin-top: .3rem; }
+.bubble { max-width: 90%; padding: .6rem .9rem; border-radius: 12px; font-weight: 600; font-size: .95rem; line-height: 1.35; }
+.bubble small { display: block; font-weight: 500; font-size: .78rem; opacity: .75; margin-top: .1rem; }
+.b-l { justify-self: start; background: var(--bg); border: 1px solid var(--line-strong); }
+.b-r { justify-self: end; background: var(--red); color: #fff; }
+.sc-chips { list-style: none; margin: .2rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.sc-chips li { padding: .42rem .8rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--bg); font-weight: 600; font-size: .9rem; }
+.sc-motto { font-weight: 700; font-size: .95rem; letter-spacing: .01em; color: var(--gold, var(--red-text)); }
+/* Stairs: the levels themselves are the steps, A1 to C2 (HSK 1 to HSK 6 for Chinese) */
+.sc-stairs, .sc-groups { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.sc-stairs { align-items: end; margin-top: .25rem; }
+.sc-stairs li { height: var(--h); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: .05rem; padding-top: .45rem; background: var(--bg); border: 1px solid var(--line-strong); border-top: 3px solid var(--st); border-radius: 6px 6px 0 0; font-weight: 800; line-height: 1.1; min-width: 0; }
+.sc-stairs li span { font-size: 1rem; letter-spacing: -.01em; }
+.sc-stairs li small { font-size: .6rem; font-weight: 700; letter-spacing: .1em; color: var(--muted); }
+.sc-groups { margin-top: .1rem; }
+.sc-groups span { grid-column: span 2; padding-top: .4rem; border-top: 2px solid var(--st); font: 600 .72rem var(--font); color: var(--muted); text-align: center; }
+.g-a { --st: var(--flag-blue); } .g-b { --st: var(--ink); } .g-c { --st: var(--flag-red); }
+:root[data-course="zh"] .only-fr, :root:not([data-course="zh"]) .only-zh { display: none; }
+.sc-rows { list-style: none; margin: .2rem 0 0; padding: 0; display: grid; gap: .55rem; }
+.sc-rows li { display: flex; align-items: center; gap: .8rem; padding: .55rem .8rem; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.sc-ico { flex: none; width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; border: 1px solid var(--line-strong); color: var(--red-text); }
+.sc-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sc-rows strong { display: block; font-size: .95rem; line-height: 1.25; }
+.sc-rows small { display: block; color: var(--muted); font-size: .82rem; line-height: 1.35; }
+@media (max-width: 520px) { .sc-stage { height: 16.5rem; } .showcase { padding: 1.4rem 1.1rem 1rem; } }
+@media (prefers-reduced-motion: reduce) { .sc-slide, .sc-dot::before { transition: none !important; } }
+/* Header and footer stay pinned. The footer is a fixed bar; copyright and slogan scroll right to left without a break. */
+body { padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px)); }
+.site-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--hdr-bg); border-top: 1px solid var(--hdr-line); color: var(--hdr-ink); padding-block: .7rem; padding-bottom: calc(.7rem + env(safe-area-inset-bottom, 0px)); overflow: hidden; }
+.mq { overflow: hidden; }
+.mq-track { display: flex; width: max-content; animation: mq-scroll 50s linear infinite; }
+.site-footer:hover .mq-track { animation-play-state: paused; }
+.mq-group { flex: none; min-width: 100vw; display: flex; align-items: center; justify-content: space-around; gap: 2.5rem; padding-inline: 1.25rem; font-size: .85rem; line-height: 1.3; white-space: nowrap; }
+.mq-group > span { display: inline-flex; align-items: center; }
+.mq-group > span::before { content: ""; width: 6px; height: 6px; margin-right: .7rem; background: var(--red); transform: rotate(45deg); flex: none; }
+.mq-group > span:nth-child(even) { color: var(--hdr-muted); }
+@keyframes mq-scroll { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .mq-track { animation: none; width: auto; justify-content: center; }
+  .mq-group[aria-hidden="true"] { display: none; }
+  .mq-group { min-width: 0; flex-wrap: wrap; justify-content: center; gap: .25rem 1.5rem; white-space: normal; text-align: center; }
+  body { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+}
+/* Readability and touch comfort */
+p, li { text-wrap: pretty; }
+.menu { max-height: 70vh; overflow-y: auto; }
+.menu a { min-height: 48px; }
+.card { padding: clamp(1.1rem, 3vw, 1.6rem); }
+.panel { padding: clamp(1.2rem, 4vw, 1.8rem); }
+@media (max-width: 520px) {
+  section { padding-block: 2.75rem; }
+  .hero { padding-block: 2rem 2.5rem; }
+  .head { margin-bottom: 1.75rem; }
+  .tile { min-height: 9rem; }
+  .contact-row .copy, .contact-row .go { width: 100%; text-align: center; }
+  .contact-row.has-copy .copy { width: 100%; }
+  .btn { padding: .85rem 1.2rem; }
+  .cta .btn, .cta .has-menu { flex: 1 1 100%; }
+  .cta .has-menu .btn { width: 100%; }
+}
+@media (max-width: 860px) { .quick { grid-template-columns: 1fr; } section.split { grid-template-columns: 1fr; gap: 1.75rem; padding-block: 3rem; } }
+:root[data-course="zh"] .code-lv, :root[data-course="zh"] .lv-b .code-lv { color: var(--gold); }
+:root[data-course="zh"] .hero h1 span.alt-b, :root[data-course="zh"] .page-head h1 span.alt-b { color: var(--gold); }
+.hero h1 span.alt-b, .page-head h1 span.alt-b { color: var(--muted); }
+@media (max-width: 520px) { .brand { font-size: .9rem; } .tools { gap: .35rem; } .tbtn.cbtn svg { display: none; } }
+/* Clickable cards: the whole card opens the courses page */
+a.card { color: inherit; text-decoration: none; transition: border-color .15s ease, transform .15s ease; }
+a.card:hover { border-color: var(--ink); }
+a.card:active { transform: scale(.99); }
+a.card:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.tagrow { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.more { font: 700 .88rem var(--font); letter-spacing: 0; color: var(--red-text); display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.more::after { content: "\2192"; display: inline-block; transition: transform .15s ease; }
+a.card:hover .more::after, a.card:focus-visible .more::after { transform: translateX(4px); }
+@media (hover: none) { a.card:hover { border-color: var(--line); } }
+.cards.levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 860px) { .cards.levels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .cards.levels { grid-template-columns: 1fr; } }
+.lv-c .code-lv { color: var(--red-text); }
+.menu a[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+.mm-link[aria-current="page"] { background: var(--hdr-bg); }
+.mm-link[aria-current="page"] strong::after { content: " \2022"; color: var(--flag-red); }
+/* Standard components: the same buttons, pills and cards on every page */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: .65rem 1.3rem; border-radius: 8px; font: 600 .95rem var(--font); text-align: center; text-decoration: none; }
+.btn svg { margin-left: 0; }
+.btn-sm { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: .5rem .9rem; border: 1px solid var(--line-strong); border-radius: 8px; background: none; color: var(--ink); font: 600 .85rem var(--font); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.btn-sm:hover { border-color: var(--ink); }
+.copy { min-height: 40px; }
+.pill { display: inline-flex; align-items: center; font: 600 .72rem var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 999px; padding: .25rem .7rem; white-space: nowrap; }
+.card { display: flex; flex-direction: column; gap: .7rem; min-width: 0; padding: clamp(1.1rem, 3vw, 1.6rem); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.cards { grid-auto-rows: 1fr; }
+@media (max-width: 520px) { .btn-sm { min-height: 44px; } }
+/* Desktop fit: wider column on large screens, no card overflow, sticky side headings */
+@media (min-width: 1100px) { .wrap { max-width: 1200px; } }
+/* Neat text: balanced headings, no one-word last lines, left-aligned text (justified text leaves uneven gaps) */
+h1, h2, h3, .lead { text-wrap: balance; }
+p, li, small { text-wrap: pretty; }
+.cta, .actions { align-items: stretch; }
+@media (min-width: 1600px) { .wrap { max-width: 1280px; } }
+.tagrow { flex-wrap: wrap; row-gap: .5rem; }
+.tagrow > * { min-width: 0; }
+.card h3, .card p, .topic span { overflow-wrap: anywhere; }
+@media (min-width: 861px) { section.split > .head { position: sticky; top: 9.5rem; align-self: start; } }
+/* ===== Standard card: one design everywhere, with the identity of the course =====
+   French: navy, white and red tricolour. Chinese: red and gold. The accent bar, eyebrows and hover colour follow the course. */
+:root { --id-bar: linear-gradient(90deg, var(--flag-blue) 0 33.34%, var(--ink) 33.34% 66.67%, var(--flag-red) 66.67% 100%); --id-hover: var(--flag-blue); }
+:root[data-course="zh"] { --id-bar: linear-gradient(90deg, var(--flag-red) 0 50%, var(--gold) 50% 100%); --id-hover: var(--gold); }
+.card, .skills li, .panel, .contact-list, .campus, .lvl .card {
+  position: relative; overflow: hidden; min-width: 0;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+}
+.card, .skills li, .panel { padding: clamp(1.1rem, 3vw, 1.6rem); }
+.card, .skills li { display: flex; flex-direction: column; gap: .7rem; }
+.card::before, .skills li::before, .panel::before, .contact-list::before, .campus::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--id-bar); pointer-events: none;
+}
+.card h3, .skills h3, .panel h3 { font-size: 1.25rem; letter-spacing: -0.02em; margin: 0; }
+.card p, .skills p { color: var(--muted); font-size: .95rem; margin: 0; }
+.card .eyebrow, .skills .eyebrow { display: block; color: var(--red-text); margin: 0; }
+.showcase::before { background: var(--id-bar); }
+a.card:hover, a.campus:hover, a.sc-row:hover, a.contact-row:hover { border-color: var(--id-hover); }
+a.card:focus-visible, a.campus:focus-visible, a.sc-row:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Link tiles keep their app colours but share the same shape and spacing */
+.tile { border-radius: 12px; padding: clamp(1.1rem, 3vw, 1.6rem); }
+.campus { padding: .9rem 1.2rem; }
+/* ===== Learner communities: text wordmark, loader letters, header menu, cards, registration list ===== */
+.tbtn[hidden], .mm-set[hidden] { display: none !important; }
+.wm-txt { display: inline-flex; align-self: center; font-weight: 900; font-size: .86em; letter-spacing: .06em; line-height: 1; }
+.wm-txt[hidden] { display: none !important; }
+.wm-txt .b { color: var(--flag-blue); } .wm-txt .w { color: #fff; } .wm-txt .r { color: var(--flag-red); }
+.wm-txt i { font-style: normal; }
+#splash .sp-txt { display: flex; gap: .08em; font-weight: 900; font-size: clamp(3rem, 15vw, 4.6rem); line-height: 1; letter-spacing: .02em; }
+#splash .sp-txt[hidden], #splash .sp-sub[hidden] { display: none !important; }
+#splash .sp-txt i { font-style: normal; animation: sp-rise .6s ease both; }
+#splash .sp-txt .b { color: var(--c1); } #splash .sp-txt .w { color: #fff; } #splash .sp-txt .r { color: var(--c2); }
+#splash .sp-sub { margin: -.4rem 0 0; font-size: .82rem; letter-spacing: .06em; color: var(--mut); animation: sp-fade .5s .8s ease both; }
+.comm-menu { position: fixed; z-index: 900; width: min(23rem, calc(100vw - 2rem)); padding: .5rem; border: 1px solid var(--hdr-line-strong); border-radius: 12px; background: var(--hdr-bg); color: var(--hdr-ink); box-shadow: 0 18px 40px rgba(0,0,0,.45); display: grid; gap: .25rem; }
+.comm-menu[hidden] { display: none !important; }
+.cm-head { margin: 0; padding: .45rem .6rem .35rem; font: 700 .72rem var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--hdr-muted); }
+.cm-item { display: flex; align-items: center; gap: .8rem; width: 100%; min-height: 56px; padding: .55rem .7rem; border: 1px solid transparent; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cm-item:hover:not(:disabled) { border-color: var(--hdr-line-strong); background: var(--hdr-surface); }
+.cm-item[aria-checked="true"] { border-color: var(--flag-red); }
+.cm-item:disabled { opacity: .55; cursor: not-allowed; }
+.cm-item:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cm-code { flex: none; min-width: 3.1rem; padding: .3rem .5rem; border: 1px solid var(--hdr-line-strong); border-radius: 8px; font: 800 .8rem var(--font); letter-spacing: .08em; text-align: center; color: var(--flag-blue); }
+.cm-t { flex: 1; min-width: 0; display: grid; gap: .1rem; }
+.cm-t strong { font-size: .95rem; line-height: 1.2; }
+.cm-t small { color: var(--hdr-muted); font-size: .8rem; }
+.cm-state { flex: none; font-size: .75rem; font-weight: 700; color: var(--flag-red); }
+.comm-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.1rem; grid-auto-rows: 1fr; }
+button.comm-card { text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; }
+.comm-card .cc-top { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.comm-card .cc-code { font: 800 .85rem var(--font); letter-spacing: .1em; color: var(--red-text); }
+.comm-card .cc-part { font-size: .82rem; }
+.comm-card .cc-go { margin-top: auto; padding-top: .4rem; font: 700 .9rem var(--font); color: var(--red-text); }
+.comm-card .cc-go::after { content: " \2192"; }
+.comm-card:disabled { opacity: .6; cursor: not-allowed; }
+.comm-card:disabled .cc-go::after { content: ""; }
+.comm-card[aria-pressed="true"] { border-color: var(--id-hover); }
+.comm-card:hover:not(:disabled) { border-color: var(--id-hover); }
+.comm-card:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.comm-pick { border: 1px solid var(--line); border-radius: 10px; margin: 0 0 1.1rem; padding: .4rem .6rem .6rem; min-width: 0; }
+.comm-pick legend { font: 600 .85rem var(--font); color: var(--muted); padding: 0 .4rem; }
+.comm-list { display: grid; gap: .45rem; }
+.comm-opt { display: flex; align-items: center; gap: .8rem; min-height: 56px; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); cursor: pointer; }
+.comm-opt:has(input:checked) { border-color: var(--id-hover); }
+.comm-opt input { width: 20px; height: 20px; accent-color: var(--red); flex: none; }
+.co-code { flex: none; min-width: 3rem; font: 800 .8rem var(--font); letter-spacing: .08em; color: var(--red-text); }
+.co-t { display: grid; gap: .1rem; min-width: 0; } .co-t small { color: var(--muted); font-size: .85rem; }
+.comm-opt.is-soon { opacity: .55; cursor: not-allowed; }
+
+/* premium layer */
+body { background-image: radial-gradient(70rem 32rem at 88% -8%, rgba(59, 116, 227, .16), transparent 62%), radial-gradient(48rem 24rem at 4% 0%, rgba(229, 36, 43, .07), transparent 60%); background-repeat: no-repeat; background-attachment: scroll; }
+:root[data-course="zh"] body { background-image: radial-gradient(70rem 32rem at 88% -8%, rgba(255, 204, 0, .12), transparent 62%), radial-gradient(48rem 24rem at 4% 0%, rgba(240, 56, 42, .09), transparent 60%); }
+:root[data-theme="light"] body { background-image: radial-gradient(70rem 32rem at 88% -8%, rgba(59, 116, 227, .09), transparent 62%); }
+::selection { background: var(--red); color: #fff; }
+h1 { letter-spacing: -0.04em; }
+.page-head .label::before, .head > .label::before { content: ""; display: inline-block; width: 1.5rem; height: 2px; margin-right: .6rem; vertical-align: middle; background: var(--red); border-radius: 2px; }
+.card, .panel, .skills li, .tile, .stats li, .msg, .sg li, .vb, .editor, .dt-wrap, .comm-card, button.comm-card, a.comm-card {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, 0) 55%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 18px 36px -26px rgba(0, 0, 0, .75);
+}
+:root[data-theme="light"] .card, :root[data-theme="light"] .panel, :root[data-theme="light"] .skills li, :root[data-theme="light"] .stats li, :root[data-theme="light"] .msg, :root[data-theme="light"] .sg li, :root[data-theme="light"] .vb, :root[data-theme="light"] .editor, :root[data-theme="light"] .dt-wrap { background-image: none; box-shadow: 0 1px 2px rgba(11, 27, 77, .06), 0 14px 30px -22px rgba(11, 27, 77, .35); }
+@media (prefers-reduced-motion: no-preference) {
+  .card, .tile, .skills li, .comm-card, .stats li, .msg { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+  a.tile:hover, button.comm-card:not([disabled]):hover, a.comm-card:hover, .card:hover, .skills li:hover { transform: translateY(-3px); }
+  .btn { transition: background-color .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+  .btn:active { transform: translateY(1px); }
+}
+.btn-red { background-image: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0)); box-shadow: 0 10px 22px -12px var(--red); }
+.btn-line:hover { background: rgba(255, 255, 255, .05); }
+:root[data-theme="light"] .btn-line:hover { background: rgba(11, 27, 77, .05); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.site-footer { margin-top: clamp(3rem, 8vw, 6rem); }
+@media (max-width: 640px) { h1 { letter-spacing: -0.035em; } }
+
+/* ===== Centre pages (Learner Centre, Admin Centre) ===== */
+.vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 100; background: #fff; color: #0b1b4d; font: 700 .95rem var(--font); padding: .7rem 1rem; border-radius: 8px; text-decoration: none; }
+.skip:focus { top: 8px; outline: 3px solid var(--focus); }
+#main:focus { outline: none; }
+.ctr :is(a, button, input, select, summary, [tabindex]):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ctr .pv { margin: 0 0 1.2rem; padding: .85rem 1rem; border: 1px dashed var(--line-strong); border-radius: 10px; color: var(--muted); font-size: .95rem; display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; }
+.ctr .pv strong { color: var(--ink); }
+.ctr .pv label { font-weight: 600; color: var(--ink); }
+.ctr .pv select { font: 600 .95rem var(--font); color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong); border-radius: 8px; padding: .5rem .7rem; min-height: 44px; }
+.centres { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 1.6rem; padding: 0; list-style: none; }
+.centres a { display: inline-flex; align-items: center; min-height: 44px; padding: .5rem 1.1rem; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 600; }
+.centres a:hover { border-color: var(--ink); }
+.centres a[aria-current="page"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.ctr section.blk { margin-top: 2.4rem; scroll-margin-top: 9rem; }
+.ctr section.blk > h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); margin-bottom: 1rem; }
+.ctr .hello { display: grid; gap: .8rem; }
+.ctr .hello h2 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 32px; padding: .2rem .8rem; border: 1px solid var(--line-strong); border-radius: 999px; font: 600 .85rem var(--font); color: var(--ink); text-decoration: none; background: none; }
+.chip.on { border-color: var(--red); }
+a.chip:hover { border-color: var(--ink); }
+.chip.warn { border-color: var(--red); color: var(--red-text); }
+.ctr .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.1rem; }
+.ctr .meter { display: grid; gap: .35rem; }
+.ctr progress { width: 100%; height: 12px; border-radius: 999px; overflow: hidden; border: 1px solid var(--line-strong); background: var(--bg); accent-color: var(--red); }
+.ctr progress::-webkit-progress-bar { background: var(--bg); }
+.ctr progress::-webkit-progress-value { background: var(--red); }
+.ctr progress::-moz-progress-bar { background: var(--red); }
+.ctr .small { font-size: .9rem; color: var(--muted); }
+.ctr .btn.sm { padding: .5rem .9rem; font-size: .88rem; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.ctr .btn.danger { border-color: var(--red); color: var(--red-text); background: none; }
+.ctr .btn[disabled], .ctr .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.lessons { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .2rem; }
+.lessons label { display: flex; gap: .7rem; align-items: center; min-height: 44px; cursor: pointer; padding: .2rem .3rem; border-radius: 8px; }
+.lessons label:hover { background: var(--bg); }
+.lessons input { width: 22px; height: 22px; accent-color: var(--red); flex: none; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.stats li { padding: 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: .2rem; }
+.stats b { font-size: 2rem; letter-spacing: -.03em; line-height: 1; }
+.stats span { color: var(--muted); font-size: .92rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: 2.2rem 0 1.2rem; padding-bottom: .8rem; border-bottom: 1px solid var(--line); }
+.tabs button { min-height: 44px; padding: .5rem 1.1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: none; color: var(--ink); font: 600 .95rem var(--font); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.tabs button[hidden] { display: none; }
+.toolbar { display: flex; flex-wrap: wrap; gap: .8rem; align-items: end; margin-bottom: 1rem; }
+.toolbar .field { margin: 0; min-width: min(100%, 12rem); flex: 1 1 12rem; }
+.dt-wrap { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.dt { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.dt caption { text-align: left; padding: 1rem 1.1rem .4rem; color: var(--muted); font-size: .9rem; }
+.dt th, .dt td { text-align: left; padding: .8rem 1.1rem; border-top: 1px solid var(--line); vertical-align: middle; }
+.dt thead th { font: 700 .75rem var(--font); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border-top: 0; }
+.dt td.act { display: flex; flex-wrap: wrap; gap: .4rem; }
+.dt .em { color: var(--muted); font-size: .88rem; display: block; overflow-wrap: anywhere; }
+.empty { padding: 1.6rem 1.1rem; color: var(--muted); }
+.sg { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.sg li { padding: 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: .6rem; }
+.sg p { margin: 0; overflow-wrap: anywhere; }
+.sg .row { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; justify-content: space-between; }
+dialog { max-width: min(30rem, calc(100vw - 32px)); width: 100%; padding: 1.6rem; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); color: var(--ink); }
+dialog::backdrop { background: rgba(3, 12, 40, .7); }
+dialog h2 { font-size: 1.4rem; margin-bottom: .6rem; }
+dialog p { color: var(--muted); }
+dialog .row { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: flex-end; margin-top: 1.2rem; }
+.err { color: var(--red-text); font-weight: 600; min-height: 1.4em; margin: .3rem 0 0; }
+@media (max-width: 720px) {
+  .dt thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .dt, .dt tbody, .dt tr, .dt td { display: block; width: 100%; }
+  .dt tr { padding: .6rem 0; border-top: 1px solid var(--line); }
+  .dt td { border: 0; padding: .3rem 1.1rem; }
+  .dt td[data-label]::before { content: attr(data-label); display: block; font: 700 .72rem var(--font); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .dt td.act { padding-top: .6rem; }
+}
+.sec-row { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.sec-row h2 { margin: 0 !important; }
+.msgs { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+.msg { padding: 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; gap: .4rem; }
+.msg.new { border-color: var(--red); }
+.msg p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.msg .row, .sg .row { display: flex; flex-wrap: wrap; gap: .3rem 1rem; justify-content: space-between; align-items: baseline; }
+.lrow { display: flex; align-items: center; gap: .8rem; width: 100%; min-height: 44px; padding: .5rem .7rem; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--ink); font: 500 1rem var(--font); text-align: left; cursor: pointer; }
+.lrow:hover { border-color: var(--line-strong); background: var(--bg); }
+.lstate { flex: none; min-width: 3.6rem; font: 700 .72rem var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--red-text); }
+.viewer h2 { font-size: clamp(1.8rem, 4.5vw, 2.8rem); margin: .3rem 0 .6rem; }
+.viewer h2:focus { outline: none; }
+.vb { margin-top: 1.6rem; padding: 1.4rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); max-width: 46rem; }
+.vb h3 { font-size: 1.2rem; margin-bottom: .6rem; }
+.vb p { margin: 0 0 .8rem; }
+.vt { margin: 0; }
+.vt th { width: 45%; font-weight: 700; }
+.quiz { border: 0; padding: 0; margin: 0; }
+.quiz legend { font-weight: 700; font-size: 1.1rem; margin-bottom: .6rem; padding: 0; }
+.opt { display: flex; gap: .7rem; align-items: center; min-height: 44px; padding: .3rem .5rem; border-radius: 8px; cursor: pointer; }
+.opt:hover { background: var(--bg); }
+.opt input { width: 22px; height: 22px; accent-color: var(--red); flex: none; }
+.qfb { margin: .5rem 0 0 !important; font-weight: 600; min-height: 1.3em; }
+#v-check { margin-top: 1.2rem; }
+.v-foot { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: center; }
+.sub-h { font-size: 1.15rem; margin: 0 0 .8rem; letter-spacing: -.01em; }
+.editor { margin-top: 1.4rem; padding: 1.6rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.editor .field { margin-bottom: 1rem; }
+.blks { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 1rem; counter-reset: b; }
+.blk-ed { counter-increment: b; border: 1px solid var(--line-strong); border-radius: 12px; padding: 1rem 1.1rem; background: var(--bg); }
+.blk-h { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; margin-bottom: .8rem; }
+.blk-h strong::before { content: "Block " counter(b) ": "; color: var(--muted); font-weight: 600; }
+.blk-h .btns { display: flex; flex-wrap: wrap; gap: .4rem; }
+.blk-ed .field { margin-bottom: .8rem; }
+.blk-ed textarea { min-height: 6rem; }
+.opts-ed { display: grid; gap: .5rem; margin-bottom: .8rem; border: 0; padding: 0; }
+.opts-ed legend { font: 600 .85rem var(--font); color: var(--muted); margin-bottom: .4rem; padding: 0; }
+.opt-ed { display: flex; gap: .6rem; align-items: center; }
+.opt-ed input[type=radio] { width: 22px; height: 22px; accent-color: var(--red); flex: none; }
+.opt-ed input[type=text] { flex: 1; min-width: 0; font: 500 1rem var(--font); color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; padding: .65rem .8rem; min-height: 44px; }
+.addrow, .row-btns { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+dialog.wide { max-width: min(46rem, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; }
+.ans { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .8rem; }
+.ans li { padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 10px; display: grid; gap: .25rem; }
+.ans .ok { color: #4fd18b; font-weight: 700; } .ans .no { color: var(--red-text); font-weight: 700; }
+:root[data-theme="light"] .ans .ok { color: #0b7a43; }
+.snd { display: inline-flex; align-items: center; min-height: 44px; padding: .5rem 1.1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: none; color: var(--ink); font: 600 1rem var(--font); cursor: pointer; }
+.snd[aria-pressed="false"] { color: var(--muted); }
+.overall { margin-top: 1.2rem; max-width: 36rem; }
+.overall .meter { padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.vlp { margin: 1rem 0; max-width: 36rem; }
+.qp { margin: 1.4rem 0 .6rem; max-width: 36rem; }
+.goal { margin: 1rem 0; padding: .9rem 1.1rem; border-left: 3px solid var(--red); background: var(--surface); border-radius: 0 10px 10px 0; font-weight: 600; max-width: 46rem; }
+.lv-h { margin: 1.1rem 0 .2rem; font: 700 .78rem var(--font); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.lmeta { display: block; font-weight: 500; }
+.fig { margin: 0; } .fig img { max-width: 100%; height: auto; border-radius: 10px; display: block; }
+.fig figcaption { margin-top: .5rem; }
+.vb audio { width: 100%; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.2rem; margin: 1rem 0 1.4rem; }
+.kv dt { color: var(--muted); font-size: .9rem; } .kv dd { margin: 0; overflow-wrap: anywhere; }
+#udlg .meter { margin-bottom: 1rem; }
+.note-c { padding: .7rem .9rem; border-left: 3px solid var(--line-strong); }
+.up progress { margin: .4rem 0; }
+
+:root { --ok: #4fd18b; --ok-ink: #04210f; }
+:root[data-theme="light"] { --ok: #0b7a43; --ok-ink: #ffffff; }
+.tick { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 2px solid var(--line-strong); flex: none; }
+.tick svg { width: .95rem; height: .95rem; }
+.lrow.done .tick, .donebadge .tick, .vstate .tick, #v-state .tick { background: var(--ok); border-color: var(--ok); color: var(--ok-ink); }
+.lrow .lstate { margin-left: auto; color: var(--muted); }
+.lrow.done .lstate { color: var(--ok); }
+.lrow.done .ltitle { color: var(--ink); }
+.donebadge { display: flex; align-items: center; gap: .6rem; margin: .8rem 0; font-weight: 700; color: var(--ok); }
+#v-state { display: inline-flex; align-items: center; gap: .5rem; color: var(--ok); font-weight: 700; }
+.qlegend { font-weight: 700; font-size: 1.1rem; margin: 0 0 .6rem; }
+button.qopt { display: flex; align-items: center; gap: .8rem; width: 100%; text-align: left; padding: .6rem .8rem; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font: 500 1rem var(--font); margin-bottom: .5rem; min-height: 48px; }
+button.qopt:hover { border-color: var(--ink); }
+.qmark { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 2px solid var(--line-strong); flex: none; font-weight: 800; font-size: .9rem; }
+button.qopt.right { border-color: var(--ok); } button.qopt.right .qmark { background: var(--ok); border-color: var(--ok); color: var(--ok-ink); }
+button.qopt.wrong { border-color: var(--red); } button.qopt.wrong .qmark { background: var(--red); border-color: var(--red); color: #fff; }
+button.qopt.peek { outline: 3px solid var(--focus); outline-offset: 2px; }
+.qfb { margin: .6rem 0 0; padding: 0; min-height: 0; font-weight: 600; }
+.qfb:not(:empty) { padding: .8rem 1rem; border-left: 4px solid var(--line-strong); border-radius: 0 10px 10px 0; background: var(--bg); }
+.qfb.good:not(:empty) { border-left-color: var(--ok); color: var(--ink); }
+.qfb.bad:not(:empty) { border-left-color: var(--red); color: var(--ink); }
+.transcript { margin-top: 1rem; padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.transcript h4 { font: 700 .75rem var(--font); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 .3rem; }
+.transcript p { margin: 0 0 .6rem; font-size: 1.1rem; line-height: 1.7; } .transcript p:last-child { margin-bottom: 0; }
+.speed { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.speed button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.opt-why { width: 100%; margin: -.2rem 0 .6rem 2.2rem; max-width: calc(100% - 2.2rem); font: 500 .9rem var(--font); color: var(--ink); background: var(--surface); border: 1px dashed var(--line-strong); border-radius: 8px; padding: .5rem .7rem; min-height: 40px; }
+</style>
+<script>
+/* Apply a saved theme before the page paints */
+try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+
+<header class="site-header">
+  <div class="wrap brandbar">
+    <a class="brand" href="index.html#home" aria-label="Collins French Academy | CFA, home">
+      <span class="wm-name"><span class="b">Collins</span> <span class="w">French</span> <span class="r">Academy</span></span>
+      <span class="wm-sep" aria-hidden="true"></span>
+      <svg class="wm-cfa" viewBox="0 -6 78 38" aria-hidden="true" focusable="false">
+        <path class="wm-c" d="M18.4 8.5 A8.5 12.75 0 1 0 18.4 23.5" fill="none" stroke="#3b74e3" stroke-width="6.5"/>
+        <path d="M25 0 H47 V6.5 H32 V12.5 H44 V18.5 H32 V32 H25 Z" fill="#ffffff"/>
+        <path class="wm-a" fill="#e5242b" fill-rule="evenodd" d="M50 32 L59.2 0 H66.8 L76 32 H68.8 L67.07 26 H58.93 L57.2 32 Z M63 11.8 L65.35 20 H60.65 Z"/>
+      </svg>
+      <span class="wm-txt" aria-hidden="true" hidden></span>
+    </a>
+    <div class="tools">
+      <button class="tbtn cbtn" id="course-btn" type="button" aria-label="Course: French. Switch to Chinese (Simplified)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg>
+        <span class="clabel">FR</span>
+      </button>
+      <button class="tbtn" id="theme-btn" type="button" aria-label="Switch to light theme">
+      <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="7" y2="7"/><line x1="17" y1="17" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="7" y2="17"/><line x1="17" y1="7" x2="19.1" y2="4.9"/></svg>
+      <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+      <span class="tlabel">Light</span>
+    </button>
+      <button class="tbtn kebab" id="kebab-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu" aria-haspopup="true">
+        <svg class="ico-dots" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        <svg class="ico-x" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+  <!-- Phone menu: the same five links as the menu row, then course and theme -->
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <a class="mm-link" href="index.html"><strong>Home</strong><small>Start here</small></a>
+    <a class="mm-link" href="courses.html"><strong>Courses</strong><small>Levels, topics and your plan</small></a>
+    <a class="mm-link" href="community.html"><strong>Community</strong><small>WhatsApp group and channel</small></a>
+    <a class="mm-link" href="account.html"><strong>Account</strong><small>Register, log in, contact, suggestions</small></a>
+    <a class="mm-link" href="about.html"><strong>About</strong><small>The academy and its method</small></a>
+    <p class="mm-group">Settings</p>
+    <div class="mm-settings">
+      <button class="mm-set" id="m-course" type="button"><span class="mm-set-l">Community</span><span class="mm-set-v">FR</span></button>
+      <button class="mm-set" id="m-theme" type="button"><span class="mm-set-l">Theme</span><span class="mm-set-v">Light</span></button>
+    </div>
+  </div>
+  <nav aria-label="Main navigation">
+    <div class="wrap menu-row">
+      <a class="mbtn" href="index.html">Home</a>
+      <a class="mbtn" href="courses.html">Courses</a>
+      <a class="mbtn" href="community.html">Community</a>
+      <a class="mbtn" href="account.html">Account</a>
+      <a class="mbtn" href="about.html">About</a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap ctr" id="main" tabindex="-1">
+  <div class="page-head" id="top">
+    <p class="label">Admin Centre</p>
+    <h1>Run the <span>academy.</span></h1>
+    <p class="lead">Learners, suggestions and roles in one place. What you see depends on your role.</p>
+  </div>
+
+  <div class="pv" id="pv" role="note">
+    <span><strong>Preview mode.</strong> Sample data. Changes are not saved to a server and reset when you reload.</span>
+    <span><label for="role">Preview as</label> <select id="role"><option value="owner">Owner</option><option value="admin">Admin</option><option value="support">Support</option><option value="learner">Learner (no access)</option></select></span>
+  </div>
+
+  <ul class="centres" aria-label="Centres">
+    <li><a href="administration.html" aria-current="page">Admin Centre</a></li>
+    <li><a href="learner.html">Learner Centre</a></li>
+    <li><button type="button" class="snd" id="snd" aria-pressed="true">Sound on</button></li>
+  </ul>
+
+  <section id="noacc" class="panel" hidden aria-labelledby="noacc-h">
+    <h2 id="noacc-h" style="font-size:1.5rem;margin-bottom:.5rem">No access</h2>
+    <p>This area is for the academy team. If you are a learner, your courses are in the Learner Centre.</p>
+    <a class="btn btn-red" style="width:auto" href="learner.html">Go to the Learner Centre</a>
+  </section>
+
+  <div id="app" hidden>
+    <section aria-labelledby="ov-h">
+      <h2 id="ov-h" class="vh">Overview</h2>
+      <ul class="stats" id="stats"></ul>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Admin sections" id="tabs">
+      <button type="button" role="tab" id="t-learners" data-min="1" aria-controls="p-learners" aria-selected="true">Learners</button>
+      <button type="button" role="tab" id="t-activity" data-min="1" aria-controls="p-activity" aria-selected="false" tabindex="-1">Activity</button>
+      <button type="button" role="tab" id="t-lessons" data-min="2" aria-controls="p-lessons" aria-selected="false" tabindex="-1">Lessons</button>
+      <button type="button" role="tab" id="t-notify" data-min="2" aria-controls="p-notify" aria-selected="false" tabindex="-1">Messages</button>
+      <button type="button" role="tab" id="t-sugg" data-min="1" aria-controls="p-sugg" aria-selected="false" tabindex="-1">Suggestions</button>
+      <button type="button" role="tab" id="t-roles" data-min="3" aria-controls="p-roles" aria-selected="false" tabindex="-1">Roles</button>
+      <button type="button" role="tab" id="t-audit" data-min="3" aria-controls="p-audit" aria-selected="false" tabindex="-1">Audit log</button>
+    </div>
+
+    <section role="tabpanel" id="p-learners" aria-labelledby="t-learners">
+      <div class="toolbar">
+        <div class="field"><label for="q">Search name or email</label><input id="q" type="search" autocomplete="off"></div>
+        <div class="field"><label for="fc">Community</label><select id="fc"><option value="">All communities</option></select></div>
+        <div class="field"><label for="fs">Status</label><select id="fs"><option value="">All</option><option value="active">Active</option><option value="disabled">Disabled</option></select></div>
+        <div class="field"><label for="fp">Presence</label><select id="fp"><option value="">All</option><option value="on">Online now</option><option value="off">Offline</option></select></div>
+      </div>
+      <div class="dt-wrap"><table class="dt" id="lt"><caption id="lt-cap"></caption>
+        <thead><tr><th scope="col">Learner</th><th scope="col">Communities</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Presence</th><th scope="col">Joined</th><th scope="col">Actions</th></tr></thead>
+        <tbody></tbody></table><p class="empty" id="lt-empty" hidden>No learners match these filters.</p></div>
+    </section>
+
+    <section role="tabpanel" id="p-activity" aria-labelledby="t-activity" hidden>
+      <h3 class="sub-h">Online now</h3>
+      <p class="small" style="margin-bottom:.8rem">Learners active in the last 5 minutes. In the live version this uses Supabase Realtime Presence.</p>
+      <ul class="chips" id="online" aria-label="Learners online now"></ul>
+      <h3 class="sub-h" style="margin-top:2rem">Recent activity and answers</h3>
+      <div class="toolbar"><div class="field"><label for="af">Show</label><select id="af"><option value="">All activity</option><option value="quiz">Quiz answers</option><option value="done">Lessons completed</option></select></div></div>
+      <div class="dt-wrap"><table class="dt" id="act"><caption id="act-cap"></caption>
+        <thead><tr><th scope="col">Learner</th><th scope="col">What</th><th scope="col">Result</th><th scope="col">When</th><th scope="col">Answers</th></tr></thead><tbody></tbody></table><p class="empty" id="act-empty" hidden>No activity yet.</p></div>
+    </section>
+
+    <section role="tabpanel" id="p-lessons" aria-labelledby="t-lessons" hidden>
+      <div id="ls-list">
+        <div class="toolbar">
+          <div class="field"><label for="lc">Course</label><select id="lc"><option value="">All courses</option><option value="fr">French</option><option value="zh">Chinese</option></select></div>
+          <div class="field" style="flex:0 0 auto;min-width:0"><button class="btn btn-red sm" type="button" id="l-new" style="width:auto">New lesson</button></div>
+        </div>
+        <div class="dt-wrap"><table class="dt" id="lt2"><caption id="lt2-cap"></caption>
+          <thead><tr><th scope="col">Lesson</th><th scope="col">Course</th><th scope="col">Status</th><th scope="col">Updated</th><th scope="col">Actions</th></tr></thead><tbody></tbody></table><p class="empty" id="lt2-empty" hidden>No lessons yet.</p></div>
+      </div>
+      <section id="ed" hidden aria-labelledby="ed-h" class="editor">
+        <div class="sec-row"><h3 id="ed-h" tabindex="-1" class="sub-h" style="margin:0">Lesson editor</h3><span class="chip" id="ed-st"></span></div>
+        <div class="toolbar">
+          <div class="field"><label for="ed-c">Course</label><select id="ed-c"><option value="fr">French</option><option value="zh">Chinese</option></select></div>
+          <div class="field" style="flex:2 1 18rem"><label for="ed-l">Level</label><select id="ed-l"></select></div>
+          <div class="field"><label for="ed-k">Skill</label><select id="ed-k"><option value="">Choose a skill</option><option>Listening</option><option>Reading</option><option>Speaking</option><option>Writing</option><option>Vocabulary</option><option>Grammar</option><option>Culture</option><option>Exam practice</option></select></div>
+          <div class="field" style="flex:0 1 8rem;min-width:7rem"><label for="ed-m">Minutes</label><input id="ed-m" type="number" min="1" max="240" inputmode="numeric"></div>
+        </div>
+        <p class="small" id="ed-std" style="margin:-.4rem 0 1rem"></p>
+        <div class="field"><label for="ed-g">Goal for the learner (starts with "I can")</label><input id="ed-g" type="text" maxlength="140" autocomplete="off" placeholder="I can order a drink politely."></div>
+        <div class="field"><label for="ed-t">Title</label><input id="ed-t" type="text" maxlength="80" autocomplete="off"></div>
+        <div class="field"><label for="ed-s">Short summary</label><input id="ed-s" type="text" maxlength="140" autocomplete="off"></div>
+        <p class="small note-c">Write your own explanations and record your own audio. Do not upload pages, audio or exercises copied from published books such as DELF or HSK course books.</p>
+        <div id="ed-tplbox" class="toolbar"><div class="field"><label for="ed-tpl">Start from a template</label><select id="ed-tpl"></select></div><div class="field" style="flex:0 0 auto;min-width:0"><button type="button" class="btn btn-line sm" id="ed-tpl-go" style="width:auto">Use template</button></div></div>
+        <h4 class="sub-h" id="blk-h">Lesson content</h4>
+        <ol class="blks" id="ed-blocks" aria-labelledby="blk-h"></ol>
+        <div class="addrow" role="group" aria-label="Add a block">
+          <button type="button" class="btn btn-line sm" data-add="text" style="width:auto">Add text</button>
+          <button type="button" class="btn btn-line sm" data-add="vocab" style="width:auto">Add vocabulary</button>
+          <button type="button" class="btn btn-line sm" data-add="image" style="width:auto">Add image</button>
+          <button type="button" class="btn btn-line sm" data-add="media" style="width:auto">Add audio or video</button>
+          <button type="button" class="btn btn-line sm" data-add="file" style="width:auto">Add file</button>
+          <button type="button" class="btn btn-line sm" data-add="quiz" style="width:auto">Add question</button>
+        </div>
+        <p class="err" id="ed-err" role="alert"></p>
+        <div class="row-btns">
+          <button type="button" class="btn btn-line sm" id="ed-save" style="width:auto">Save draft</button>
+          <button type="button" class="btn btn-red sm" id="ed-pub" style="width:auto">Publish</button>
+          <button type="button" class="btn btn-line sm" id="ed-prev" style="width:auto">Preview</button>
+          <button type="button" class="btn danger sm" id="ed-del" style="width:auto">Delete</button>
+          <button type="button" class="btn btn-line sm" id="ed-close" style="width:auto">Close editor</button>
+        </div>
+      </section>
+    </section>
+
+    <section role="tabpanel" id="p-notify" aria-labelledby="t-notify" hidden>
+      <div class="grid2">
+        <form id="nf" class="panel" novalidate>
+          <h3 style="font-size:1.3rem;margin-bottom:.8rem">Write a message</h3>
+          <div class="field"><label for="n-to">Send to</label><select id="n-to"><option value="all">All learners</option><option value="cfa">CFA community</option><option value="lcm">LCM community</option><option value="mcc">MCC community</option></select></div>
+          <div class="field"><label for="n-t">Title</label><input id="n-t" type="text" maxlength="80" autocomplete="off"></div>
+          <div class="field"><label for="n-b">Message</label><textarea id="n-b" maxlength="500" style="min-height:7rem"></textarea><span class="small" id="n-count" aria-hidden="true">0 / 500</span></div>
+          <p class="err" id="n-err" role="alert"></p>
+          <button class="btn btn-red" type="submit">Send message</button>
+        </form>
+        <div>
+          <h3 class="sub-h">Sent messages</h3>
+          <ul class="msgs" id="n-hist"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section role="tabpanel" id="p-sugg" aria-labelledby="t-sugg" hidden>
+      <div class="toolbar">
+        <div class="field"><label for="sc">Community</label><select id="sc"><option value="">All communities</option></select></div>
+        <div class="field"><label for="ss">Status</label><select id="ss"><option value="new">New</option><option value="done">Done</option><option value="">All</option></select></div>
+      </div>
+      <p class="small" id="sg-cap" style="margin-bottom:.8rem"></p>
+      <ul class="sg" id="sg"></ul>
+    </section>
+
+    <section role="tabpanel" id="p-roles" aria-labelledby="t-roles" hidden>
+      <p class="small" style="margin-bottom:.8rem">Only the owner changes roles. Choose a role, then confirm. You cannot change your own role.</p>
+      <div class="dt-wrap"><table class="dt" id="rt"><caption>Team and learners</caption>
+        <thead><tr><th scope="col">Person</th><th scope="col">Current role</th><th scope="col">Change to</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section role="tabpanel" id="p-audit" aria-labelledby="t-audit" hidden>
+      <p class="small" style="margin-bottom:.8rem">Every sensitive action is recorded here and cannot be edited.</p>
+      <div class="dt-wrap"><table class="dt" id="at"><caption>Latest actions first</caption>
+        <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">Person</th></tr></thead><tbody></tbody></table></div>
+    </section>
+  </div>
+
+  <dialog id="dlg" aria-labelledby="dlg-h">
+    <form method="dialog" id="dlg-f">
+      <h2 id="dlg-h"></h2>
+      <p id="dlg-p"></p>
+      <div id="dlg-field" hidden class="field" style="margin-top:1rem"><label for="dlg-in">New name</label><input id="dlg-in" type="text" autocomplete="off"><p class="err" id="dlg-err" role="alert"></p></div>
+      <div class="row"><button class="btn btn-line sm" style="width:auto" value="cancel" id="dlg-no">Cancel</button><button class="btn btn-red sm" style="width:auto" value="ok" id="dlg-ok">Confirm</button></div>
+    </form>
+  </dialog>
+  <dialog id="udlg" aria-labelledby="udlg-h" class="wide"><h2 id="udlg-h">Learner</h2><div id="udlg-b"></div><div class="row"><button class="btn btn-line sm" style="width:auto" id="udlg-x">Close</button></div></dialog>
+  <dialog id="adlg" aria-labelledby="adlg-h"><h2 id="adlg-h">Answers</h2><div id="adlg-b"></div><div class="row"><button class="btn btn-line sm" style="width:auto" id="adlg-x">Close</button></div></dialog>
+  <dialog id="pdlg" aria-labelledby="pdlg-h" class="wide"><h2 id="pdlg-h">Preview</h2><div id="pdlg-b"></div><div class="row"><button class="btn btn-line sm" style="width:auto" id="pdlg-x">Close preview</button></div></dialog>
+  <p class="vh" id="live" role="status" aria-live="polite"></p>
+</main>
+
+
+<footer class="site-footer">
+  <div class="mq">
+    <div class="mq-track">
+      <div class="mq-group">
+        <span data-ft="copy">© 2026 Collins French Academy | CFA</span>
+        <span data-ft="motto">Apprendre, Découvrir, S'amuser, S'inspirer</span>
+        <span data-ft="copy">© 2026 Collins French Academy | CFA</span>
+        <span data-ft="part">Apprendre, Découvrir, S'amuser, S'inspirer</span>
+      </div>
+      <div class="mq-group" aria-hidden="true">
+        <span data-ft="copy">© 2026 Collins French Academy | CFA</span>
+        <span data-ft="motto">Apprendre, Découvrir, S'amuser, S'inspirer</span>
+        <span data-ft="copy">© 2026 Collins French Academy | CFA</span>
+        <span data-ft="part">Apprendre, Découvrir, S'amuser, S'inspirer</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var ZH = {"hero-label": "Online Chinese academy", "hero-h1": "Chinese, <span>made simple.</span>", "hero-lead": "Welcome to Collins French Academy, the complete online academy to learn, practise and live Chinese (Simplified) step by step, from discovery to independence.", "exp-1": "Complete courses and step-by-step lessons, with a path that moves from HSK 1 to HSK 6.", "exp-2-h": "Chinese culture", "exp-2-p": "Discover the language through the regions, traditions and everyday life of the Chinese-speaking world.", "lv-h2": "From HSK 1 to HSK 6, one level at a time.", "lv-p": "The path follows the HSK (Hanyu Shuiping Kaoshi), the standard scale for describing how well you use Chinese.", "lv-c1": "HSK 1", "lv-c2": "HSK 2", "lv-c3": "HSK 3", "lv-c4": "HSK 4", "lv-1-p": "Say hello, introduce yourself, and learn your first characters and pinyin.", "lv-4-p": "Follow films and the news, defend a point of view, and work or study in Chinese.", "tile-tt": "Short Chinese lessons and expressions of the day.", "adm-new-p": "Create your learner account to follow the course from HSK 1 to HSK 6.", "opt-1": "HSK 1 - Discovery", "opt-2": "HSK 2 - Elementary", "opt-3": "HSK 3 - Threshold", "opt-4": "HSK 4 - Advanced", "ab-lead": "The complete online academy to learn, practise and live Chinese (Simplified) step by step, from discovery to independence.", "ab-who": "<strong>Collins French Academy (CFA)</strong> is an online language academy. The Chinese course follows a clear path from HSK 1 to HSK 6, using the HSK (Hanyu Shuiping Kaoshi), the standard scale for describing how well you use Chinese.", "ab-1": "Complete courses and step-by-step lessons, from HSK 1 to HSK 6.", "ab-2": "The language through the regions, traditions and everyday life of the Chinese-speaking world.", "ab-skills": "You leave each lesson having listened, spoken, read and written in Chinese, not just studied it.", "eb-learn": "Xuéxí", "eb-discover": "Fāxiàn", "eb-play": "Wánlè", "eb-inspire": "Qǐfā", "eb-listen": "Tīng", "eb-speak": "Shuō", "eb-read": "Dú", "eb-write": "Xiě", "ab-motto": "Xuéxí, fāxiàn, wánlè, qǐfā.", "ft-motto": "Xuéxí, Fāxiàn, Wánlè, Qǐfā", "cm-title": "Chinese Learner Community", "cm-g-h": "Chinese community group", "cm-c-h": "Chinese academy channel", "cm-c-p": "Follow the news and updates of the Chinese course.", "sc-hello": "Nǐ hǎo", "sc-hello-sub": "Hello", "sc-b1": "Nǐ hǎo, wǒ jiào Lǐ Míng.<small>Hello, my name is Lǐ Míng.</small>", "sc-b2": "Hěn gāoxìng rènshi nǐ!<small>Nice to meet you!</small>", "sc-cult-k": "The Chinese-speaking world", "sc-cities": "<li>Běijīng</li><li>Shànghǎi</li><li>Táiběi</li><li>Xīnjiāpō</li><li>Xiānggǎng</li><li>Jílóngpō</li>", "sc-cult-s": "Xuéxí, Fāxiàn, Wánlè, Qǐfā", "lv-c5": "HSK 5", "lv-c6": "HSK 6", "opt-5": "HSK 5 - Proficient", "opt-6": "HSK 6 - Mastery"};
+  var TR = {"Online French academy": ["Académie de français en ligne", null], "Online Chinese academy": [null, "Zàixiàn zhōngwén xuéyuàn"], "French, made simple.": ["Le français, tout simplement.", null], "Chinese, made simple.": [null, "Zhōngwén, jiǎndān xué"], "Discovery": ["Découverte", "Rùmén"], "Elementary": ["Élémentaire", "Chūjí"], "Threshold": ["Seuil", "Jìnjiē"], "Advanced": ["Avancé", "Gāojí"], "Welcome back.": ["Bon retour parmi nous.", "Huānyíng huílái"], "Proficient": ["Autonome", "Shúliàn"], "Mastery": ["Maîtrise", "Jīngtōng"]};
+  var root = document.documentElement;
+  var mCourse = document.getElementById('m-course'), mTheme = document.getElementById('m-theme');
+  function mLabels() {
+    var cm = window.CFA_COMM.get(root.getAttribute('data-community')), light = root.getAttribute('data-theme') === 'light';
+    mCourse.querySelector('.mm-set-v').textContent = cm.short + ' (change)';
+    mTheme.querySelector('.mm-set-v').textContent = light ? 'Light (switch to dark)' : 'Dark (switch to light)';
+  }
+
+  /* Theme button: dark is the default, the choice is remembered in this browser */
+  var themeBtn = document.getElementById('theme-btn');
+  var themeLabel = themeBtn.querySelector('.tlabel');
+  function current() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
+  function paint() {
+    var light = current() === 'light';
+    themeBtn.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+    themeLabel.textContent = light ? 'Dark' : 'Light';
+    mLabels();
+  }
+  themeBtn.addEventListener('click', function () {
+    var next = current() === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('cfa-theme', next); } catch (e) {}
+    paint();
+  });
+  paint();
+
+  /* Course: French (default) or Chinese (Simplified). Same pages and structure, only the course content changes. */
+  var courseBtn = document.getElementById('course-btn');
+  var courseEls = Array.prototype.slice.call(document.querySelectorAll('[data-c]'));
+  courseEls.forEach(function (el) { el._fr = el.innerHTML; });
+  /* Background languages: English plus the language of the chosen course (French or Chinese Simplified). */
+  function skipAlt(el) {
+    return el.closest('svg, script, style, .alt, .brand, .val, header, nav, .menu, .btn, .mbtn, .copy, .swap, label, .showcase') || el.matches('.b, .w, .r, .clabel, .tlabel, .eyebrow, .code-lv');
+  }
+  function addAlt(c) {
+    document.querySelectorAll('.alt').forEach(function (n) { n.remove(); });
+    var idx = c === 'zh' ? 1 : 0, lang = c === 'zh' ? 'zh-Latn-pinyin' : 'fr';
+    document.querySelectorAll('main *').forEach(function (el) {
+      if (skipAlt(el)) return;
+      var kids = Array.prototype.filter.call(el.children, function (k) { return k.tagName.toLowerCase() !== 'svg'; });
+      if (!kids.every(function (k) { return /^(SPAN|STRONG|EM|B)$/.test(k.tagName) && k.children.length === 0; })) return;
+      var key = el.textContent.replace(/\s+/g, ' ').trim();
+      var pair = TR[key]; if (!pair || !pair[idx] || pair[idx].toLowerCase() === key.toLowerCase()) return;
+      if (el.tagName === 'OPTION') { el.textContent = key + ' / ' + pair[idx]; return; }
+      var block = /^(H1|H2|H3|P|SMALL|LI)$/.test(el.tagName);
+      var span = document.createElement('span');
+      span.className = 'alt ' + (block ? 'alt-b' : 'alt-i');
+      span.setAttribute('lang', lang);
+      span.textContent = (block ? '' : ' / ') + pair[idx];
+      var svg = el.querySelector(':scope > svg');
+      if (svg) el.insertBefore(span, svg); else el.appendChild(span);
+    });
+  }
+  /* A logged-in learner only has the communities they joined. Visitors can look at every community. */
+  var CM = window.CFA_COMM;
+  function allowedComm() { return CM.allowed(); }
+  function activeComm() { return CM.active(); }
+  function savedCourse() { return CM.get(activeComm()).course; }
+  function syncCourseUI() { var few = allowedComm().length < 2; courseBtn.hidden = few; mCourse.hidden = few; }
+  window.CFA_syncCourseUI = syncCourseUI;
+  /* Keep the course in the address bar and in every page link, so any link copied or shared keeps the language */
+  function tagHref(h, c) {
+    if (!h || /^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(h) || !/\.html?(?:[?#]|$)/i.test(h)) return h;
+    var hi = h.indexOf('#'), hash = hi >= 0 ? h.slice(hi) : '', rest = hi >= 0 ? h.slice(0, hi) : h;
+    var qi = rest.indexOf('?'), base = qi >= 0 ? rest.slice(0, qi) : rest, q = new URLSearchParams(qi >= 0 ? rest.slice(qi + 1) : '');
+    q.delete('course'); q.set('community', c); return base + '?' + q.toString() + hash;
+  }
+  function syncUrl(c) {
+    try { var u = new URL(location.href); u.searchParams.delete('course'); u.searchParams.set('community', c); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
+    document.querySelectorAll('a[href]').forEach(function (a) {
+      if (a._h0 === undefined) a._h0 = a.getAttribute('href');
+      var n = tagHref(a._h0, c); if (n !== a.getAttribute('href')) a.setAttribute('href', n);
+    });
+  }
+  window.CFA_syncUrl = syncUrl;
+  function setCourse(c) {
+    root.setAttribute('data-course', c);
+    syncUrl(root.getAttribute('data-community'));
+    courseEls.forEach(function (el) {
+      var k = el.getAttribute('data-c');
+      el.innerHTML = CM.text(root.getAttribute('data-community'), k, (c === 'zh' && ZH[k] !== undefined) ? ZH[k] : el._fr);
+    });
+    var cmNow = CM.get(root.getAttribute('data-community'));
+    courseBtn.querySelector('.clabel').textContent = cmNow.short;
+    courseBtn.setAttribute('aria-label', 'Learner community: ' + cmNow.name + '. Change community');
+    courseBtn.setAttribute('aria-haspopup', 'true'); courseBtn.setAttribute('aria-expanded', 'false');
+    document.querySelectorAll('a[data-course]').forEach(function (a) { a.setAttribute('aria-current', String(a.getAttribute('data-course') === c)); });
+    document.querySelectorAll('[data-comm]').forEach(function (a) {
+      var go = a.querySelector('.go');
+      if (a._cls === undefined) { a._cls = a.className; a._go = go.textContent; }
+      var href = a.getAttribute('data-' + root.getAttribute('data-community') + '-href');
+      if (href) { a.setAttribute('href', href); a.className = a._cls; go.textContent = a._go; }
+      else { a.removeAttribute('href'); a.className = a._cls + ' is-off'; go.textContent = 'Link coming soon'; }
+    });
+    /* Join the community drop-down: same links as the community cards, disabled when the course has no link yet */
+    document.querySelectorAll('[data-mc]').forEach(function (a) {
+      var tile = document.querySelector('[data-comm="' + a.getAttribute('data-mc') + '"]');
+      var href = tile && tile.getAttribute('href'), sm = a.querySelector('small');
+      if (a._sm === undefined) a._sm = sm.textContent;
+      if (href) { a.setAttribute('href', href); a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); a.removeAttribute('aria-disabled'); sm.textContent = a._sm; }
+      else { a.removeAttribute('href'); a.removeAttribute('target'); a.setAttribute('aria-disabled', 'true'); sm.textContent = 'Link coming soon'; }
+    });
+    CM.apply(root.getAttribute('data-community'));
+    buildCards();
+    addAlt(c);
+    mLabels();
+    syncCourseUI();
+  }
+  /* Learner community: the header menu, the home page cards and the account page all use these functions. */
+  function chooseCommunity(id) {
+    var cm = CM.get(id);
+    if (cm.soon || allowedComm().indexOf(id) < 0) return;
+    var changed = root.getAttribute('data-community') !== id;
+    try { localStorage.setItem('cfa-community', id); localStorage.setItem('cfa-course', cm.course); } catch (e) {}
+    try { var ac = JSON.parse(localStorage.getItem('cfa-account') || 'null'); if (ac && ac.community !== id) { ac.community = id; ac.course = cm.course; localStorage.setItem('cfa-account', JSON.stringify(ac)); } } catch (e) {}
+    var go = function () { root.setAttribute('data-community', id); setCourse(cm.course); };
+    if (changed && window.CFA_LOADER) { CM.paintSplash(id); window.CFA_LOADER.run(go, 700); } else go();
+  }
+  window.CFA_setCommunity = chooseCommunity;
+  window.CFA_setCourse = function (c) { chooseCommunity(CM.fromCourse(c)); };
+  function mkEl(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+  var menu = mkEl('div', 'comm-menu'); menu.id = 'comm-menu'; menu.setAttribute('role', 'menu'); menu.hidden = true; document.body.appendChild(menu);
+  function listable(id) { var c = CM.get(id); return c.soon ? !CM.account() : allowedComm().indexOf(id) >= 0; }
+  function buildMenu() {
+    menu.textContent = '';
+    menu.appendChild(mkEl('p', 'cm-head', 'Choose your learner community'));
+    var cur = root.getAttribute('data-community');
+    CM.order().filter(listable).forEach(function (id) {
+      var c = CM.get(id), b = mkEl('button', 'cm-item'), t = mkEl('span', 'cm-t');
+      b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(id === cur)); b.disabled = !!c.soon;
+      t.appendChild(mkEl('strong', '', c.name)); t.appendChild(mkEl('small', '', c.soon ? 'Coming soon' : c.offers));
+      b.appendChild(mkEl('span', 'cm-code', c.short)); b.appendChild(t); b.appendChild(mkEl('span', 'cm-state', id === cur ? 'Current' : ''));
+      b.addEventListener('click', function () { closeMenu(); chooseCommunity(id); });
+      menu.appendChild(b);
+    });
+  }
+  function openMenu() {
+    buildMenu();
+    var r = courseBtn.getBoundingClientRect(), hb = document.querySelector('.site-header').getBoundingClientRect();
+    menu.style.top = Math.round((r.width ? r.bottom : hb.bottom) + 8) + 'px';
+    menu.style.right = (r.width ? Math.max(16, Math.round(window.innerWidth - r.right)) : 16) + 'px';
+    menu.hidden = false; courseBtn.setAttribute('aria-expanded', 'true');
+    var f = menu.querySelector('.cm-item[aria-checked="true"]') || menu.querySelector('.cm-item:not(:disabled)'); if (f) f.focus();
+  }
+  function closeMenu() { menu.hidden = true; courseBtn.setAttribute('aria-expanded', 'false'); }
+  courseBtn.addEventListener('click', function () { if (menu.hidden) openMenu(); else closeMenu(); });
+  document.addEventListener('click', function (e) { if (!menu.hidden && !e.target.closest('#comm-menu, #course-btn, #m-course')) closeMenu(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { closeMenu(); courseBtn.focus(); } });
+  /* Home page: one card for each community */
+  function buildCards() {
+    var box = document.getElementById('comm-cards'); if (!box) return;
+    box.textContent = '';
+    var cur = root.getAttribute('data-community');
+    CM.order().filter(listable).forEach(function (id) {
+      var c = CM.get(id), b = mkEl('button', 'card comm-card'), top = mkEl('div', 'cc-top');
+      b.type = 'button'; b.disabled = !!c.soon; b.setAttribute('aria-pressed', String(id === cur));
+      top.appendChild(mkEl('span', 'cc-code', c.short)); top.appendChild(mkEl('span', 'pill', id === cur ? 'Current' : (c.soon ? 'Soon' : (c.course === 'zh' ? 'Chinese' : 'French'))));
+      b.appendChild(top); b.appendChild(mkEl('h3', '', c.name)); b.appendChild(mkEl('p', '', c.offers));
+      if (c.parent) b.appendChild(mkEl('p', 'cc-part', 'A ' + c.parent + ' learner community'));
+      b.appendChild(mkEl('span', 'cc-go', c.soon ? 'Coming soon' : (id === cur ? 'You are here' : 'Enter this community')));
+      b.addEventListener('click', function () { chooseCommunity(id); });
+      box.appendChild(b);
+    });
+  }
+  window.addEventListener('storage', function (e) { if (e.key === 'cfa-community' || e.key === 'cfa-account') { var id = activeComm(); root.setAttribute('data-community', id); setCourse(CM.get(id).course); } });
+  root.setAttribute('data-community', activeComm());
+  setCourse(savedCourse());
+
+  /* Phone menu: three dots open one panel with every header button. Course and theme use the same code as the desktop buttons. */
+  var kebab = document.getElementById('kebab-btn'), mm = document.getElementById('mobile-menu');
+  function setMobile(open) {
+    kebab.setAttribute('aria-expanded', String(open));
+    kebab.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    mm.hidden = !open;
+  }
+  kebab.addEventListener('click', function () { setMobile(kebab.getAttribute('aria-expanded') !== 'true'); });
+  mm.addEventListener('click', function (e) { if (e.target.closest('a')) setMobile(false); });
+  mCourse.addEventListener('click', function () { setMobile(false); courseBtn.click(); });
+  mTheme.addEventListener('click', function () { themeBtn.click(); });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.site-header')) setMobile(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mm.hidden) { setMobile(false); kebab.focus(); } });
+  window.addEventListener('resize', function () { if (window.innerWidth > 720) setMobile(false); });
+
+  /* Academy card: five slides, calm cross-fade, auto-rotating. Pauses on mouse hover, focus and hidden tabs; no auto-rotation with reduced motion. */
+  var sc = document.getElementById('showcase');
+  if (sc) {
+    var slides = Array.prototype.slice.call(sc.querySelectorAll('.sc-slide')), dots = Array.prototype.slice.call(sc.querySelectorAll('.sc-dot'));
+    var scTitle = document.getElementById('sc-title'), scIdx = 0, scTimer = null;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var scShow = function (i) {
+      scIdx = (i + slides.length) % slides.length;
+      slides.forEach(function (s, k) { s.classList.toggle('is-active', k === scIdx); s.setAttribute('aria-hidden', String(k !== scIdx)); s.inert = k !== scIdx; });
+      dots.forEach(function (d, k) { d.setAttribute('aria-current', String(k === scIdx)); });
+      scTitle.textContent = slides[scIdx].getAttribute('data-title');
+    };
+    var scStop = function () { if (scTimer) { clearInterval(scTimer); scTimer = null; } };
+    var scPlay = function () { if (reduce || scTimer || document.hidden) return; scTimer = setInterval(function () { scShow(scIdx + 1); }, 6500); };
+    dots.forEach(function (d, k) { d.addEventListener('click', function () { scShow(k); scStop(); scPlay(); }); });
+    sc.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') scStop(); });
+    sc.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') scPlay(); });
+    sc.addEventListener('focusin', scStop);
+    sc.addEventListener('focusout', scPlay);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) scStop(); else scPlay(); });
+    scShow(0); scPlay();
+  }
+
+  /* Drop-down menus: one open at a time, close on outside click, link click or Escape */
+  var ddBtns = Array.prototype.slice.call(document.querySelectorAll('[data-dd]'));
+  function setMenu(btn, open) {
+    btn.setAttribute('aria-expanded', String(open));
+    document.getElementById(btn.getAttribute('data-dd')).hidden = !open;
+  }
+  function closeAll(except) { ddBtns.forEach(function (b) { if (b !== except) setMenu(b, false); }); }
+  ddBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var open = btn.getAttribute('aria-expanded') !== 'true';
+      closeAll(btn); setMenu(btn, open);
+    });
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.has-menu') || e.target.closest('.menu a')) closeAll(null);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      var openBtn = ddBtns.filter(function (b) { return b.getAttribute('aria-expanded') === 'true'; })[0];
+      if (openBtn) { closeAll(null); openBtn.focus(); }
+    }
+  });
+})();
+</script>
+
+<script>
+/* PREVIEW STORE shared by the Learner Centre and the Admin Centre (same browser). Replace with Supabase tables
+   (lessons, lesson_blocks, quiz_attempts, notices, presence) in the next step. */
+var PV = (function () {
+  var K = 'cfa-pv-v1';
+  function ago(m) { return Date.now() - m * 60000; }
+  function seed() {
+    return {
+      lessons: [
+        { id: 'l1', course: 'fr', level: 'A1', title: 'Saluer et se pr\u00e9senter', summary: 'Say hello and introduce yourself.', status: 'published', updated: ago(9000), blocks: [
+          { t: 'text', h: 'Greetings', p: 'Use "Bonjour" during the day and "Bonsoir" in the evening. With friends you can say "Salut".' },
+          { t: 'vocab', items: [{ a: 'Bonjour', b: 'Hello' }, { a: 'Salut', b: 'Hi' }, { a: 'Je m\u2019appelle\u2026', b: 'My name is\u2026' }, { a: 'Enchant\u00e9(e)', b: 'Pleased to meet you' }] },
+          { t: 'quiz', q: 'How do you say "My name is Amina"?', opts: ['Je m\u2019appelle Amina', 'Tu es Amina', 'Il est Amina', 'Bonsoir Amina'], ans: 0, why: '"Je m\u2019appelle" means "My name is".' }] },
+        { id: 'l2', course: 'fr', level: 'A1', title: 'Les nombres de 0 \u00e0 20', summary: 'Count from zero to twenty.', status: 'published', updated: ago(8000), blocks: [
+          { t: 'text', h: 'Counting', p: 'Learn the numbers in small groups: 0 to 5, 6 to 10, then 11 to 20.' },
+          { t: 'vocab', items: [{ a: 'un', b: '1' }, { a: 'deux', b: '2' }, { a: 'trois', b: '3' }, { a: 'dix', b: '10' }, { a: 'vingt', b: '20' }] },
+          { t: 'quiz', q: 'Which number is "dix"?', opts: ['2', '10', '20', '3'], ans: 1, why: '"Dix" is 10.' }] },
+        { id: 'l3', course: 'fr', level: 'A1', title: 'La famille', summary: 'Talk about your family.', status: 'published', updated: ago(7000), blocks: [
+          { t: 'vocab', items: [{ a: 'la m\u00e8re', b: 'mother' }, { a: 'le p\u00e8re', b: 'father' }, { a: 'le fr\u00e8re', b: 'brother' }, { a: 'la s\u0153ur', b: 'sister' }] },
+          { t: 'quiz', q: 'What is "la s\u0153ur"?', opts: ['Brother', 'Sister', 'Mother', 'Father'], ans: 1, why: '"La s\u0153ur" is sister.' }] },
+        { id: 'l4', course: 'fr', level: 'A1', title: 'Au caf\u00e9', summary: 'Order a drink politely.', status: 'draft', updated: ago(120), blocks: [
+          { t: 'text', h: 'Ordering', p: 'Say "Je voudrais un caf\u00e9, s\u2019il vous pla\u00eet."' }] },
+        { id: 'l5', course: 'zh', level: 'HSK 1', title: 'N\u01d0 h\u01ceo: greetings', summary: 'Greet people in Chinese.', status: 'published', updated: ago(9500), blocks: [
+          { t: 'text', h: 'Say hello', p: 'N\u01d0 h\u01ceo is the everyday way to say hello. Add a name to be more friendly.' },
+          { t: 'vocab', items: [{ a: '\u4f60\u597d (n\u01d0 h\u01ceo)', b: 'Hello' }, { a: '\u8c22\u8c22 (xi\u00e8xie)', b: 'Thank you' }, { a: '\u518d\u89c1 (z\u00e0iji\u00e0n)', b: 'Goodbye' }] },
+          { t: 'quiz', q: 'What does \u8c22\u8c22 (xi\u00e8xie) mean?', opts: ['Goodbye', 'Hello', 'Thank you', 'Sorry'], ans: 2, why: 'Xi\u00e8xie means thank you.' }] },
+        { id: 'l6', course: 'zh', level: 'HSK 1', title: 'Numbers 1 to 10', summary: 'Count in Mandarin.', status: 'published', updated: ago(9000), blocks: [
+          { t: 'vocab', items: [{ a: '\u4e00 (y\u012b)', b: '1' }, { a: '\u4e8c (\u00e8r)', b: '2' }, { a: '\u4e09 (s\u0101n)', b: '3' }, { a: '\u5341 (sh\u00ed)', b: '10' }] },
+          { t: 'quiz', q: 'Which number is \u5341 (sh\u00ed)?', opts: ['3', '1', '10', '2'], ans: 2, why: '\u5341 is ten.' }] }
+      ],
+      notices: [
+        { id: 'n1', to: 'all', title: 'Welcome to the academy', body: 'Start with your first lesson and tick it off when you finish. Message the team if you need help.', ts: ago(4000) }
+      ],
+      events: [
+        { who: 'Amina Wanjiru', c: 'cfa', type: 'quiz', lesson: 'l1', score: 1, total: 1, ts: ago(35), answers: [{ q: 'How do you say "My name is Amina"?', given: 'Je m\u2019appelle Amina', right: 'Je m\u2019appelle Amina', ok: true }] },
+        { who: 'Brian Otieno', c: 'lcm', type: 'quiz', lesson: 'l2', score: 0, total: 1, ts: ago(190), answers: [{ q: 'Which number is "dix"?', given: '20', right: '10', ok: false }] },
+        { who: 'Li Mei Njeri', c: 'mcc', type: 'done', lesson: 'l5', ts: ago(300) },
+        { who: 'Daniel Mwangi', c: 'mcc', type: 'quiz', lesson: 'l6', score: 1, total: 1, ts: ago(1500), answers: [{ q: 'Which number is \u5341 (sh\u00ed)?', given: '10', right: '10', ok: true }] }
+      ]
+    };
+  }
+  var META = { l1: ['Speaking', 'I can greet someone and say my name.', 15], l2: ['Vocabulary', 'I can count from 0 to 20.', 15], l3: ['Vocabulary', 'I can name the members of my family.', 20], l4: ['Speaking', 'I can order a drink politely.', 15], l5: ['Speaking', 'I can greet people in Chinese.', 15], l6: ['Vocabulary', 'I can count from 1 to 10.', 15] };
+  function withMeta(d) { d.lessons.forEach(function (l) { var m = META[l.id]; if (m && l.skill == null) { l.skill = m[0]; l.goal = m[1]; l.minutes = m[2]; } }); return d; }
+  function load() { try { var d = JSON.parse(localStorage.getItem(K)); if (d && d.lessons) return withMeta(d); } catch (e) {} var s = withMeta(seed()); save(s); return s; }
+  function save(d) { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) {} }
+  function id(p) { return p + Math.random().toString(36).slice(2, 8); }
+
+  var LEVELS = {
+    fr: [['A1', 'Beginner', 'DELF A1'], ['A2', 'Elementary', 'DELF A2'], ['B1', 'Intermediate', 'DELF B1'], ['B2', 'Upper intermediate', 'DELF B2'], ['C1', 'Advanced', 'DALF C1'], ['C2', 'Mastery', 'DALF C2']],
+    zh: [['HSK 1', 'Beginner', ''], ['HSK 2', 'Elementary', ''], ['HSK 3', 'Intermediate', ''], ['HSK 4', 'Upper intermediate', ''], ['HSK 5', 'Advanced', ''], ['HSK 6', 'Mastery', '']]
+  };
+  var SKILLS = ['Listening', 'Reading', 'Speaking', 'Writing', 'Vocabulary', 'Grammar', 'Culture', 'Exam practice'];
+  function levelIndex(course, lv) { var a = LEVELS[course] || [], i = -1; a.forEach(function (x, k) { if (x[0] === lv) i = k; }); return i < 0 ? 99 : i; }
+  function levelLabel(course, lv) { var a = (LEVELS[course] || []).filter(function (x) { return x[0] === lv; })[0]; return a ? a[0] + ' | ' + a[1] + (a[2] ? ' | ' + a[2] : '') : lv; }
+
+  /* Files: stored as blobs in IndexedDB for the preview. Real version: Supabase Storage (resumable uploads) */
+  var dbp = null;
+  function idb() { return dbp || (dbp = new Promise(function (res, rej) { if (!window.indexedDB) return rej(new Error('Storage is not available in this browser.')); var r = indexedDB.open('cfa-pv-files', 1); r.onupgradeneeded = function () { r.result.createObjectStore('f', { keyPath: 'id' }); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; })); }
+  function tx(mode, fn) { return idb().then(function (d) { return new Promise(function (res, rej) { var t = d.transaction('f', mode), q = fn(t.objectStore('f')); t.oncomplete = function () { res(q && q.result); }; t.onerror = function () { rej(t.error); }; t.onabort = function () { rej(t.error || new Error('Could not save the file.')); }; }); }); }
+
+  /* Short sounds made with the Web Audio API (no files to download). Off switch saved in this browser. */
+  var actx = null;
+  function sndOn() { try { return localStorage.getItem('cfa-sound') !== 'off'; } catch (e) { return true; } }
+  function ac() { if (!actx) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; try { actx = new A(); } catch (e) { return null; } } if (actx.state === 'suspended') actx.resume(); return actx; }
+  function tone(f, t0, d, type, v) {
+    var c = ac(); if (!c) return; var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime((v || 0.16), t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.03);
+  }
+  var SFX = {
+    correct: function () { tone(659.25, 0, 0.14); tone(880, 0.11, 0.26); },
+    wrong: function () { tone(233, 0, 0.2, 'triangle', 0.2); tone(174.6, 0.17, 0.32, 'triangle', 0.2); },
+    perfect: function () { [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, i * 0.09, 0.3); }); tone(1318.5, 0.4, 0.5, 'sine', 0.12); },
+    done: function () { tone(523.25, 0, 0.12); tone(783.99, 0.1, 0.12); tone(1046.5, 0.2, 0.3); },
+    message: function () { tone(880, 0, 0.35, 'sine', 0.14); tone(1318.5, 0.12, 0.3, 'sine', 0.08); },
+    tick: function () { tone(620, 0, 0.05, 'square', 0.04); },
+    ok: function () { tone(587.33, 0, 0.1); tone(740, 0.09, 0.22); },
+    error: function () { tone(196, 0, 0.16, 'triangle', 0.18); tone(196, 0.2, 0.2, 'triangle', 0.18); }
+  };
+  return {
+    LEVELS: LEVELS, SKILLS: SKILLS, levelIndex: levelIndex, levelLabel: levelLabel,
+    putFile: function (rec) { return tx('readwrite', function (st) { return st.put(rec); }).then(function () { return rec.id; }); },
+    getFile: function (id) { return tx('readonly', function (st) { return st.get(id); }); },
+    delFile: function (id) { return tx('readwrite', function (st) { return st.delete(id); }); },
+    sndOn: sndOn, setSnd: function (on) { try { localStorage.setItem('cfa-sound', on ? 'on' : 'off'); } catch (e) {} },
+    play: function (n) { if (sndOn() && SFX[n]) { try { SFX[n](); } catch (e) {} } },
+    all: load, save: save, id: id,
+    published: function (course) { return load().lessons.filter(function (l) { return l.status === 'published' && (!course || l.course === course); }).map(function (l, i) { return [l, i]; }).sort(function (a, b) { return levelIndex(a[0].course, a[0].level) - levelIndex(b[0].course, b[0].level) || a[1] - b[1]; }).map(function (x) { return x[0]; }); },
+    lesson: function (i) { return load().lessons.filter(function (l) { return l.id === i; })[0]; },
+    event: function (e) { var d = load(); e.ts = Date.now(); d.events.unshift(e); d.events = d.events.slice(0, 200); save(d); },
+    notices: function (comms) { return load().notices.filter(function (n) { return n.to === 'all' || comms.indexOf(n.to) >= 0; }).sort(function (a, b) { return b.ts - a.ts; }); },
+    done: function (course) { try { return JSON.parse(localStorage.getItem('cfa-lp2-' + course) || '[]'); } catch (e) { return []; } },
+    setDone: function (course, a) { try { localStorage.setItem('cfa-lp2-' + course, JSON.stringify(a)); } catch (e) {} },
+    read: function () { try { return JSON.parse(localStorage.getItem('cfa-pv-read') || '[]'); } catch (e) { return []; } },
+    setRead: function (a) { try { localStorage.setItem('cfa-pv-read', JSON.stringify(a)); } catch (e) {} },
+    beat: function (name, c) { try { localStorage.setItem('cfa-pv-presence', JSON.stringify({ name: name, c: c, ts: Date.now() })); } catch (e) {} },
+    presence: function () { try { return JSON.parse(localStorage.getItem('cfa-pv-presence') || 'null'); } catch (e) { return null; } },
+    ago: function (ts) { var m = Math.round((Date.now() - ts) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
+  };
+})();
+
+</script>
+<script>
+/* Admin Centre. PREVIEW DATA LAYER: every change goes through DATA.*. Replace those functions with Supabase calls
+   (profiles, suggestions, admin_set_role, admin_set_disabled, audit_log) in the next step. The real protection is
+   the database (RLS and the owner-only functions). Hiding buttons here is only a convenience. */
+(function () {
+  var CM = window.CFA_COMM, $ = function (id) { return document.getElementById(id); };
+  var RANK = { learner: 0, support: 1, admin: 2, owner: 3 };
+  var ME = { id: 'me', name: 'You', role: 'owner' };
+  var users = [
+    { id: 'u1', name: 'Amina Wanjiru', email: 'amina.w@example.com', communities: ['cfa'], role: 'learner', active: true, joined: '2026-11-02' },
+    { id: 'u2', name: 'Brian Otieno', email: 'brian.o@example.com', communities: ['lcm'], role: 'learner', active: true, joined: '2026-11-09' },
+    { id: 'u3', name: 'Li Mei Njeri', email: 'limei.n@example.com', communities: ['mcc'], role: 'learner', active: true, joined: '2026-11-15' },
+    { id: 'u4', name: 'Faith Kamau', email: 'faith.k@example.com', communities: ['cfa', 'mcc'], role: 'learner', active: false, joined: '2026-10-21' },
+    { id: 'u5', name: 'Daniel Mwangi', email: 'daniel.m@example.com', communities: ['lcm', 'mcc'], role: 'learner', active: true, joined: '2026-12-01' },
+    { id: 'u6', name: 'Grace Achieng', email: 'grace.a@example.com', communities: ['cfa'], role: 'support', active: true, joined: '2026-09-14' },
+    { id: 'u7', name: 'Samuel Barasa', email: 'samuel.b@example.com', communities: ['cfa', 'lcm'], role: 'admin', active: true, joined: '2026-09-02' }
+  ];
+  var sugg = [
+    { id: 's1', community: 'cfa', topics: ['Listening practice', 'Pronunciation'], text: 'Please add more slow listening exercises for A1.', date: '2026-12-14', done: false },
+    { id: 's2', community: 'mcc', topics: ['Characters'], text: 'A stroke order guide for beginners would help a lot.', date: '2026-12-12', done: false },
+    { id: 's3', community: 'lcm', topics: ['Live sessions'], text: 'Can we have a weekly conversation hour on Saturdays?', date: '2026-12-09', done: true }
+  ];
+  var audit = [
+    { t: '2026-12-10 09:12', who: 'Owner', action: 'Changed role to admin', target: 'Samuel Barasa' },
+    { t: '2026-11-28 14:40', who: 'Admin', action: 'Disabled account', target: 'Faith Kamau' }
+  ];
+  var DATA = {
+    role: function () { try { return sessionStorage.getItem('cfa-preview-role') || 'owner'; } catch (e) { return 'owner'; } },
+    setRole: function (r) { try { sessionStorage.setItem('cfa-preview-role', r); } catch (e) {} },
+    log: function (action, target) { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; audit.unshift({ t: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()), who: ME.role[0].toUpperCase() + ME.role.slice(1), action: action, target: target }); },
+    setDisabled: function (u, off) { u.active = !off; DATA.log(off ? 'Disabled account' : 'Enabled account', u.name); return Promise.resolve(); },
+    rename: function (u, n) { var o = u.name; u.name = n; DATA.log('Renamed from "' + o + '"', n); return Promise.resolve(); },
+    setUserRole: function (u, r) { u.role = r; DATA.log('Changed role to ' + r, u.name); return Promise.resolve(); },
+    setDone: function (s, d) { s.done = d; return Promise.resolve(); }
+  };
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function say(m) { var l = $('live'); l.textContent = ''; setTimeout(function () { l.textContent = m; }, 30); }
+  function cname(id) { return CM.get(id).short; }
+  function can(a) {
+    var r = RANK[ME.role];
+    return { view: r >= 1, moderate: r >= 2, roles: r >= 3, audit: r >= 3 }[a];
+  }
+  function canTouch(u) { return u.id !== 'me' && (ME.role === 'owner' ? u.role !== 'owner' : RANK[u.role] < RANK[ME.role]) && can('moderate'); }
+
+  /* Name check (same rules as the registration form). */
+  var BAD_TOK = ['fuck','fucker','fucking','shit','bitch','bastard','asshole','pussy','whore','slut','porn','pornstar','sex','sexy','nude','nigger','nigga','faggot','rape','rapist','hitler','nazi','idiot','stupid','merde','putain','salope','connard','connasse','pute','encule','malaya','kuma','mpuuzi','mjinga','shenzi','kunguni'];
+  var BAD_SUB = ['fuck','shit','bitch','whore','pornstar','nigger','nigga','faggot','putain','salope','connard','encule','asshole'];
+  var JUNK = /^(test|tester|testing|admin|administrator|root|user|learner|student|name|noname|none|null|undefined|anonymous|asdf|qwerty|abc|xyz|xxx)$/;
+  function nameError(v) {
+    v = (v || '').replace(/\s+/g, ' ').trim();
+    if (v.length < 2 || v.length > 60) return 'Enter a real name (2 to 60 characters).';
+    if (/@|https?:|www\.|\.com\b/i.test(v)) return 'Enter a name, not an email or web address.';
+    if (!/^[\p{L}][\p{L}\p{M}' .\-]*$/u.test(v)) return 'Use letters only (spaces, hyphens and apostrophes are fine).';
+    var letters = v.replace(/[^\p{L}]/gu, '');
+    if (letters.length < 2 || /^(.)\1+$/u.test(letters)) return 'Enter a real name.';
+    var flat = v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/(.)\1{2,}/g, '$1$1');
+    var toks = flat.split(/[^a-z]+/).filter(Boolean), sq = flat.replace(/[^a-z]/g, '');
+    if (JUNK.test(sq)) return 'Enter a real name.';
+    if (toks.some(function (t) { return BAD_TOK.indexOf(t) >= 0; }) || BAD_SUB.some(function (w) { return sq.indexOf(w) >= 0; })) return 'This name is not allowed.';
+    return '';
+  }
+
+  /* Dialog helper: returns a promise for confirm (and optional text input). */
+  var dlg = $('dlg'), lastFocus = null;
+  function ask(title, text, opts) {
+    opts = opts || {}; lastFocus = document.activeElement;
+    $('dlg-h').textContent = title; $('dlg-p').textContent = text;
+    var f = $('dlg-field'), inp = $('dlg-in'); f.hidden = !opts.input; inp.value = opts.value || ''; $('dlg-err').textContent = '';
+    $('dlg-ok').textContent = opts.ok || 'Confirm';
+    return new Promise(function (res) {
+      function done(v) { dlg.removeEventListener('close', onClose); $('dlg-ok').removeEventListener('click', onOk); if (lastFocus && lastFocus.isConnected) lastFocus.focus(); res(v); }
+      function onOk(e) { if (opts.input) { var m = nameError(inp.value); if (m) { e.preventDefault(); $('dlg-err').textContent = m; inp.focus(); return; } } dlg._val = inp.value.replace(/\s+/g, ' ').trim(); }
+      function onClose() { done(dlg.returnValue === 'ok' ? (opts.input ? dlg._val : true) : null); }
+      $('dlg-ok').addEventListener('click', onOk); dlg.addEventListener('close', onClose);
+      dlg.returnValue = ''; dlg.showModal(); (opts.input ? inp : $('dlg-no')).focus();
+    });
+  }
+
+  /* Overview */
+  function stats() {
+    var ul = $('stats'); ul.textContent = '';
+    var learners = users.filter(function (u) { return u.role === 'learner'; });
+    var items = [[onlineList().length, 'Online now'], [learners.length, 'Learners'], [users.filter(function (u) { return !u.active; }).length, 'Disabled accounts'], [sugg.filter(function (s) { return !s.done; }).length, 'New suggestions']];
+    ['cfa', 'lcm', 'mcc'].forEach(function (id) { items.push([users.filter(function (u) { return u.communities.indexOf(id) >= 0; }).length, cname(id) + ' members']); });
+    items.forEach(function (i) { var li = el('li'); li.appendChild(el('b', '', String(i[0]))); li.appendChild(el('span', '', i[1])); ul.appendChild(li); });
+  }
+
+  /* Learners */
+  var keepFocus = null;
+  function human(m) { return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
+  function pres(u) { var m = SEEN[u.id]; if (m == null) return { on: false, txt: 'Never seen' }; if (m <= 5) return { on: true, txt: 'Online now' }; return { on: false, txt: 'Offline, last seen ' + human(m) }; }
+  function learners() {
+    var q = $('q').value.trim().toLowerCase(), fc = $('fc').value, fs = $('fs').value, fp = $('fp').value;
+    var rows = users.filter(function (u) {
+      return (!q || (u.name + ' ' + u.email).toLowerCase().indexOf(q) >= 0) && (!fc || u.communities.indexOf(fc) >= 0) && (!fs || (fs === 'active') === u.active) && (!fp || (fp === 'on') === pres(u).on);
+    });
+    var tb = $('lt').tBodies[0]; tb.textContent = '';
+    rows.forEach(function (u) {
+      var tr = el('tr'), td = el('td'); td.setAttribute('data-label', 'Learner');
+      td.appendChild(el('strong', '', u.name)); td.appendChild(el('span', 'em', u.email)); tr.appendChild(td);
+      td = el('td'); td.setAttribute('data-label', 'Communities'); td.textContent = u.communities.map(cname).join(', '); tr.appendChild(td);
+      td = el('td', '', u.role[0].toUpperCase() + u.role.slice(1)); td.setAttribute('data-label', 'Role'); tr.appendChild(td);
+      td = el('td'); td.setAttribute('data-label', 'Status'); td.appendChild(el('span', 'chip' + (u.active ? '' : ' warn'), u.active ? 'Active' : 'Disabled')); tr.appendChild(td);
+      td = el('td'); td.setAttribute('data-label', 'Presence'); var pr = pres(u); td.appendChild(el('span', 'chip' + (pr.on ? ' on' : ''), pr.txt)); tr.appendChild(td);
+      td = el('td', '', new Date(u.joined).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })); td.setAttribute('data-label', 'Joined'); tr.appendChild(td);
+      td = el('td', 'act'); td.setAttribute('data-label', 'Actions');
+      var bd = el('button', 'btn btn-line sm', 'Details'); bd.type = 'button'; bd.setAttribute('aria-label', 'Details of ' + u.name); bd.addEventListener('click', function () { details(u, bd); }); td.appendChild(bd);
+      if (canTouch(u)) {
+        var b1 = el('button', 'btn btn-line sm', 'Rename'); b1.type = 'button'; b1.setAttribute('aria-label', 'Rename ' + u.name);
+        b1.addEventListener('click', function () { keepFocus = u.id; ask('Rename learner', 'Use the learner\u2019s real name. Offensive or invalid names are rejected.', { input: true, value: u.name, ok: 'Save name' }).then(function (v) { if (v) DATA.rename(u, v).then(function () { say('Name updated.'); refresh(); }); }); });
+        var b2 = el('button', 'btn sm ' + (u.active ? 'danger' : 'btn-line'), u.active ? 'Disable' : 'Enable'); b2.type = 'button'; b2.setAttribute('aria-label', (u.active ? 'Disable ' : 'Enable ') + u.name);
+        b2.addEventListener('click', function () { keepFocus = u.id; ask(u.active ? 'Disable this account?' : 'Enable this account?', u.active ? u.name + ' will lose access until you enable the account again.' : u.name + ' will get access again.', { ok: u.active ? 'Disable' : 'Enable' }).then(function (v) { if (v) DATA.setDisabled(u, u.active).then(function () { say(u.name + (u.active ? ' enabled.' : ' disabled.')); refresh(); }); }); });
+        b1.setAttribute('data-r', u.id); b2.setAttribute('data-r', u.id); b1.setAttribute('data-a', 'rename'); b2.setAttribute('data-a', 'toggle'); td.appendChild(b1); td.appendChild(b2);
+      }
+      tr.appendChild(td); tb.appendChild(tr);
+    });
+    if (keepFocus) { var kf = document.querySelector('#lt [data-r="' + keepFocus + '"][data-a="toggle"]'); if (kf && !kf.closest('tr').contains(document.activeElement)) { /* dialog closes first, focus after */ setTimeout(function () { kf.focus(); }, 0); } keepFocus = null; }
+    $('lt-empty').hidden = rows.length > 0; $('lt').hidden = rows.length === 0;
+    $('lt-cap').textContent = rows.length + (rows.length === 1 ? ' person shown' : ' people shown');
+  }
+
+  /* Suggestions */
+  function suggestions() {
+    var fc = $('sc').value, fs = $('ss').value;
+    var rows = sugg.filter(function (s) { return (!fc || s.community === fc) && (!fs || (fs === 'done') === s.done); });
+    var ul = $('sg'); ul.textContent = '';
+    rows.forEach(function (s) {
+      var li = el('li'), r = el('div', 'row'), chips = el('ul', 'chips');
+      [cname(s.community)].concat(s.topics).forEach(function (t, i) { var c = el('li'); c.appendChild(el('span', 'chip' + (i === 0 ? ' on' : ''), t)); chips.appendChild(c); });
+      r.appendChild(chips); r.appendChild(el('span', 'small', new Date(s.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })));
+      li.appendChild(r); li.appendChild(el('p', '', s.text));
+      var b = el('button', 'btn btn-line sm', s.done ? 'Reopen' : 'Mark as done'); b.type = 'button'; b.style.width = 'auto'; b.style.justifySelf = 'start';
+      b.addEventListener('click', function () { DATA.setDone(s, !s.done).then(function () { say(s.done ? 'Marked as done.' : 'Reopened.'); suggestions(); stats(); }); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    $('sg-cap').textContent = rows.length ? rows.length + (rows.length === 1 ? ' suggestion' : ' suggestions') : 'No suggestions match these filters.';
+  }
+
+  /* Roles (owner only) */
+  function roles() {
+    var tb = $('rt').tBodies[0]; tb.textContent = '';
+    users.forEach(function (u) {
+      var tr = el('tr'), td = el('td'); td.setAttribute('data-label', 'Person'); td.appendChild(el('strong', '', u.name)); td.appendChild(el('span', 'em', u.email)); tr.appendChild(td);
+      td = el('td', '', u.role[0].toUpperCase() + u.role.slice(1)); td.setAttribute('data-label', 'Current role'); tr.appendChild(td);
+      td = el('td'); td.setAttribute('data-label', 'Change to');
+      var sel = el('select'); sel.setAttribute('aria-label', 'New role for ' + u.name);
+      ['learner', 'support', 'admin'].forEach(function (r) { var o = el('option', '', r[0].toUpperCase() + r.slice(1)); o.value = r; if (r === u.role) o.selected = true; sel.appendChild(o); });
+      sel.style.cssText = 'font:600 .95rem var(--font);color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:8px;padding:.5rem .7rem;min-height:44px';
+      sel.addEventListener('change', function () {
+        var r = sel.value; sel.value = u.role;
+        ask('Change role?', u.name + ' will become ' + r + '. Staff roles also need two-step login.', { ok: 'Change role' }).then(function (v) { if (v) DATA.setUserRole(u, r).then(function () { say(u.name + ' is now ' + r + '.'); refresh(); }); else sel.focus(); });
+      });
+      td.appendChild(sel); tr.appendChild(td); tb.appendChild(tr);
+    });
+  }
+
+  function auditRows() {
+    var tb = $('at').tBodies[0]; tb.textContent = '';
+    audit.forEach(function (a) {
+      var tr = el('tr');
+      [['When', a.t], ['Who', a.who], ['Action', a.action], ['Person', a.target]].forEach(function (c) { var td = el('td', '', c[1]); td.setAttribute('data-label', c[0]); tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+  }
+
+  /* ===== Activity: who is online, what they answered ===== */
+  var SEEN = { u1: 2, u2: 60, u3: 4, u4: 4000, u5: 700, u6: 1, u7: 200 };
+  function onlineList() {
+    var o = users.filter(function (u) { return u.role === 'learner' && u.active && SEEN[u.id] <= 5; }).map(function (u) { return { name: u.name, c: u.communities[0], note: SEEN[u.id] < 1 ? 'now' : SEEN[u.id] + ' min ago' }; });
+    var p = PV.presence(); if (p && Date.now() - p.ts < 120000) o.unshift({ name: p.name + ' (this browser)', c: p.c, note: 'now' });
+    return o;
+  }
+  function lname(id) { var l = PV.lesson(id); return l ? l.title : 'Deleted lesson'; }
+  function activity() {
+    var ul = $('online'); ul.textContent = '';
+    var on = onlineList();
+    if (!on.length) ul.appendChild(el('li', 'small', 'Nobody is online right now.'));
+    on.forEach(function (p) { var li = el('li'), s = el('span', 'chip on', p.name + ' | ' + cname(p.c) + ' | ' + p.note); li.appendChild(s); ul.appendChild(li); });
+    var f = $('af').value, ev = PV.all().events.filter(function (e) { return !f || e.type === f; });
+    var tb = $('act').tBodies[0]; tb.textContent = '';
+    ev.forEach(function (e) {
+      var tr = el('tr'), td = el('td'); td.setAttribute('data-label', 'Learner'); td.appendChild(el('strong', '', e.who)); td.appendChild(el('span', 'em', cname(e.c))); tr.appendChild(td);
+      td = el('td', '', (e.type === 'quiz' ? 'Quiz: ' : 'Completed: ') + lname(e.lesson)); td.setAttribute('data-label', 'What'); tr.appendChild(td);
+      td = el('td'); td.setAttribute('data-label', 'Result');
+      if (e.type === 'quiz') td.appendChild(el('span', 'chip' + (e.score === e.total ? ' on' : ' warn'), e.score + ' of ' + e.total + ' correct')); else td.textContent = 'Done';
+      tr.appendChild(td);
+      td = el('td', '', PV.ago(e.ts)); td.setAttribute('data-label', 'When'); tr.appendChild(td);
+      td = el('td'); td.setAttribute('data-label', 'Answers');
+      if (e.type === 'quiz') { var b = el('button', 'btn btn-line sm', 'View answers'); b.type = 'button'; b.setAttribute('aria-label', 'View answers of ' + e.who); b.addEventListener('click', function () { showAnswers(e, b); }); td.appendChild(b); } else td.textContent = '-';
+      tr.appendChild(td); tb.appendChild(tr);
+    });
+    $('act-empty').hidden = ev.length > 0; $('act').hidden = ev.length === 0; $('act-cap').textContent = ev.length + (ev.length === 1 ? ' event' : ' events');
+  }
+  function showAnswers(e, trigger) {
+    $('adlg-h').textContent = e.who + ': ' + lname(e.lesson);
+    var b = $('adlg-b'); b.textContent = ''; b.appendChild(el('p', 'small', 'Score: ' + e.score + ' of ' + e.total + ' | ' + PV.ago(e.ts)));
+    var ol = el('ul', 'ans'); (e.answers || []).forEach(function (a) {
+      var li = el('li'); li.appendChild(el('strong', '', a.q)); li.appendChild(el('span', '', 'Answered: ' + a.given));
+      li.appendChild(el('span', a.ok ? 'ok' : 'no', a.ok ? 'Correct' : 'Wrong. Correct answer: ' + a.right)); ol.appendChild(li);
+    }); b.appendChild(ol);
+    var a = $('adlg'); a.showModal(); $('adlg-x').focus();
+    a.addEventListener('close', function f() { a.removeEventListener('close', f); if (trigger.isConnected) trigger.focus(); });
+  }
+  $('adlg-x').addEventListener('click', function () { $('adlg').close(); });
+  $('af').addEventListener('change', activity);
+
+  /* ===== Lessons: structured editor and publisher (CEFR for French, HSK for Chinese) ===== */
+  var CNAME = { fr: 'French', zh: 'Chinese' };
+  var MB = 1048576;
+  var LIM = {
+    image: { max: 25 * MB, ok: function (f) { return /^image\/(jpeg|png|webp|gif|avif)$/.test(f.type); }, hint: 'JPG, PNG, WebP or GIF, up to 25 MB. Compressed in your browser before saving.', accept: 'image/jpeg,image/png,image/webp,image/gif,image/avif' },
+    audio: { max: 50 * MB, ok: function (f) { return /^audio\//.test(f.type); }, hint: 'MP3 or M4A, up to 50 MB. For speech, 64 to 128 kbps is plenty. Avoid WAV: it is about 10 times bigger.', accept: 'audio/*' },
+    video: { max: 200 * MB, ok: function (f) { return /^video\/(mp4|webm|quicktime)$/.test(f.type); }, hint: 'MP4 (H.264), up to 200 MB. 720p is a good balance of quality and speed.', accept: 'video/mp4,video/webm,video/quicktime' },
+    file: { max: 25 * MB, ok: function (f) { return /\.(pdf|docx?|pptx?|xlsx?|txt)$/i.test(f.name); }, hint: 'PDF, Word, PowerPoint, Excel or text, up to 25 MB.', accept: '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt' }
+  };
+  function fsize(n) { return n > MB ? (n / MB).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  function compressImage(f, prog) {
+    if (f.type === 'image/gif') { prog(1); return Promise.resolve({ blob: f, name: f.name, kept: true }); }
+    return createImageBitmap(f).then(function (bm) {
+      prog(0.25); var sc = Math.min(1, 1600 / Math.max(bm.width, bm.height)), w = Math.round(bm.width * sc), h = Math.round(bm.height * sc);
+      var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bm, 0, 0, w, h); prog(0.55);
+      return new Promise(function (res) { c.toBlob(function (b1) { if (b1 && b1.type === 'image/webp') return res(b1); c.toBlob(function (b2) { res(b2); }, 'image/jpeg', 0.88); }, 'image/webp', 0.86); });
+    }).then(function (bl) { prog(0.9); if (!bl || bl.size >= f.size) return { blob: f, name: f.name, kept: true }; return { blob: bl, name: f.name.replace(/\.[^.]+$/, '') + (bl.type === 'image/webp' ? '.webp' : '.jpg'), kept: false }; });
+  }
+  function copyWithProgress(f, prog) {
+    if (!f.stream) { prog(1); return Promise.resolve(f); }
+    var rd = f.stream().getReader(), chunks = [], got = 0;
+    return (function pump() { return rd.read().then(function (r) { if (r.done) return new Blob(chunks, { type: f.type }); chunks.push(r.value); got += r.value.length; prog(got / f.size); return pump(); }); })();
+  }
+  /* Upload control for one block. kind: image | audio | video | file. */
+  function uploader(b, kind, id) {
+    var f = el('div', 'field up'), l = el('label', '', kind === 'image' ? 'Image file' : kind === 'audio' ? 'Audio file' : kind === 'video' ? 'Video file' : 'File'); l.htmlFor = id;
+    var inp = el('input'); inp.type = 'file'; inp.id = id; inp.accept = LIM[kind].accept; f.appendChild(l); f.appendChild(inp);
+    var hint = el('p', 'small', LIM[kind].hint), pr = el('progress'), st = el('p', 'small up-st'); pr.hidden = true; pr.max = 1; pr.setAttribute('aria-label', 'Upload progress'); st.setAttribute('role', 'status');
+    f.appendChild(hint); f.appendChild(pr); f.appendChild(st);
+    function cur() { st.textContent = b.fid ? 'Saved: ' + (b.name || 'file') + ' (' + fsize(b.size || 0) + ')' + (b.note ? '. ' + b.note : '') : 'No file chosen yet.'; }
+    cur();
+    if (b.fid) { var rm = el('button', 'btn btn-line sm', 'Remove file'); rm.type = 'button'; rm.style.width = 'auto'; rm.addEventListener('click', function () { PV.delFile(b.fid); b.fid = ''; b.name = ''; b.size = 0; b.note = ''; blocks(); say('File removed.'); }); f.appendChild(rm); }
+    inp.addEventListener('change', function () {
+      var file = inp.files[0]; if (!file) return;
+      if (!LIM[kind].ok(file)) { st.textContent = 'This file type is not allowed here. ' + LIM[kind].hint; PV.play('error'); inp.value = ''; return; }
+      if (file.size > LIM[kind].max) { st.textContent = 'This file is ' + fsize(file.size) + '. The limit is ' + fsize(LIM[kind].max) + '. Compress it first, then try again.'; PV.play('error'); inp.value = ''; return; }
+      pr.hidden = false; pr.value = 0; st.textContent = (kind === 'image' ? 'Compressing' : 'Reading') + ' ' + file.name + '...';
+      var prog = function (v) { pr.value = v; };
+      (kind === 'image' ? compressImage(file, prog) : copyWithProgress(file, prog).then(function (bl) { return { blob: bl, name: file.name, kept: true }; })).then(function (r) {
+        var rec = { id: PV.id('f'), name: r.name, type: r.blob.type || file.type, size: r.blob.size, blob: r.blob };
+        return PV.putFile(rec).then(function () { if (b.fid) PV.delFile(b.fid); b.fid = rec.id; b.name = r.name; b.size = r.blob.size; b.note = kind === 'image' ? (r.kept ? 'Kept as is: already small' : fsize(file.size) + ' to ' + fsize(r.blob.size) + ' (' + Math.round(100 - 100 * r.blob.size / file.size) + '% smaller, 1600 px max, quality kept)') : ''; pr.value = 1; PV.play('ok'); say('File saved.'); blocks('#' + id); });
+      }).catch(function (e) { pr.hidden = true; st.textContent = 'Could not save the file. ' + (e && e.message ? e.message : ''); PV.play('error'); });
+    });
+    return f;
+  }
+
+  var W = null, isNew = false;
+  function lessons() {
+    var f = $('lc').value, ls = PV.all().lessons.filter(function (l) { return !f || l.course === f; });
+    ls.sort(function (a, b) { return a.course < b.course ? 1 : a.course > b.course ? -1 : PV.levelIndex(a.course, a.level) - PV.levelIndex(b.course, b.level); });
+    var tb = $('lt2').tBodies[0]; tb.textContent = '';
+    ls.forEach(function (l) {
+      var tr = el('tr'), td = el('td'); td.setAttribute('data-label', 'Lesson'); td.appendChild(el('strong', '', l.title)); td.appendChild(el('span', 'em', l.level + (l.skill ? ' | ' + l.skill : '') + ' | ' + l.blocks.length + (l.blocks.length === 1 ? ' block' : ' blocks'))); tr.appendChild(td);
+      td = el('td', '', CNAME[l.course]); td.setAttribute('data-label', 'Course'); tr.appendChild(td);
+      td = el('td'); td.setAttribute('data-label', 'Status'); td.appendChild(el('span', 'chip' + (l.status === 'published' ? ' on' : ''), l.status === 'published' ? 'Published' : 'Draft')); tr.appendChild(td);
+      td = el('td', '', PV.ago(l.updated)); td.setAttribute('data-label', 'Updated'); tr.appendChild(td);
+      td = el('td', 'act'); td.setAttribute('data-label', 'Actions');
+      var b1 = el('button', 'btn btn-line sm', 'Edit'); b1.type = 'button'; b1.setAttribute('aria-label', 'Edit ' + l.title); b1.addEventListener('click', function () { openEditor(l.id, b1); });
+      var b2 = el('button', 'btn sm ' + (l.status === 'published' ? 'btn-line' : 'btn-red'), l.status === 'published' ? 'Unpublish' : 'Publish'); b2.type = 'button'; b2.setAttribute('aria-label', (l.status === 'published' ? 'Unpublish ' : 'Publish ') + l.title);
+      b2.addEventListener('click', function () {
+        if (l.status !== 'published') { var er = problems(l, true); if (er.length) { PV.play('error'); say('Cannot publish: ' + er[0]); openEditor(l.id, b2); showErr(er); return; } }
+        setStatus(l.id, l.status === 'published' ? 'draft' : 'published').then(function () { PV.play('ok'); lessons(); stats(); });
+      });
+      td.appendChild(b1); td.appendChild(b2); tr.appendChild(td); tb.appendChild(tr);
+    });
+    $('lt2-empty').hidden = ls.length > 0; $('lt2').hidden = ls.length === 0; $('lt2-cap').textContent = ls.length + (ls.length === 1 ? ' lesson' : ' lessons');
+  }
+  function setStatus(id, st) {
+    var d = PV.all(), l = d.lessons.filter(function (x) { return x.id === id; })[0]; l.status = st; l.updated = Date.now(); PV.save(d);
+    DATA.log(st === 'published' ? 'Published lesson' : 'Unpublished lesson', l.title); say(l.title + (st === 'published' ? ' is now live for learners.' : ' is now a draft.')); return Promise.resolve();
+  }
+  function problems(l, publish) {
+    var e = [];
+    if (!l.title || l.title.trim().length < 3) e.push('Add a title of at least 3 letters.');
+    if (publish) {
+      if (!l.skill) e.push('Choose the skill this lesson trains.');
+      if (!(l.goal || '').trim()) e.push('Write the goal, starting with "I can".');
+      if (!l.blocks.length) e.push('Add at least one content block.');
+      l.blocks.forEach(function (b, i) {
+        var n = 'Block ' + (i + 1) + ': ';
+        if (b.t === 'text' && !(b.p || '').trim()) e.push(n + 'write the paragraph.');
+        if (b.t === 'vocab' && !b.items.length) e.push(n + 'add at least one word (word = meaning).');
+        if (b.t === 'image') { if (!b.fid) e.push(n + 'choose an image.'); if (!(b.alt || '').trim()) e.push(n + 'describe the image for screen readers (alternative text).'); }
+        if (b.t === 'media') { if (!b.fid && !/^https:\/\/\S+$/.test(b.url || '')) e.push(n + 'upload a file or give a link that starts with https://'); if ((b.transcript || '').trim().length < 3) e.push(n + 'write the transcript. Learners always see it to practise pronunciation.'); }
+        if (b.t === 'file') { if (!b.fid) e.push(n + 'choose a file.'); if (!(b.label || '').trim()) e.push(n + 'give the download a label.'); }
+        if (b.t === 'quiz') {
+          var filled = b.opts.filter(function (o) { return o.trim(); });
+          if (!(b.q || '').trim()) e.push(n + 'write the question.');
+          if (filled.length < 2) e.push(n + 'give at least two answer options.');
+          if (!(b.opts[b.ans] || '').trim()) e.push(n + 'choose the correct option and fill it in.');
+          if ((b.why || '').trim().length < 3) e.push(n + 'add a short explanation of the correct answer.');
+        }
+      });
+    }
+    return e;
+  }
+  function showErr(arr) { $('ed-err').textContent = arr.join(' '); }
+  function blank(t) {
+    return { text: { t: 'text', h: '', p: '' }, vocab: { t: 'vocab', items: [], raw: '' }, image: { t: 'image', fid: '', name: '', size: 0, alt: '', caption: '' }, media: { t: 'media', kind: 'audio', fid: '', name: '', size: 0, url: '', caption: '', transcript: '', pron: '' }, file: { t: 'file', fid: '', name: '', size: 0, label: '' }, quiz: { t: 'quiz', q: '', opts: ['', '', '', ''], opexp: ['', '', '', ''], ans: 0, why: '' } }[t];
+  }
+  var TPL = {
+    std: ['Standard lesson (CEFR or HSK)', function () { return [{ t: 'text', h: 'What you will learn', p: '' }, blank('vocab'), { t: 'text', h: 'Grammar point', p: '' }, blank('quiz')]; }],
+    delf: ['DELF or DALF skills practice (French)', function () { var a = blank('media'); a.kind = 'audio'; return [{ t: 'text', h: 'Compr\u00e9hension de l\u2019oral', p: 'Listen twice, then answer.' }, a, blank('quiz'), { t: 'text', h: 'Compr\u00e9hension des \u00e9crits', p: '' }, blank('quiz'), { t: 'text', h: 'Production \u00e9crite', p: 'Task: ' }, { t: 'text', h: 'Production orale', p: 'Task: ' }]; }],
+    hsk: ['HSK lesson (Chinese)', function () { var a = blank('media'); a.kind = 'audio'; return [blank('vocab'), { t: 'text', h: 'Sentence patterns', p: '' }, a, blank('quiz')]; }]
+  };
+  function openEditor(id, trigger) {
+    isNew = !id;
+    W = id ? JSON.parse(JSON.stringify(PV.lesson(id))) : { id: PV.id('l'), course: 'fr', level: 'A1', title: '', summary: '', skill: '', goal: '', minutes: 15, status: 'draft', blocks: [] };
+    W.blocks.forEach(function (b) { if (b.t === 'vocab') b.raw = b.items.map(function (i) { return i.a + ' = ' + i.b; }).join('\n'); if (b.t === 'quiz' && !b.opexp) b.opexp = ['', '', '', '']; });
+    $('ls-list').hidden = true; $('ed').hidden = false; edFill(); $('ed-h').focus(); $('ed')._trigger = trigger;
+  }
+  function edFill() {
+    $('ed-c').value = W.course; levelOpts(); $('ed-l').value = W.level; $('ed-t').value = W.title; $('ed-s').value = W.summary || '';
+    $('ed-k').value = W.skill || ''; $('ed-m').value = W.minutes || ''; $('ed-g').value = W.goal || '';
+    $('ed-st').textContent = W.status === 'published' ? 'Published' : 'Draft'; $('ed-st').className = 'chip' + (W.status === 'published' ? ' on' : '');
+    $('ed-pub').textContent = W.status === 'published' ? 'Unpublish' : 'Publish'; $('ed-del').hidden = isNew; $('ed-err').textContent = ''; tplOpts(); blocks();
+  }
+  function levelOpts() {
+    var s = $('ed-l'); s.textContent = '';
+    PV.LEVELS[$('ed-c').value].forEach(function (l) { var o = el('option', '', l[0] + ' | ' + l[1] + (l[2] ? ' | ' + l[2] : '')); o.value = l[0]; s.appendChild(o); });
+    $('ed-std').textContent = $('ed-c').value === 'fr' ? 'French levels follow the CEFR scale. DELF covers A1 to B2 and DALF covers C1 to C2.' : 'Chinese levels follow the HSK scale.';
+  }
+  function tplOpts() {
+    var s = $('ed-tpl'); s.textContent = ''; var o0 = el('option', '', 'Choose a template'); o0.value = ''; s.appendChild(o0);
+    Object.keys(TPL).forEach(function (k) { if ((k === 'delf' && W.course !== 'fr') || (k === 'hsk' && W.course !== 'zh')) return; var o = el('option', '', TPL[k][0]); o.value = k; s.appendChild(o); });
+    $('ed-tplbox').hidden = W.blocks.length > 0;
+  }
+  function fld(label, ctl, id) { var f = el('div', 'field'), l = el('label', '', label); l.htmlFor = id; ctl.id = id; f.appendChild(l); f.appendChild(ctl); return f; }
+  function inp(v, max, on) { var i = el('input'); i.type = 'text'; i.value = v || ''; if (max) i.maxLength = max; i.addEventListener('input', function () { on(i.value); }); return i; }
+  var BNAME = { text: 'Text', vocab: 'Vocabulary', image: 'Image', media: 'Audio or video', file: 'Downloadable file', quiz: 'Question' };
+  function blocks(focusSel) {
+    var ol = $('ed-blocks'); ol.textContent = '';
+    W.blocks.forEach(function (b, i) {
+      var li = el('li', 'blk-ed'), h = el('div', 'blk-h');
+      h.appendChild(el('strong', '', BNAME[b.t])); var bt = el('div', 'btns');
+      [['Move up', -1], ['Move down', 1]].forEach(function (m) {
+        var x = el('button', 'btn btn-line sm', m[0]); x.type = 'button'; x.setAttribute('aria-label', m[0] + ': block ' + (i + 1)); x.style.width = 'auto';
+        if ((m[1] < 0 && i === 0) || (m[1] > 0 && i === W.blocks.length - 1)) x.disabled = true;
+        x.addEventListener('click', function () { var j = i + m[1], t = W.blocks[i]; W.blocks[i] = W.blocks[j]; W.blocks[j] = t; blocks('[data-mv="' + j + m[0] + '"]'); say('Block moved to position ' + (j + 1) + '.'); });
+        x.setAttribute('data-mv', i + m[0]); bt.appendChild(x);
+      });
+      var rm = el('button', 'btn danger sm', 'Remove'); rm.type = 'button'; rm.style.width = 'auto'; rm.setAttribute('aria-label', 'Remove block ' + (i + 1));
+      rm.addEventListener('click', function () { if (b.fid) PV.delFile(b.fid); W.blocks.splice(i, 1); blocks('[data-add="text"]'); tplOpts(); say('Block removed.'); }); bt.appendChild(rm); h.appendChild(bt); li.appendChild(h);
+      var p = 'b' + i + '-';
+      if (b.t === 'text') {
+        li.appendChild(fld('Heading (optional)', inp(b.h, 80, function (v) { b.h = v; }), p + 'h'));
+        var ta = el('textarea'); ta.value = b.p; ta.addEventListener('input', function () { b.p = ta.value; }); li.appendChild(fld('Paragraph', ta, p + 'p'));
+      }
+      if (b.t === 'vocab') {
+        var tv = el('textarea'); tv.value = b.raw; tv.placeholder = 'Bonjour = Hello'; tv.addEventListener('input', function () { b.raw = tv.value; b.items = parse(tv.value); }); b.items = parse(b.raw);
+        li.appendChild(fld('Words, one per line, written as word = meaning', tv, p + 'v'));
+      }
+      if (b.t === 'image') {
+        li.appendChild(uploader(b, 'image', p + 'f'));
+        li.appendChild(fld('Alternative text (describe the image for screen readers)', inp(b.alt, 160, function (v) { b.alt = v; }), p + 'a'));
+        li.appendChild(fld('Caption (optional)', inp(b.caption, 140, function (v) { b.caption = v; }), p + 'c'));
+      }
+      if (b.t === 'media') {
+        var ks = el('select'); [['audio', 'Audio'], ['video', 'Video']].forEach(function (k) { var o = el('option', '', k[1]); o.value = k[0]; ks.appendChild(o); }); ks.value = b.kind;
+        ks.addEventListener('change', function () { b.kind = ks.value; if (b.fid) { PV.delFile(b.fid); b.fid = ''; b.name = ''; b.size = 0; } blocks('#' + p + 'k'); });
+        li.appendChild(fld('Type', ks, p + 'k'));
+        li.appendChild(uploader(b, b.kind, p + 'f'));
+        li.appendChild(fld('Or a link (https://) if the file is hosted elsewhere', inp(b.url, 300, function (v) { b.url = v.trim(); }), p + 'u'));
+        li.appendChild(fld('Caption (optional)', inp(b.caption, 140, function (v) { b.caption = v; }), p + 'c'));
+        var tr = el('textarea'); tr.value = b.transcript || ''; tr.addEventListener('input', function () { b.transcript = tr.value; }); li.appendChild(fld('Transcript (required). Learners always see it under the player.', tr, p + 't'));
+        li.appendChild(fld('Pronunciation help (optional): phonetic spelling or pinyin', inp(b.pron, 300, function (v) { b.pron = v; }), p + 'n'));
+      }
+      if (b.t === 'file') {
+        li.appendChild(uploader(b, 'file', p + 'f'));
+        li.appendChild(fld('Label shown to learners', inp(b.label, 80, function (v) { b.label = v; }), p + 'l'));
+      }
+      if (b.t === 'quiz') {
+        li.appendChild(fld('Question', inp(b.q, 160, function (v) { b.q = v; }), p + 'q'));
+        var fs = el('fieldset', 'opts-ed'); fs.appendChild(el('legend', '', 'Answer options. Select the correct one.'));
+        b.opts.forEach(function (o, k) {
+          var row = el('div', 'opt-ed'), r = el('input'); r.type = 'radio'; r.name = p + 'ans'; r.checked = b.ans === k; r.setAttribute('aria-label', 'Option ' + (k + 1) + ' is correct');
+          r.addEventListener('change', function () { b.ans = k; });
+          var t = inp(o, 100, function (v) { b.opts[k] = v; }); t.setAttribute('aria-label', 'Option ' + (k + 1));
+          row.appendChild(r); row.appendChild(t); fs.appendChild(row);
+          var ex = inp(b.opexp[k], 160, function (v) { b.opexp[k] = v; }); ex.setAttribute('aria-label', 'Short explanation if option ' + (k + 1) + ' is tapped (optional)'); ex.placeholder = 'If tapped: why this option is right or wrong (optional)'; ex.className = 'opt-why'; fs.appendChild(ex);
+        });
+        li.appendChild(fs);
+        li.appendChild(fld('Explanation of the correct answer (required, shown when answered correctly)', inp(b.why, 200, function (v) { b.why = v; }), p + 'w'));
+      }
+      ol.appendChild(li);
+    });
+    if (!W.blocks.length) ol.appendChild(el('li', 'small', 'No content yet. Pick a template above or add a block below.'));
+    if (focusSel) { var f = document.querySelector(focusSel); if (f && !f.disabled) f.focus(); }
+  }
+  function parse(raw) { return raw.split('\n').map(function (r) { var k = r.indexOf('='); return k > 0 ? { a: r.slice(0, k).trim(), b: r.slice(k + 1).trim() } : null; }).filter(function (x) { return x && x.a && x.b; }); }
+  function collect() { W.course = $('ed-c').value; W.level = $('ed-l').value; W.title = $('ed-t').value.trim(); W.summary = $('ed-s').value.trim(); W.skill = $('ed-k').value; W.minutes = +$('ed-m').value || 0; W.goal = $('ed-g').value.trim(); }
+  function persist(st) {
+    collect(); var d = PV.all(), copy = JSON.parse(JSON.stringify(W)); copy.blocks.forEach(function (b) { delete b.raw; }); copy.status = st; copy.updated = Date.now();
+    var k = -1; d.lessons.forEach(function (l, i) { if (l.id === copy.id) k = i; }); if (k < 0) d.lessons.push(copy); else d.lessons[k] = copy; PV.save(d); W.status = st; isNew = false; return copy;
+  }
+  $('ed-c').addEventListener('change', function () { W.course = this.value; levelOpts(); W.level = $('ed-l').value; tplOpts(); });
+  $('ed-tpl-go').addEventListener('click', function () {
+    var k = $('ed-tpl').value; if (!k) { $('ed-err').textContent = 'Choose a template first.'; PV.play('error'); return; }
+    W.blocks = TPL[k][1](); $('ed-err').textContent = ''; tplOpts(); blocks(); say('Template added. Fill in each block.'); PV.play('ok');
+  });
+  document.querySelectorAll('[data-add]').forEach(function (b) { b.addEventListener('click', function () { W.blocks.push(blank(b.getAttribute('data-add'))); tplOpts(); blocks(); var f = document.querySelector('#ed-blocks > li:last-child input, #ed-blocks > li:last-child textarea'); if (f) f.focus(); say('Block added.'); }); });
+  $('ed-save').addEventListener('click', function () {
+    collect(); var e = problems(W, false); if (e.length) { showErr(e); PV.play('error'); $('ed-t').focus(); return; }
+    var c = persist(W.status); DATA.log('Saved lesson', c.title); $('ed-err').textContent = ''; edFill(); PV.play('ok'); say('Lesson saved.');
+  });
+  $('ed-pub').addEventListener('click', function () {
+    collect();
+    if (W.status === 'published') { persist('draft'); DATA.log('Unpublished lesson', W.title); edFill(); say('Lesson unpublished. Learners no longer see it.'); return; }
+    var e = problems(W, true); if (e.length) { showErr(e); PV.play('error'); say('Cannot publish. ' + e.length + (e.length === 1 ? ' problem' : ' problems') + ' to fix.'); return; }
+    ask('Publish this lesson?', 'Learners of ' + CNAME[W.course] + ' will see "' + W.title + '" straight away.', { ok: 'Publish' }).then(function (v) { if (v) { persist('published'); DATA.log('Published lesson', W.title); edFill(); PV.play('perfect'); say('Lesson published.'); } });
+  });
+  $('ed-del').addEventListener('click', function () {
+    ask('Delete this lesson?', '"' + (W.title || 'This lesson') + '" will be removed for everyone. This cannot be undone.', { ok: 'Delete' }).then(function (v) {
+      if (!v) return; W.blocks.forEach(function (b) { if (b.fid) PV.delFile(b.fid); }); var d = PV.all(); d.lessons = d.lessons.filter(function (l) { return l.id !== W.id; }); PV.save(d); DATA.log('Deleted lesson', W.title); closeEditor('Lesson deleted.');
+    });
+  });
+  $('ed-close').addEventListener('click', function () { closeEditor(''); });
+  function closeEditor(msg) { $('ed').hidden = true; $('ls-list').hidden = false; lessons(); stats(); activity(); if (msg) say(msg); var n = $('l-new'); n.focus(); }
+  $('l-new').addEventListener('click', function () { openEditor(null, $('l-new')); });
+  $('lc').addEventListener('change', lessons);
+  var purls = [];
+  $('ed-prev').addEventListener('click', function () {
+    collect(); var box = $('pdlg-b'); box.textContent = ''; purls.forEach(function (u) { URL.revokeObjectURL(u); }); purls = [];
+    $('pdlg-h').textContent = W.title || 'Untitled lesson';
+    var meta = [PV.levelLabel(W.course, W.level), W.skill, W.minutes ? W.minutes + ' min' : ''].filter(Boolean).join(' | '); box.appendChild(el('p', 'small', meta));
+    if (W.goal) box.appendChild(el('p', 'goal', 'By the end: ' + W.goal)); if (W.summary) box.appendChild(el('p', 'lead', W.summary));
+    W.blocks.forEach(function (b) {
+      var s = el('section', 'vb');
+      if (b.t === 'text') { if (b.h) s.appendChild(el('h3', '', b.h)); s.appendChild(el('p', '', b.p || '(empty paragraph)')); }
+      if (b.t === 'vocab') { s.appendChild(el('h3', '', 'Vocabulary')); var ul = el('ul', 'lessons'); parse(b.raw || '').forEach(function (i) { ul.appendChild(el('li', '', i.a + ' = ' + i.b)); }); s.appendChild(ul); }
+      if (b.t === 'image') { s.appendChild(el('h3', '', 'Image')); if (b.fid) { PV.getFile(b.fid).then(function (r) { if (!r) return; var u = URL.createObjectURL(r.blob); purls.push(u); var im = el('img'); im.src = u; im.alt = b.alt || ''; im.style.cssText = 'max-width:100%;border-radius:10px'; s.appendChild(im); }); } else s.appendChild(el('p', 'small', '(no image yet)')); }
+      if (b.t === 'media') { s.appendChild(el('h3', '', b.kind === 'audio' ? 'Listen' : 'Watch')); s.appendChild(el('p', 'small', (b.caption || '') + ' ' + (b.fid ? 'File: ' + b.name : b.url || '(no file or link)'))); var tcv = el('div', 'transcript'); tcv.appendChild(el('h4', '', 'Transcript')); tcv.appendChild(el('p', '', b.transcript || '(transcript missing)')); if (b.pron) { tcv.appendChild(el('h4', '', 'Pronunciation help')); tcv.appendChild(el('p', '', b.pron)); } s.appendChild(tcv); }
+      if (b.t === 'file') { s.appendChild(el('h3', '', b.label || 'Download')); s.appendChild(el('p', 'small', b.fid ? b.name + ' (' + fsize(b.size) + ')' : '(no file yet)')); }
+      if (b.t === 'quiz') { s.appendChild(el('h3', '', b.q || '(no question)')); var o = el('ul', 'lessons'); b.opts.forEach(function (x, k) { if (x.trim()) o.appendChild(el('li', '', (k === b.ans ? 'Correct: ' : '') + x)); }); s.appendChild(o); }
+      box.appendChild(s);
+    });
+    var d = $('pdlg'); d.showModal(); $('pdlg-x').focus();
+  });
+  $('pdlg-x').addEventListener('click', function () { $('pdlg').close(); $('ed-prev').focus(); });
+
+  /* ===== Messages to learners ===== */
+  function audienceCount(to) { return users.filter(function (u) { return u.role === 'learner' && u.active && (to === 'all' || u.communities.indexOf(to) >= 0); }).length; }
+  function aname(to) { return to === 'all' ? 'All learners' : CM.get(to).name; }
+  function notify() {
+    var ul = $('n-hist'); ul.textContent = ''; var ns = PV.all().notices.slice().sort(function (a, b) { return b.ts - a.ts; });
+    if (!ns.length) ul.appendChild(el('li', 'small', 'No messages sent yet.'));
+    ns.forEach(function (n) {
+      var li = el('li', 'msg'), r = el('div', 'row'); r.appendChild(el('strong', '', n.title)); r.appendChild(el('span', 'small', aname(n.to) + ' | ' + PV.ago(n.ts))); li.appendChild(r); li.appendChild(el('p', '', n.body));
+      var b = el('button', 'btn btn-line sm', 'Delete'); b.type = 'button'; b.style.cssText = 'width:auto;justify-self:start'; b.setAttribute('aria-label', 'Delete message ' + n.title);
+      b.addEventListener('click', function () { ask('Delete this message?', 'Learners will no longer see "' + n.title + '".', { ok: 'Delete' }).then(function (v) { if (v) { var d = PV.all(); d.notices = d.notices.filter(function (x) { return x.id !== n.id; }); PV.save(d); DATA.log('Deleted message', n.title); say('Message deleted.'); notify(); } }); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
+  $('n-b').addEventListener('input', function () { $('n-count').textContent = this.value.length + ' / 500'; });
+  $('nf').addEventListener('submit', function (e) {
+    e.preventDefault(); var to = $('n-to').value, t = $('n-t').value.trim(), b = $('n-b').value.trim(), er = $('n-err');
+    if (t.length < 3) { er.textContent = 'Add a title of at least 3 letters.'; $('n-t').focus(); return; }
+    if (b.length < 5) { er.textContent = 'Write the message.'; $('n-b').focus(); return; }
+    er.textContent = '';
+    ask('Send this message?', 'It goes to ' + aname(to) + ' (' + audienceCount(to) + ' active learners in this sample).', { ok: 'Send' }).then(function (v) {
+      if (!v) return; var d = PV.all(); d.notices.unshift({ id: PV.id('n'), to: to, title: t, body: b, ts: Date.now() }); PV.save(d);
+      DATA.log('Sent message to ' + aname(to), t); PV.play('message'); $('n-t').value = ''; $('n-b').value = ''; $('n-count').textContent = '0 / 500'; say('Message sent.'); notify();
+    });
+  });
+
+  /* ===== One learner in full: presence, progress, quiz results, recent activity ===== */
+  var PROG = { u1: { fr: 2 }, u2: { fr: 1 }, u3: { zh: 2 }, u4: { fr: 1, zh: 1 }, u5: { fr: 1, zh: 1 }, u6: {}, u7: {} };
+  function details(u, trigger) {
+    $('udlg-h').textContent = u.name; var b = $('udlg-b'); b.textContent = ''; var p = pres(u);
+    var dl = el('dl', 'kv');
+    [['Email', u.email], ['Communities', u.communities.map(function (c) { return CM.get(c).name; }).join(', ')], ['Role', u.role], ['Account', u.active ? 'Active' : 'Disabled'], ['Presence', p.txt], ['Joined', new Date(u.joined).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })]].forEach(function (r) { dl.appendChild(el('dt', '', r[0])); dl.appendChild(el('dd', '', r[1])); });
+    b.appendChild(dl);
+    b.appendChild(el('h3', 'sub-h', 'Course progress'));
+    var cs = []; u.communities.forEach(function (c) { var k = CM.get(c).course; if (cs.indexOf(k) < 0) cs.push(k); });
+    cs.forEach(function (k) {
+      var tot = PV.published(k).length, dn = Math.min((PROG[u.id] || {})[k] || 0, tot), m = el('div', 'meter'), pg = el('progress'); pg.max = Math.max(tot, 1); pg.value = dn; pg.setAttribute('aria-label', CNAME[k] + ' progress');
+      m.appendChild(el('strong', '', CNAME[k])); m.appendChild(pg); m.appendChild(el('span', 'small', dn + ' of ' + tot + ' lessons done')); b.appendChild(m);
+    });
+    var ev = PV.all().events.filter(function (e) { return e.who === u.name; }), qz = ev.filter(function (e) { return e.type === 'quiz'; });
+    b.appendChild(el('h3', 'sub-h', 'Quiz results'));
+    if (!qz.length) b.appendChild(el('p', 'small', 'No quiz attempts yet.')); else {
+      var avg = Math.round(100 * qz.reduce(function (s, e) { return s + (e.total ? e.score / e.total : 0); }, 0) / qz.length);
+      b.appendChild(el('p', '', qz.length + (qz.length === 1 ? ' attempt' : ' attempts') + ', average ' + avg + '%.'));
+    }
+    b.appendChild(el('h3', 'sub-h', 'Recent activity'));
+    if (!ev.length) b.appendChild(el('p', 'small', 'Nothing yet.')); else { var ul = el('ul', 'ans'); ev.slice(0, 6).forEach(function (e) { var li = el('li'); li.appendChild(el('strong', '', (e.type === 'quiz' ? 'Quiz: ' : 'Completed: ') + lname(e.lesson))); li.appendChild(el('span', 'small', (e.type === 'quiz' ? e.score + ' of ' + e.total + ' correct | ' : '') + PV.ago(e.ts))); ul.appendChild(li); }); b.appendChild(ul); }
+    var d = $('udlg'); d.showModal(); $('udlg-x').focus();
+    d.addEventListener('close', function f() { d.removeEventListener('close', f); if (trigger.isConnected) trigger.focus(); });
+  }
+  $('udlg-x').addEventListener('click', function () { $('udlg').close(); });
+
+  function refresh() { stats(); learners(); activity(); lessons(); notify(); suggestions(); roles(); auditRows(); }
+
+  /* Tabs: arrow keys, Home and End; tabs the role cannot use are hidden */
+  var tabs = [].slice.call($('tabs').querySelectorAll('[role=tab]'));
+  function show(t, focus) {
+    tabs.forEach(function (b) { var on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $(b.getAttribute('aria-controls')).hidden = !on; });
+    if (t.id === 't-activity') { activity(); stats(); }
+    if (focus) t.focus();
+  }
+  setInterval(function () { if (!$('p-activity').hidden) { activity(); stats(); } }, 30000);
+  $('tabs').addEventListener('keydown', function (e) {
+    var vis = tabs.filter(function (b) { return !b.hidden; }), i = vis.indexOf(document.activeElement); if (i < 0) return;
+    var n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: vis.length - 1 }[e.key]; if (n == null) return;
+    e.preventDefault(); show(vis[(n + vis.length) % vis.length], true);
+  });
+  tabs.forEach(function (b) { b.addEventListener('click', function () { show(b, false); }); });
+
+  function access() {
+    ME.role = DATA.role(); $('role').value = ME.role;
+    var ok = can('view');
+    $('noacc').hidden = ok; $('app').hidden = !ok;
+    if (!ok) return;
+    tabs.forEach(function (b) { b.hidden = RANK[ME.role] < +b.getAttribute('data-min'); });
+    var sel = tabs.filter(function (b) { return b.getAttribute('aria-selected') === 'true' && !b.hidden; })[0];
+    show(sel || tabs[0], false); refresh();
+  }
+  ['cfa', 'lcm', 'mcc'].forEach(function (id) { [$('fc'), $('sc')].forEach(function (s) { var o = el('option', '', CM.get(id).name); o.value = id; s.appendChild(o); }); });
+  ['q', 'fc', 'fs', 'fp'].forEach(function (i) { $(i).addEventListener('input', learners); });
+  ['sc', 'ss'].forEach(function (i) { $(i).addEventListener('change', suggestions); });
+  $('role').addEventListener('change', function () { DATA.setRole(this.value); access(); say('Previewing as ' + this.value + '.'); });
+  function paintSnd() { var b = $('snd'), on = PV.sndOn(); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Sound on' : 'Sound off'; }
+  $('snd').addEventListener('click', function () { var on = !PV.sndOn(); PV.setSnd(on); paintSnd(); if (on) PV.play('tick'); say(on ? 'Sound on.' : 'Sound off.'); });
+  paintSnd(); access();
+})();
+</script>
+
+</body></html>
