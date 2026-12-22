@@ -1,5 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html{background:#030c28}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><a class="skip" href="#main">Skip to main content</a>
 <!-- Loading screen: runs first, in the saved course colours, and fades out when the page has loaded -->
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html{background:#030c28}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><a class="skip" href="#main">Skip to main content</a>
+<!-- Loading screen: runs first, in the saved course colours, and fades out when the page has loaded -->
 <script>
 window.__t0 = Date.now();
 /* Learner communities: each one has its own name, short code, course, footer, loader, links and team. */
@@ -602,20 +604,6 @@ a.contact-row:focus-visible { outline: 3px solid var(--focus); outline-offset: -
 /* Header and footer stay pinned. The footer is a fixed bar; copyright and slogan scroll right to left without a break. */
 body { padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px)); }
 .site-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--hdr-bg); border-top: 1px solid var(--hdr-line); color: var(--hdr-ink); padding-block: .7rem; padding-bottom: calc(.7rem + env(safe-area-inset-bottom, 0px)); overflow: hidden; }
-.mq { overflow: hidden; }
-.mq-track { display: flex; width: max-content; animation: mq-scroll 50s linear infinite; }
-.site-footer:hover .mq-track { animation-play-state: paused; }
-.mq-group { flex: none; min-width: 100vw; display: flex; align-items: center; justify-content: space-around; gap: 2.5rem; padding-inline: 1.25rem; font-size: .85rem; line-height: 1.3; white-space: nowrap; }
-.mq-group > span { display: inline-flex; align-items: center; }
-.mq-group > span::before { content: ""; width: 6px; height: 6px; margin-right: .7rem; background: var(--red); transform: rotate(45deg); flex: none; }
-.mq-group > span:nth-child(even) { color: var(--hdr-muted); }
-@keyframes mq-scroll { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) {
-  .mq-track { animation: none; width: auto; justify-content: center; }
-  .mq-group[aria-hidden="true"] { display: none; }
-  .mq-group { min-width: 0; flex-wrap: wrap; justify-content: center; gap: .25rem 1.5rem; white-space: normal; text-align: center; }
-  body { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
-}
 /* Readability and touch comfort */
 p, li { text-wrap: pretty; }
 .menu { max-height: 70vh; overflow-y: auto; }
@@ -776,6 +764,9 @@ h1 { letter-spacing: -0.04em; }
 .site-footer { margin-top: clamp(3rem, 8vw, 6rem); }
 @media (max-width: 640px) { h1 { letter-spacing: -0.035em; } }
 
+
+
+@media (min-width: 2400px) { .site-header { padding-inline: max(16px, calc((100% - 1900px) / 2 + 16px)); } }
 /* device layer: tablets, laptops, large screens and TVs */
 html { -webkit-text-size-adjust: 100%; }
 @media (min-width: 861px) and (max-width: 1180px) {
@@ -793,6 +784,77 @@ html { -webkit-text-size-adjust: 100%; }
   .hero, .page-head { padding-block: 2rem 2.5rem; }
 }
 :focus-visible { outline-offset: 3px; }
+/* ===== Header: one menu button on every screen; footer: one line at a time ===== */
+nav[aria-label="Main navigation"], .menu-row { display: none !important; }
+.tools .cbtn, .tools #theme-btn { display: none !important; }
+.tools .kebab { display: inline-flex; padding: .55rem .65rem; min-height: 44px; min-width: 44px; justify-content: center; }
+.tbtn.kebab svg { width: 24px; height: 24px; }
+.kebab .ico-x { stroke: currentColor; }
+.brandbar { padding-block: .3rem; }
+.brandbar .brand { font-size: clamp(.8rem, 4.2vw, 1.3rem); gap: .5em; }
+@media (min-width: 721px) { .brandbar .brand { font-size: 1.45rem; } }
+.site-header { position: sticky; }
+.site-header::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, var(--flag-blue) 0 33.33%, #fff 33.33% 66.66%, var(--flag-red) 66.66%); opacity: .9; }
+:root[data-course="zh"] .site-header::before { background: linear-gradient(90deg, var(--flag-red) 0 50%, var(--flag-blue) 50%); }
+:root[data-theme="light"] .site-header::before { background: linear-gradient(90deg, #1d4fb8 0 33.33%, #dde5f3 33.33% 66.66%, #cd1318 66.66%); }
+:root[data-theme="light"][data-course="zh"] .site-header::before { background: linear-gradient(90deg, #c4160d 0 50%, #d9a300 50%); }
+.mobile-menu:not([hidden]) { display: block; position: absolute; left: 0; right: 0; top: 100%; z-index: 25; background: var(--hdr-surface); border-bottom: 1px solid var(--hdr-line-strong); padding: .5rem max(16px, env(safe-area-inset-left, 0px)) 1rem; max-height: calc(100vh - 4rem); max-height: calc(100dvh - 4rem); overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 18px 30px -18px rgba(0,0,0,.45); }
+@media (min-width: 721px) {
+  .mobile-menu:not([hidden]) { left: auto; right: max(16px, calc((100% - 1200px) / 2 + 16px)); width: min(24rem, calc(100% - 32px)); top: calc(100% + 6px); border: 1px solid var(--hdr-line-strong); border-radius: 14px; padding: .6rem .75rem 1rem; }
+}
+@media (min-width: 1800px) { .mobile-menu:not([hidden]) { right: max(16px, calc((100% - 1500px) / 2 + 16px)); } }
+@media (min-width: 2400px) { .mobile-menu:not([hidden]) { right: max(16px, calc((100% - 1900px) / 2 + 16px)); } }
+@media (min-width: 3200px) { .mobile-menu:not([hidden]) { right: max(16px, calc((100% - 2500px) / 2 + 16px)); } }
+button.mm-link { width: 100%; text-align: left; background: none; border: 0; font: inherit; cursor: pointer; }
+.mm-link small, .mm-set-l { text-transform: none; }
+
+/* Light mode: header and footer turn light and keep the identity (navy and red; red and gold for Chinese) */
+:root[data-theme="light"] { --hdr-bg: #ffffff; --hdr-surface: #f2f5fb; --hdr-line: #dde5f3; --hdr-line-strong: #b4c3e0; --hdr-ink: #0b1b4d; --hdr-muted: #4a5c8c; }
+:root[data-course="zh"][data-theme="light"] { --hdr-bg: #fff8e6; --hdr-surface: #fff1d1; --hdr-line: #f0d9a3; --hdr-line-strong: #d3a94a; --hdr-ink: #3a0a0d; --hdr-muted: #7b4a3b; }
+:root[data-theme="light"] .wm-name .w, :root[data-theme="light"] .wm-txt .w { color: var(--hdr-ink); }
+:root[data-theme="light"]:not([data-course="zh"]) .wm-name .b, :root[data-theme="light"]:not([data-course="zh"]) .wm-txt .b { color: #1d4fb8; }
+:root[data-theme="light"]:not([data-course="zh"]) .wm-name .r, :root[data-theme="light"]:not([data-course="zh"]) .wm-txt .r { color: #cd1318; }
+:root[data-theme="light"][data-course="zh"] .wm-name .b, :root[data-theme="light"][data-course="zh"] .wm-txt .b { color: #9a6a00; }
+:root[data-theme="light"][data-course="zh"] .wm-name .r, :root[data-theme="light"][data-course="zh"] .wm-txt .r { color: #c4160d; }
+:root[data-theme="light"] .wm-c { stroke: #1d4fb8; }
+:root[data-theme="light"][data-course="zh"] .wm-c { stroke: #9a6a00; }
+:root[data-theme="light"] .wm-f { fill: #0b1b4d; }
+:root[data-theme="light"][data-course="zh"] .wm-f { fill: #3a0a0d; }
+:root[data-theme="light"] .wm-a { fill: #cd1318; }
+:root[data-theme="light"][data-course="zh"] .wm-a { fill: #c4160d; }
+:root[data-theme="light"] .site-header { box-shadow: 0 1px 0 var(--hdr-line); }
+:root[data-theme="light"] .mobile-menu:not([hidden]) { box-shadow: 0 18px 30px -18px rgba(11,27,77,.25); }
+
+/* Footer: one line at a time, with a pause button and a Today panel */
+body { padding-bottom: calc(3.4rem + env(safe-area-inset-bottom, 0px)); }
+.site-footer { padding-block: .4rem; padding-bottom: calc(.4rem + env(safe-area-inset-bottom, 0px)); }
+.ft-bar { padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: .5rem; min-height: 2.6rem; }
+.ft-line { position: relative; flex: 1; min-width: 0; height: 2.5rem; overflow: hidden; }
+.ft-line > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .5rem; text-align: center; font-size: .9rem; line-height: 1.25; color: var(--hdr-ink); opacity: 0; transform: translateY(10px); transition: opacity .45s ease, transform .45s ease; }
+.ft-line > span.is-on { opacity: 1; transform: none; }
+.ft-line > span.hot { font-weight: 700; }
+.ft-line a { color: inherit; text-underline-offset: 3px; }
+.ft-tag { flex: none; font: 700 .68rem var(--font); letter-spacing: .1em; text-transform: uppercase; color: #fff; background: var(--red); border-radius: 4px; padding: .15rem .4rem; }
+.ft-src { display: none; }
+.ft-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 .85rem; font: 600 .85rem var(--font); color: var(--hdr-ink); background: transparent; border: 1px solid var(--hdr-line-strong); border-radius: 999px; cursor: pointer; }
+.ft-btn:hover { background: var(--hdr-surface); }
+.ft-btn svg { width: 18px; height: 18px; fill: currentColor; }
+.ft-btn .ic-play { display: none; }
+.ft-btn.is-paused .ic-play { display: block; }
+.ft-btn.is-paused .ic-pause { display: none; }
+@media (max-width: 520px) { .ft-line > span { font-size: .82rem; } .ft-btn { padding: 0 .65rem; } }
+@media (prefers-reduced-motion: reduce) { .ft-line > span { transition: none; transform: none; } }
+.today-dlg { width: min(34rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); color: var(--ink); overflow: auto; }
+.today-dlg::backdrop { background: rgba(3, 12, 40, .6); }
+.today-in { padding: clamp(1.1rem, 4vw, 1.6rem); }
+.td-big { font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.2; font-weight: 700; margin: 0 0 .25rem; }
+.today-in h3 { margin: 1.3rem 0 .4rem; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.today-in ul { list-style: none; margin: 0; padding: 0; }
+.today-in li { padding: .6rem 0; border-top: 1px solid var(--line); }
+.today-in li strong, .today-in li a { display: block; font-weight: 600; color: var(--ink); text-underline-offset: 3px; }
+.today-in li small { display: block; color: var(--muted); font-size: .84rem; margin-top: .15rem; }
+.td-meta { color: var(--muted); font-size: .8rem; margin-top: .8rem; }
+.td-act { margin-top: 1rem; display: flex; justify-content: flex-end; }
 </style>
 <script>
 /* Apply a saved theme before the page paints */
@@ -806,7 +868,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       <span class="wm-sep" aria-hidden="true"></span>
       <svg class="wm-cfa" viewBox="0 -6 78 38" aria-hidden="true" focusable="false">
         <path class="wm-c" d="M18.4 8.5 A8.5 12.75 0 1 0 18.4 23.5" fill="none" stroke="#3b74e3" stroke-width="6.5"/>
-        <path d="M25 0 H47 V6.5 H32 V12.5 H44 V18.5 H32 V32 H25 Z" fill="#ffffff"/>
+        <path class="wm-f" d="M25 0 H47 V6.5 H32 V12.5 H44 V18.5 H32 V32 H25 Z" fill="#ffffff"/>
         <path class="wm-a" fill="#e5242b" fill-rule="evenodd" d="M50 32 L59.2 0 H66.8 L76 32 H68.8 L67.07 26 H58.93 L57.2 32 Z M63 11.8 L65.35 20 H60.65 Z"/>
       </svg>
       <span class="wm-txt" aria-hidden="true" hidden></span>
@@ -835,6 +897,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     <a class="mm-link" href="account.html"><strong>Account</strong><small>Register, log in, contact, suggestions</small></a>
     <a class="mm-link" href="about.html"><strong>About</strong><small>The academy and its method</small></a>
     <a class="mm-link" id="mm-learner" href="learner.html" hidden><strong>My learning</strong><small>Courses, progress and the race</small></a>
+    <button class="mm-link" id="m-today" type="button"><strong>Today</strong><small>Holidays and news</small></button>
     <p class="mm-group">Settings</p>
     <div class="mm-settings">
       <button class="mm-set" id="m-course" type="button"><span class="mm-set-l">Community</span><span class="mm-set-v">FR</span></button>
@@ -861,8 +924,8 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     <h1 data-c="hero-h1">French, <span>made simple.</span></h1>
     <p class="lead">Start at your own level and learn at your own pace, from your phone or your computer.</p>
     <div class="cta">
-      <a class="btn btn-red" href="account.html#access">Create your account</a>
-      <a class="btn btn-line" href="courses.html">Explore courses</a>
+      <a class="btn btn-red" href="account.html#access">Create account</a>
+      <a class="btn btn-line" href="courses.html">Courses</a>
     </div>
     </div>
     <!-- Academy card: five calm slides, simple cross-fade, no background drawings (text comes from the data-c keys) -->
@@ -889,7 +952,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
         <div class="sc-slide" data-title="Culture" aria-hidden="true">
           <p class="sc-kicker" data-c="sc-cult-k">The French-speaking world</p>
           <ul class="sc-chips" data-c="sc-cities"><li>Paris</li><li>Montréal</li><li>Dakar</li><li>Abidjan</li><li>Brussels</li><li>Geneva</li></ul>
-          <a class="btn btn-line sm sc-link" href="courses.html?exp=discover">Explore culture</a>
+          <a class="btn btn-line sm sc-link" href="courses.html?exp=discover">Culture</a>
         </div>
         <div class="sc-slide" data-title="Your path" aria-hidden="true">
           <p class="sc-kicker">Six levels, one step at a time</p>
@@ -912,7 +975,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
           <div class="sc-groups" aria-hidden="true"><span class="g-a">Basic user</span><span class="g-b">Independent user</span><span class="g-c">Proficient user</span></div>
         </div>
         <div class="sc-slide" data-title="Community" aria-hidden="true">
-          <p class="sc-kicker">Join the community</p>
+          <p class="sc-kicker">Join</p>
           <ul class="sc-rows">
             <li><a class="sc-row" href="community.html#community"><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.4.3 4 2.2 4 4.8"/></svg></span><div><strong>WhatsApp group</strong><small>Chat and help each other</small></div></a></li>
             <li><a class="sc-row" href="community.html#community"><span class="sc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg></span><div><strong>WhatsApp channel</strong><small>News and updates</small></div></a></li>
@@ -960,23 +1023,26 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
 </main>
 
 <footer class="site-footer">
-  <div class="mq">
-    <div class="mq-track">
-      <div class="mq-group">
-        <span data-ft="copy">© 2026 Collins French Academy | CFA</span>
-        <span data-ft="motto">Apprendre, Découvrir, S'amuser, S'inspirer</span>
-        <span data-ft="copy">© 2026 Collins French Academy | CFA</span>
-        <span data-ft="part">Apprendre, Découvrir, S'amuser, S'inspirer</span>
-      </div>
-      <div class="mq-group" aria-hidden="true">
-        <span data-ft="copy">© 2026 Collins French Academy | CFA</span>
-        <span data-ft="motto">Apprendre, Découvrir, S'amuser, S'inspirer</span>
-        <span data-ft="copy">© 2026 Collins French Academy | CFA</span>
-        <span data-ft="part">Apprendre, Découvrir, S'amuser, S'inspirer</span>
-      </div>
-    </div>
+  <div class="ft-src" hidden>
+    <span data-ft="copy">© 2026 Collins French Academy | CFA</span>
+    <span data-ft="motto">Apprendre, Découvrir, S'amuser, S'inspirer</span>
+    <span data-ft="part">Apprendre, Découvrir, S'amuser, S'inspirer</span>
+  </div>
+  <div class="wrap ft-bar">
+    <button class="ft-btn" id="ft-today" type="button" aria-haspopup="dialog">Today</button>
+    <div class="ft-line" id="ft-line"><span id="ft-a"></span><span id="ft-b" aria-hidden="true"></span></div>
+    <button class="ft-btn" id="ft-pause" type="button" aria-label="Pause messages" aria-pressed="false"><svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg></button>
   </div>
 </footer>
+<dialog class="today-dlg" id="today-dlg" aria-labelledby="td-greet">
+  <div class="today-in">
+    <div id="td-greet"></div>
+    <h3>Coming up</h3><ul id="td-soon"></ul>
+    <h3 id="td-news-h">In the news</h3><ul id="td-news"></ul>
+    <p class="td-meta" id="td-meta"></p>
+    <div class="td-act"><button class="btn btn-line sm" id="td-close" type="button">Close</button></div>
+  </div>
+</dialog>
 
 <script>
 (function () {
@@ -1146,7 +1212,6 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   mTheme.addEventListener('click', function () { themeBtn.click(); });
   document.addEventListener('click', function (e) { if (!e.target.closest('.site-header')) setMobile(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mm.hidden) { setMobile(false); kebab.focus(); } });
-  window.addEventListener('resize', function () { if (window.innerWidth > 720) setMobile(false); });
 
   /* Academy card: five slides, calm cross-fade, auto-rotating. Pauses on mouse hover, focus and hidden tabs; no auto-rotation with reduced motion. */
   var sc = document.getElementById('showcase');
@@ -1196,4 +1261,180 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
 })();
 </script>
 
+<script>
+/* Footer lines, "Today" panel: holidays worked out from the date, headlines from /api/news */
+(function () {
+  var root = document.documentElement, $ = function (id) { return document.getElementById(id); };
+  var line = $('ft-line'); if (!line) return;
+  var A = $('ft-a'), B = $('ft-b'), pauseBtn = $('ft-pause'), todayBtn = $('ft-today'), dlg = $('today-dlg');
+
+  /* ---------- Holidays ---------- */
+  /* Names: [English, French, Chinese]. Greeting is what we say on the day. kind: f = fixed date, c = computed. */
+  var H = [
+    { id: 'ny', n: ['New Year\u2019s Day', 'Nouvel An', '\u5143\u65e6'], g: ['Happy New Year!', 'Bonne ann\u00e9e !', '\u65b0\u5e74\u5feb\u4e50\uff01'], d: [1, 1] },
+    { id: 'val', n: ['Valentine\u2019s Day', 'Saint-Valentin', '\u60c5\u4eba\u8282'], g: ['Happy Valentine\u2019s Day!', 'Joyeuse Saint-Valentin !', '\u60c5\u4eba\u8282\u5feb\u4e50\uff01'], d: [2, 14] },
+    { id: 'cny', n: ['Chinese New Year', 'Nouvel An chinois', '\u6625\u8282'], g: ['Happy Chinese New Year!', 'Bonne ann\u00e9e du Nouvel An chinois !', '\u65b0\u6625\u5feb\u4e50\uff01'], cal: 'chinese', m: 1, dd: 1, approx: 1 },
+    { id: 'lant', n: ['Lantern Festival', 'F\u00eate des lanternes', '\u5143\u5bb5\u8282'], g: ['Happy Lantern Festival!', 'Joyeuse F\u00eate des lanternes !', '\u5143\u5bb5\u8282\u5feb\u4e50\uff01'], cal: 'chinese', m: 1, dd: 15, approx: 1 },
+    { id: 'wom', n: ['Women\u2019s Day', 'Journ\u00e9e des femmes', '\u5987\u5973\u8282'], g: ['Happy International Women\u2019s Day!', 'Bonne Journ\u00e9e internationale des femmes !', '\u5987\u5973\u8282\u5feb\u4e50\uff01'], d: [3, 8] },
+    { id: 'fra', n: ['Francophonie Day', 'Journ\u00e9e de la Francophonie', '\u56fd\u9645\u6cd5\u8bed\u65e5'], g: ['Happy Francophonie Day!', 'Vive la Francophonie !', '\u56fd\u9645\u6cd5\u8bed\u65e5\u5feb\u4e50\uff01'], d: [3, 20] },
+    { id: 'ram', n: ['Ramadan begins', 'D\u00e9but du ramadan', '\u658b\u6708\u5f00\u59cb'], g: ['Ramadan Mubarak!', 'Ramadan Moubarak !', '\u658b\u6708\u5409\u7965\uff01'], cal: 'islamic-umalqura', m: 9, dd: 1, approx: 1 },
+    { id: 'eidf', n: ['Eid al-Fitr', 'A\u00efd el-Fitr', '\u5f00\u658b\u8282'], g: ['Eid Mubarak!', 'A\u00efd Moubarak !', '\u5f00\u658b\u8282\u5feb\u4e50\uff01'], cal: 'islamic-umalqura', m: 10, dd: 1, approx: 1 },
+    { id: 'gfri', n: ['Good Friday', 'Vendredi saint', '\u8010\u7a23\u53d7\u96be\u65e5'], g: ['Blessed Good Friday', 'Bon vendredi saint', '\u8010\u7a23\u53d7\u96be\u65e5'], easter: -2 },
+    { id: 'east', n: ['Easter', 'P\u00e2ques', '\u590d\u6d3b\u8282'], g: ['Happy Easter!', 'Joyeuses P\u00e2ques !', '\u590d\u6d3b\u8282\u5feb\u4e50\uff01'], easter: 0 },
+    { id: 'eastm', n: ['Easter Monday', 'Lundi de P\u00e2ques', '\u590d\u6d3b\u8282\u661f\u671f\u4e00'], g: ['Happy Easter Monday', 'Bon lundi de P\u00e2ques', '\u590d\u6d3b\u8282\u661f\u671f\u4e00'], easter: 1 },
+    { id: 'zhday', n: ['Chinese Language Day', 'Journ\u00e9e de la langue chinoise', '\u8054\u5408\u56fd\u4e2d\u6587\u65e5'], g: ['Happy Chinese Language Day!', 'Bonne Journ\u00e9e de la langue chinoise !', '\u4e2d\u6587\u65e5\u5feb\u4e50\uff01'], d: [4, 20] },
+    { id: 'earth', n: ['Earth Day', 'Jour de la Terre', '\u5730\u7403\u65e5'], g: ['Happy Earth Day!', 'Bon Jour de la Terre !', '\u5730\u7403\u65e5\u5feb\u4e50\uff01'], d: [4, 22] },
+    { id: 'book', n: ['World Book Day', 'Journ\u00e9e du livre', '\u4e16\u754c\u8bfb\u4e66\u65e5'], g: ['Happy World Book Day!', 'Bonne Journ\u00e9e du livre !', '\u4e16\u754c\u8bfb\u4e66\u65e5\u5feb\u4e50\uff01'], d: [4, 23] },
+    { id: 'lab', n: ['Labour Day', 'F\u00eate du Travail', '\u52b3\u52a8\u8282'], g: ['Happy Labour Day!', 'Bonne F\u00eate du Travail !', '\u52b3\u52a8\u8282\u5feb\u4e50\uff01'], d: [5, 1] },
+    { id: 'mom', n: ['Mother\u2019s Day', 'F\u00eate des m\u00e8res', '\u6bcd\u4eb2\u8282'], g: ['Happy Mother\u2019s Day!', 'Bonne F\u00eate des m\u00e8res !', '\u6bcd\u4eb2\u8282\u5feb\u4e50\uff01'], nth: [5, 0, 2] },
+    { id: 'afr', n: ['Africa Day', 'Journ\u00e9e de l\u2019Afrique', '\u975e\u6d32\u65e5'], g: ['Happy Africa Day!', 'Bonne Journ\u00e9e de l\u2019Afrique !', '\u975e\u6d32\u65e5\u5feb\u4e50\uff01'], d: [5, 25] },
+    { id: 'eida', n: ['Eid al-Adha', 'A\u00efd el-Kebir', '\u5b97\u7272\u8282'], g: ['Eid Mubarak!', 'A\u00efd Moubarak !', '\u5b97\u7272\u8282\u5feb\u4e50\uff01'], cal: 'islamic-umalqura', m: 12, dd: 10, approx: 1 },
+    { id: 'mad', n: ['Madaraka Day', 'F\u00eate de Madaraka', '\u9a6c\u8fbe\u62c9\u5361\u65e5'], g: ['Happy Madaraka Day!', 'Bonne F\u00eate de Madaraka !', '\u9a6c\u8fbe\u62c9\u5361\u65e5\u5feb\u4e50\uff01'], d: [6, 1] },
+    { id: 'dbt', n: ['Dragon Boat Festival', 'F\u00eate des bateaux-dragons', '\u7aef\u5348\u8282'], g: ['Happy Dragon Boat Festival!', 'Joyeuse F\u00eate des bateaux-dragons !', '\u7aef\u5348\u8282\u5feb\u4e50\uff01'], cal: 'chinese', m: 5, dd: 5 },
+    { id: 'fat', n: ['Father\u2019s Day', 'F\u00eate des p\u00e8res', '\u7236\u4eb2\u8282'], g: ['Happy Father\u2019s Day!', 'Bonne F\u00eate des p\u00e8res !', '\u7236\u4eb2\u8282\u5feb\u4e50\uff01'], nth: [6, 0, 3] },
+    { id: 'mus', n: ['Music Day', 'F\u00eate de la musique', '\u97f3\u4e50\u8282'], g: ['Happy Music Day!', 'Bonne F\u00eate de la musique !', '\u97f3\u4e50\u8282\u5feb\u4e50\uff01'], d: [6, 21] },
+    { id: 'us4', n: ['US Independence Day', 'F\u00eate de l\u2019Ind\u00e9pendance am\u00e9ricaine', '\u7f8e\u56fd\u72ec\u7acb\u65e5'], g: ['Happy 4th of July!', 'Bonne F\u00eate de l\u2019Ind\u00e9pendance !', '\u7f8e\u56fd\u72ec\u7acb\u65e5\u5feb\u4e50\uff01'], d: [7, 4] },
+    { id: 'bas', n: ['Bastille Day', 'F\u00eate nationale', '\u6cd5\u56fd\u56fd\u5e86\u65e5'], g: ['Happy Bastille Day!', 'Bonne F\u00eate nationale !', '\u6cd5\u56fd\u56fd\u5e86\u65e5\u5feb\u4e50\uff01'], d: [7, 14] },
+    { id: 'mid', n: ['Mid-Autumn Festival', 'F\u00eate de la mi-automne', '\u4e2d\u79cb\u8282'], g: ['Happy Mid-Autumn Festival!', 'Joyeuse F\u00eate de la mi-automne !', '\u4e2d\u79cb\u8282\u5feb\u4e50\uff01'], cal: 'chinese', m: 8, dd: 15 },
+    { id: 'tea', n: ['World Teachers\u2019 Day', 'Journ\u00e9e des enseignants', '\u4e16\u754c\u6559\u5e08\u65e5'], g: ['Happy World Teachers\u2019 Day!', 'Bonne Journ\u00e9e des enseignants !', '\u4e16\u754c\u6559\u5e08\u65e5\u5feb\u4e50\uff01'], d: [10, 5] },
+    { id: 'prc', n: ['China National Day', 'F\u00eate nationale chinoise', '\u56fd\u5e86\u8282'], g: ['Happy National Day!', 'Bonne F\u00eate nationale chinoise !', '\u56fd\u5e86\u8282\u5feb\u4e50\uff01'], d: [10, 1] },
+    { id: 'mas', n: ['Mashujaa Day', 'Journ\u00e9e Mashujaa', '\u9a6c\u6dd1\u8d3e\u65e5'], g: ['Happy Mashujaa Day!', 'Bonne Journ\u00e9e Mashujaa !', '\u9a6c\u6dd1\u8d3e\u65e5\u5feb\u4e50\uff01'], d: [10, 20] },
+    { id: 'tha', n: ['Thanksgiving (US)', 'Thanksgiving (\u00c9tats-Unis)', '\u611f\u6069\u8282'], g: ['Happy Thanksgiving!', 'Joyeux Thanksgiving !', '\u611f\u6069\u8282\u5feb\u4e50\uff01'], nth: [11, 4, 4] },
+    { id: 'hr', n: ['Human Rights Day', 'Journ\u00e9e des droits de l\u2019homme', '\u4e16\u754c\u4eba\u6743\u65e5'], g: ['Human Rights Day', 'Journ\u00e9e des droits de l\u2019homme', '\u4e16\u754c\u4eba\u6743\u65e5'], d: [12, 10] },
+    { id: 'jam', n: ['Jamhuri Day', 'F\u00eate de Jamhuri', '\u5171\u548c\u56fd\u65e5'], g: ['Happy Jamhuri Day!', 'Bonne F\u00eate de Jamhuri !', '\u5171\u548c\u56fd\u65e5\u5feb\u4e50\uff01'], d: [12, 12] },
+    { id: 'xmas', n: ['Christmas', 'No\u00ebl', '\u5723\u8bde\u8282'], g: ['Merry Christmas!', 'Joyeux No\u00ebl !', '\u5723\u8bde\u5feb\u4e50\uff01'], d: [12, 25], warm: 1 },
+    { id: 'box', n: ['Boxing Day', 'Lendemain de No\u00ebl', '\u793c\u54c1\u65e5'], g: ['Happy Boxing Day', 'Bon lendemain de No\u00ebl', '\u793c\u54c1\u65e5\u5feb\u4e50'], d: [12, 26] },
+    { id: 'nye', n: ['New Year\u2019s Eve', 'R\u00e9veillon', '\u8de8\u5e74\u591c'], g: ['Happy New Year\u2019s Eve!', 'Bon r\u00e9veillon !', '\u8de8\u5e74\u591c\u5feb\u4e50\uff01'], d: [12, 31] }
+  ];
+  function easter(y) { var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); }
+  function nth(y, mo, wd, n) { var d = new Date(y, mo - 1, 1); d.setDate(1 + ((wd - d.getDay() + 7) % 7) + 7 * (n - 1)); return d; }
+  var calCache = {};
+  function lunar(y, cal, m, dd) {
+    var key = y + cal + m + '-' + dd; if (calCache[key] !== undefined) return calCache[key];
+    var out = null;
+    try {
+      var f = new Intl.DateTimeFormat('en-u-ca-' + cal + '-nu-latn', { month: 'numeric', day: 'numeric', timeZone: cal === 'chinese' ? 'Asia/Shanghai' : 'Asia/Riyadh' });
+      for (var i = 0; i < 366 && !out; i++) {
+        var dt = new Date(Date.UTC(y, 0, 1 + i, 6)); if (dt.getUTCFullYear() !== y) break;
+        var p = f.formatToParts(dt), mm = '', d2 = ''; p.forEach(function (x) { if (x.type === 'month') mm = x.value; if (x.type === 'day') d2 = x.value; });
+        if (mm === String(m) && d2 === String(dd)) out = new Date(y, dt.getUTCMonth(), dt.getUTCDate());
+      }
+    } catch (e) { out = null; }
+    calCache[key] = out; return out;
+  }
+  var CNY = { 2026: [2, 17], 2027: [2, 6], 2028: [1, 26], 2029: [2, 13], 2030: [2, 3], 2031: [1, 23], 2032: [2, 11] };
+  function dateOf(h, y) {
+    if (h.cal === 'chinese' && h.m === 1 && CNY[y]) return new Date(y, CNY[y][0] - 1, CNY[y][1] + (h.dd === 15 ? 14 : 0));
+    if (h.d) return new Date(y, h.d[0] - 1, h.d[1]);
+    if (h.nth) return nth(y, h.nth[0], h.nth[1], h.nth[2]);
+    if (h.easter != null) { var e = easter(y); e.setDate(e.getDate() + h.easter); return e; }
+    if (h.cal) return lunar(y, h.cal, h.m, h.dd);
+    return null;
+  }
+  function midnight(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function days(a, b) { return Math.round((midnight(b) - midnight(a)) / 86400000); }
+  /* All holidays from today up to `span` days ahead, nearest first */
+  function holidays(now, span) {
+    var out = [];
+    [now.getFullYear(), now.getFullYear() + 1].forEach(function (y) {
+      H.forEach(function (h) { var d = dateOf(h, y); if (!d) return; var n = days(now, d); if (n >= 0 && n <= span) out.push({ h: h, date: d, in: n }); });
+    });
+    out.sort(function (a, b) { return a.in - b.in; }); return out;
+  }
+  window.CFA_HOLIDAYS = { list: holidays, dateOf: dateOf, all: H };
+
+  /* ---------- Language ---------- */
+  function L() { return root.getAttribute('data-course') === 'zh' ? 2 : 1; }  /* index into the name arrays: 1 French, 2 Chinese */
+  function inDays(n) { var l = L(); if (n === 0) return null; if (l === 2) return n === 1 ? '\u660e\u5929' : n + '\u5929\u540e'; return n === 1 ? 'demain' : 'dans ' + n + ' jours'; }
+  function holidayLine(it) {
+    var l = L(); if (it.in === 0) return it.h.g[l];
+    var when = inDays(it.in); return l === 2 ? it.h.n[2] + ' ' + when : it.h.n[1] + ' ' + when;
+  }
+
+  /* ---------- News (from /api/news, cached on this device) ---------- */
+  var news = [], newsAt = 0, NK = 'cfa-news';
+  function readNews() { try { var o = JSON.parse(localStorage.getItem(NK) || 'null'); if (o && o.lang === L() && Date.now() - o.at < 6 * 3600 * 1000) { news = o.items || []; newsAt = o.at; } } catch (e) {} }
+  function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
+  function loadNews() {
+    if (!/^https?:$/.test(location.protocol) || !window.fetch) { readNews(); return Promise.resolve(); }
+    var lang = L() === 2 ? 'zh' : 'fr';
+    return fetch('/api/news?lang=' + lang, { headers: { Accept: 'application/json' } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+      news = (j.items || []).filter(function (x) { return x && x.t && safeUrl(x.u); }).slice(0, 8); newsAt = Date.now(); window.__newsSource = j.source || '';
+      try { localStorage.setItem(NK, JSON.stringify({ lang: L(), at: newsAt, items: news, source: j.source || '' })); } catch (e) {}
+      build();
+    }).catch(function () { readNews(); build(); });
+  }
+
+  /* ---------- Footer: one line at a time ---------- */
+  var lines = [], idx = -1, timer = null, paused = false, hoverPause = false, front = A, back = B;
+  function src(k) { var e = document.querySelector('.ft-src [data-ft="' + k + '"]'); return e ? e.textContent.trim() : ''; }
+  function build() {
+    var out = [], seen = {}, now = new Date(), hs = holidays(now, 14), first = hs[0];
+    function add(o) { if (o.t && !seen[o.t]) { seen[o.t] = 1; out.push(o); } }
+    add({ t: src('copy') });
+    if (first) add({ t: holidayLine(first), hot: first.in === 0 });
+    if (news[0]) add({ t: news[0].t, u: news[0].u, news: 1 });
+    add({ t: src('motto') });
+    if (news[1]) add({ t: news[1].t, u: news[1].u, news: 1 });
+    add({ t: src('part') });
+    if (news[2]) add({ t: news[2].t, u: news[2].u, news: 1 });
+    lines = out; if (idx >= lines.length) idx = -1;
+  }
+  function paint(el, o) {
+    el.textContent = '';
+    if (o.news) { var tag = document.createElement('span'); tag.className = 'ft-tag'; tag.textContent = L() === 2 ? '\u65b0\u95fb' : 'Actu'; el.appendChild(tag); var a = document.createElement('a'); a.href = o.u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = o.t; el.appendChild(a); }
+    else { if (o.hot) el.classList.add('hot'); else el.classList.remove('hot'); el.appendChild(document.createTextNode(o.t)); }
+    if (!o.hot) el.classList.remove('hot');
+  }
+  function show(i) {
+    if (!lines.length) return; idx = i % lines.length; var o = lines[idx];
+    paint(back, o); back.classList.add('is-on'); back.removeAttribute('aria-hidden'); front.classList.remove('is-on'); front.setAttribute('aria-hidden', 'true');
+    var t = front; front = back; back = t;
+  }
+  function dwell(o) { return Math.max(4200, Math.min(8500, 3200 + 60 * o.t.length)); }
+  function next() { clearTimeout(timer); if (paused || hoverPause || document.hidden) return; show(idx + 1); timer = setTimeout(next, dwell(lines[idx])); }
+  function resume() { clearTimeout(timer); if (!paused && !hoverPause && !document.hidden) timer = setTimeout(next, 900); }
+  function setPaused(p) { paused = p; pauseBtn.setAttribute('aria-pressed', String(p)); pauseBtn.setAttribute('aria-label', p ? 'Play messages' : 'Pause messages'); pauseBtn.classList.toggle('is-paused', p); if (p) clearTimeout(timer); else resume(); }
+  pauseBtn.addEventListener('click', function () { setPaused(!paused); });
+  line.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hoverPause = true; clearTimeout(timer); } });
+  line.addEventListener('pointerleave', function () { hoverPause = false; resume(); });
+  line.addEventListener('focusin', function () { hoverPause = true; clearTimeout(timer); });
+  line.addEventListener('focusout', function () { hoverPause = false; resume(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { if (Date.now() - newsAt > 10 * 60 * 1000) loadNews(); resume(); } else clearTimeout(timer); });
+
+  /* ---------- Today panel ---------- */
+  function li(parent, text, small, href) {
+    var e = document.createElement('li'), c;
+    if (href) { c = document.createElement('a'); c.href = href; c.target = '_blank'; c.rel = 'noopener noreferrer'; c.textContent = text; e.appendChild(c); } else { c = document.createElement('strong'); c.textContent = text; e.appendChild(c); }
+    if (small) { var s = document.createElement('small'); s.textContent = small; e.appendChild(s); }
+    parent.appendChild(e); return e;
+  }
+  function fmt(d) { try { return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { return d.toDateString(); } }
+  function panel() {
+    var l = L(), now = new Date(), hs = holidays(now, 90), today = hs.filter(function (x) { return x.in === 0; }), soon = hs.filter(function (x) { return x.in > 0; }).slice(0, 5);
+    var g = $('td-greet'), ul = $('td-soon'), nl = $('td-news'), meta = $('td-meta');
+    g.textContent = ''; var big = document.createElement('p'); big.className = 'td-big';
+    if (today.length) { big.textContent = today[0].h.g[l]; g.appendChild(big); var sm = document.createElement('p'); sm.className = 'small'; sm.textContent = today.map(function (x) { return x.h.n[0]; }).join(' | '); g.appendChild(sm); }
+    else { var hr = now.getHours(); big.textContent = l === 2 ? (hr < 12 ? '\u65e9\u4e0a\u597d' : hr < 18 ? '\u4e0b\u5348\u597d' : '\u665a\u4e0a\u597d') : (hr < 18 ? 'Bonjour' : 'Bonsoir'); g.appendChild(big); var s2 = document.createElement('p'); s2.className = 'small'; s2.textContent = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }); if (soon[0] && soon[0].in <= 7) s2.textContent += ' | ' + holidayLine(soon[0]); g.appendChild(s2); }
+    ul.textContent = ''; if (!soon.length) li(ul, 'Nothing in the next 3 months.'); soon.forEach(function (x) { li(ul, x.h.n[l] + (x.h.approx ? '' : ''), x.h.n[0] + ' | ' + fmt(x.date) + (x.h.approx ? ' (may vary by a day)' : '') + ' | ' + (x.in === 1 ? 'tomorrow' : 'in ' + x.in + ' days')); });
+    nl.textContent = ''; var hd = $('td-news-h');
+    if (news.length) { news.slice(0, 6).forEach(function (n) { li(nl, n.t, n.d ? n.d : '', n.u); }); hd.hidden = false; }
+    else { hd.hidden = false; li(nl, /^https?:$/.test(location.protocol) ? 'News is not available right now. Try again later.' : 'News shows once the site is online.'); }
+    var src2 = ''; try { src2 = (JSON.parse(localStorage.getItem(NK) || 'null') || {}).source || window.__newsSource || ''; } catch (e) {}
+    meta.textContent = news.length ? 'Headlines' + (src2 ? ' from ' + src2 : '') + '. Updated ' + new Date(newsAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) + '. Open a headline to read it at its source.' : '';
+  }
+  function openToday() { panel(); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+  todayBtn.addEventListener('click', openToday);
+  var mt = $('m-today'); if (mt) mt.addEventListener('click', function () { var k = $('kebab-btn'); if (k && k.getAttribute('aria-expanded') === 'true') k.click(); openToday(); });
+  $('td-close').addEventListener('click', function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+
+  /* ---------- Start, and follow community changes ---------- */
+  readNews(); build(); show(0); timer = setTimeout(next, dwell(lines[0]));
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { /* lines still change, without movement */ }
+  loadNews(); setInterval(loadNews, 15 * 60 * 1000);
+  new MutationObserver(function () { var cur = lines[idx] && lines[idx].t; readNews(); loadNews(); build(); var i = -1; lines.forEach(function (o, k) { if (o.t === cur) i = k; }); idx = i; if (!paused) resume(); }).observe(root, { attributes: true, attributeFilter: ['data-community', 'data-course'] });
+  new MutationObserver(function () { build(); }).observe(document.querySelector('.ft-src'), { childList: true, subtree: true, characterData: true });
+})();
+</script>
 </body></html>
