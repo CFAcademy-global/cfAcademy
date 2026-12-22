@@ -16,7 +16,7 @@ window.CFA_COMM = (function () {
   var TXT = {
     lcm: {
       'ab-who': '<strong>Les Chevaliers de MMUST</strong> is a learner community of <strong>Masinde Muliro University of Science and Technology (MMUST)</strong>. Its French course is offered through Collins French Academy (CFA) and follows a clear path from A1 to C2, using the Common European Framework of Reference (CEFR), the standard scale for describing how well you use a language.',
-      'cm-title': 'Les Chevaliers de MMUST', 'cm-c-h': 'Les Chevaliers channel', 'cm-c-p': 'Follow the news and updates from Les Chevaliers de MMUST.'
+      'cm-title': 'Les Chevaliers de MMUST', 'cm-g-h': 'MMUST French Students Organization', 'cm-c-h': 'Les Chevaliers channel', 'cm-c-p': 'Follow the news and updates from Les Chevaliers de MMUST.'
     },
     mcc: {
       'ab-who': '<strong>MMUST Chinese Club (MCC)</strong> is a learner community of <strong>Masinde Muliro University of Science and Technology (MMUST)</strong>. Its Chinese course is offered through Collins French Academy (CFA) and follows a clear path from HSK 1 to HSK 6, using the HSK (Hanyu Shuiping Kaoshi), the standard scale for describing how well you use Chinese.',
@@ -40,12 +40,16 @@ window.CFA_COMM = (function () {
   }
   function allowed() { var a = account(); return a ? a.communities : live(); }
   /* A shared link carries its community (?community=mcc). Older links with ?course=zh or ?course=fr still work. */
+  var urlDone = false;
   function active() {
-    var id = null, q = location.search, m;
-    if ((m = /[?&]community=(cfa|lcm|mcc)(?:&|#|$)/.exec(q))) id = m[1];
-    else if ((m = /[?&](?:course|lang)=(fr|zh)(?:&|#|$)/.exec(q))) id = fromCourse(m[1]);
-    var ok = allowed();
-    if (id && ok.indexOf(id) >= 0) { try { localStorage.setItem('cfa-community', id); } catch (e) {} return id; }
+    var id = null, q = location.search, m, ok = allowed();
+    /* The link decides once, when the page opens. After that the community kept on this device decides, so a change made in the menu or in another tab is followed at once. */
+    if (!urlDone) {
+      urlDone = true;
+      if ((m = /[?&]community=(cfa|lcm|mcc)(?:&|#|$)/.exec(q))) id = m[1];
+      else if ((m = /[?&](?:course|lang)=(fr|zh)(?:&|#|$)/.exec(q))) id = fromCourse(m[1]);
+      if (id && ok.indexOf(id) >= 0) { try { localStorage.setItem('cfa-community', id); } catch (e) {} return id; }
+    }
     try { id = localStorage.getItem('cfa-community') || fromCourse(localStorage.getItem('cfa-course')); } catch (e) { id = 'cfa'; }
     return ok.indexOf(id) >= 0 ? id : ok[0];
   }
@@ -288,6 +292,9 @@ a { color: inherit; }
 .mbtn:hover, .mbtn[aria-expanded="true"] { border-color: #fff; }
 .mbtn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s ease; }
 .mbtn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.btn.sm { padding: .5rem .9rem; font-size: .85rem; min-height: 44px; width: auto; }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.mbtn[hidden], .mm-link[hidden] { display: none !important; }
 .mbtn[aria-current="page"] { border-color: var(--red); }
 .has-menu { position: relative; }
 .menu {
@@ -651,7 +658,7 @@ a.card:hover .more::after, a.card:focus-visible .more::after { transform: transl
 /* Standard components: the same buttons, pills and cards on every page */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: .65rem 1.3rem; border-radius: 8px; font: 600 .95rem var(--font); text-align: center; text-decoration: none; }
 .btn svg { margin-left: 0; }
-.btn-sm { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: .5rem .9rem; border: 1px solid var(--line-strong); border-radius: 8px; background: none; color: var(--ink); font: 600 .85rem var(--font); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.btn-sm { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem .9rem; border: 1px solid var(--line-strong); border-radius: 8px; background: none; color: var(--ink); font: 600 .85rem var(--font); text-decoration: none; white-space: nowrap; cursor: pointer; }
 .btn-sm:hover { border-color: var(--ink); }
 .copy { min-height: 40px; }
 .pill { display: inline-flex; align-items: center; font: 600 .72rem var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 999px; padding: .25rem .7rem; white-space: nowrap; }
@@ -761,6 +768,24 @@ h1 { letter-spacing: -0.04em; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .site-footer { margin-top: clamp(3rem, 8vw, 6rem); }
 @media (max-width: 640px) { h1 { letter-spacing: -0.035em; } }
+
+/* device layer: tablets, laptops, large screens and TVs */
+html { -webkit-text-size-adjust: 100%; }
+@media (min-width: 861px) and (max-width: 1180px) {
+  .wrap { padding-inline: clamp(1.25rem, 3vw, 2rem); }
+  .cards, .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1800px) { html { font-size: 112.5%; } .wrap { max-width: 1500px; } }
+@media (min-width: 2400px) { html { font-size: 150%; } .wrap { max-width: 1900px; } }
+@media (min-width: 3200px) { html { font-size: 200%; } .wrap { max-width: 2500px; } }
+@media (pointer: coarse) { .btn, .btn.sm, .tbtn, .mbtn, .mm-link, button, [role="tab"] { min-height: 48px; } }
+@media (hover: none) and (pointer: coarse) { .btn:hover { transform: none; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .site-footer { position: static; }
+  body { padding-bottom: 1rem; }
+  .hero, .page-head { padding-block: 2rem 2.5rem; }
+}
+:focus-visible { outline-offset: 3px; }
 </style>
 <script>
 /* Apply a saved theme before the page paints */
@@ -802,6 +827,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     <a class="mm-link" href="community.html" aria-current="page"><strong>Community</strong><small>WhatsApp group and channel</small></a>
     <a class="mm-link" href="account.html"><strong>Account</strong><small>Register, log in, contact, suggestions</small></a>
     <a class="mm-link" href="about.html"><strong>About</strong><small>The academy and its method</small></a>
+    <a class="mm-link" id="mm-learner" href="learner.html" hidden><strong>My learning</strong><small>Courses, progress and the race</small></a>
     <p class="mm-group">Settings</p>
     <div class="mm-settings">
       <button class="mm-set" id="m-course" type="button"><span class="mm-set-l">Community</span><span class="mm-set-v">FR</span></button>
@@ -815,8 +841,10 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       <a class="mbtn" href="community.html" aria-current="page">Community</a>
       <a class="mbtn" href="account.html">Account</a>
       <a class="mbtn" href="about.html">About</a>
+      <a class="mbtn" id="n-learner" href="learner.html" hidden>My learning</a>
     </div>
   </nav>
+<script>try{if(localStorage.getItem("cfa-session")==="1"){var a=document.getElementById("n-learner"),b=document.getElementById("mm-learner");if(a)a.hidden=false;if(b)b.hidden=false}}catch(e){}</script>
 </header>
 
 <main class="wrap" id="main" tabindex="-1">
@@ -830,7 +858,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     <div id="community" class="anchor">
       <h3 class="group-title" data-c="cm-title">Learner Community</h3>
       <div class="tiles">
-        <a class="tile app-wa" href="https://chat.whatsapp.com/C5viQ4lgsNiF3tyRRovWMq" data-comm="g" data-cfa-href="https://chat.whatsapp.com/C5viQ4lgsNiF3tyRRovWMq" data-lcm-href="" data-mcc-href="https://chat.whatsapp.com/Jh1nSIIHp3c9qENWZuZ8LJ" target="_blank" rel="noopener noreferrer">
+        <a class="tile app-wa" href="https://chat.whatsapp.com/C5viQ4lgsNiF3tyRRovWMq" data-comm="g" data-cfa-href="https://chat.whatsapp.com/C5viQ4lgsNiF3tyRRovWMq" data-lcm-href="https://chat.whatsapp.com/GSkxGmGYOe84jCua4xQahJ" data-mcc-href="https://chat.whatsapp.com/Jh1nSIIHp3c9qENWZuZ8LJ" target="_blank" rel="noopener noreferrer">
           <div class="tile-top">
             <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.4.3 4 2.2 4 4.8"/></svg></span>
             <span class="kind">WhatsApp group</span>
