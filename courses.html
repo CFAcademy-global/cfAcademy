@@ -16,7 +16,7 @@ window.CFA_COMM = (function () {
   var TXT = {
     lcm: {
       'ab-who': '<strong>Les Chevaliers de MMUST</strong> is a learner community of <strong>Masinde Muliro University of Science and Technology (MMUST)</strong>. Its French course is offered through Collins French Academy (CFA) and follows a clear path from A1 to C2, using the Common European Framework of Reference (CEFR), the standard scale for describing how well you use a language.',
-      'cm-title': 'Les Chevaliers de MMUST', 'cm-c-h': 'Les Chevaliers channel', 'cm-c-p': 'Follow the news and updates from Les Chevaliers de MMUST.'
+      'cm-title': 'Les Chevaliers de MMUST', 'cm-g-h': 'MMUST French Students Organization', 'cm-c-h': 'Les Chevaliers channel', 'cm-c-p': 'Follow the news and updates from Les Chevaliers de MMUST.'
     },
     mcc: {
       'ab-who': '<strong>MMUST Chinese Club (MCC)</strong> is a learner community of <strong>Masinde Muliro University of Science and Technology (MMUST)</strong>. Its Chinese course is offered through Collins French Academy (CFA) and follows a clear path from HSK 1 to HSK 6, using the HSK (Hanyu Shuiping Kaoshi), the standard scale for describing how well you use Chinese.',
@@ -40,12 +40,16 @@ window.CFA_COMM = (function () {
   }
   function allowed() { var a = account(); return a ? a.communities : live(); }
   /* A shared link carries its community (?community=mcc). Older links with ?course=zh or ?course=fr still work. */
+  var urlDone = false;
   function active() {
-    var id = null, q = location.search, m;
-    if ((m = /[?&]community=(cfa|lcm|mcc)(?:&|#|$)/.exec(q))) id = m[1];
-    else if ((m = /[?&](?:course|lang)=(fr|zh)(?:&|#|$)/.exec(q))) id = fromCourse(m[1]);
-    var ok = allowed();
-    if (id && ok.indexOf(id) >= 0) { try { localStorage.setItem('cfa-community', id); } catch (e) {} return id; }
+    var id = null, q = location.search, m, ok = allowed();
+    /* The link decides once, when the page opens. After that the community kept on this device decides, so a change made in the menu or in another tab is followed at once. */
+    if (!urlDone) {
+      urlDone = true;
+      if ((m = /[?&]community=(cfa|lcm|mcc)(?:&|#|$)/.exec(q))) id = m[1];
+      else if ((m = /[?&](?:course|lang)=(fr|zh)(?:&|#|$)/.exec(q))) id = fromCourse(m[1]);
+      if (id && ok.indexOf(id) >= 0) { try { localStorage.setItem('cfa-community', id); } catch (e) {} return id; }
+    }
     try { id = localStorage.getItem('cfa-community') || fromCourse(localStorage.getItem('cfa-course')); } catch (e) { id = 'cfa'; }
     return ok.indexOf(id) >= 0 ? id : ok[0];
   }
@@ -288,6 +292,9 @@ a { color: inherit; }
 .mbtn:hover, .mbtn[aria-expanded="true"] { border-color: #fff; }
 .mbtn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s ease; }
 .mbtn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.btn.sm { padding: .5rem .9rem; font-size: .85rem; min-height: 44px; width: auto; }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.mbtn[hidden], .mm-link[hidden] { display: none !important; }
 .mbtn[aria-current="page"] { border-color: var(--red); }
 .has-menu { position: relative; }
 .menu {
@@ -637,10 +644,7 @@ a.card:hover { border-color: var(--ink); }
 a.card:active { transform: scale(.99); }
 a.card:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .tagrow { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-.more { font: 700 .88rem var(--font); letter-spacing: 0; color: var(--red-text); display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
-.more::after { content: "\2192"; display: inline-block; transition: transform .15s ease; }
-a.card:hover .more::after, a.card:focus-visible .more::after { transform: translateX(4px); }
-@media (hover: none) { a.card:hover { border-color: var(--line); } }
+a.card:hover @media (hover: none) { a.card:hover { border-color: var(--line); } }
 .cards.levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 860px) { .cards.levels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .cards.levels { grid-template-columns: 1fr; } }
@@ -672,8 +676,7 @@ a.card:hover .more::after, a.card:focus-visible .more::after { transform: transl
 .topics li { display: flex; gap: .65rem; font-size: .93rem; color: var(--ink); }
 .topics li::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: .6em; border-radius: 50%; background: var(--red); }
 .pill { font: 600 .72rem var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 999px; padding: .25rem .7rem; white-space: nowrap; }
-.tagrow a.more { text-decoration: none; }
-.tagrow a.more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tagrow a.tagrow a.more:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 520px) { .lvl-tag { margin-left: 0; } .chip { padding: .55rem .8rem; font-size: .88rem; } .picker { position: static; } }
 @media (max-width: 860px) { .picker { position: static; } }
 .picker { background: var(--bg); }
@@ -689,17 +692,16 @@ a.card:hover .more::after, a.card:focus-visible .more::after { transform: transl
 .topic[aria-checked="true"] .box { background: var(--red); border-color: var(--red); }
 .topic[aria-checked="true"] .box::after { content: ""; width: 9px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
 .card-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-.selall { font: 600 .78rem var(--font); color: var(--muted); background: none; border: 0; padding: .35rem .4rem; min-height: 32px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.selall:hover { color: var(--ink); }
 .tray { position: sticky; bottom: calc(3.6rem + env(safe-area-inset-bottom, 0px)); z-index: 6; margin-bottom: 1rem; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; padding: .8rem 1rem; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 .tray-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
 .tray-note { color: var(--muted); font-size: .82rem; }
-.tray-actions { margin-left: auto; display: flex; gap: .5rem; }
+.tray-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: .5rem; }
+.tray-actions .btn { width: auto; }
 .btn-sm { font: 600 .85rem var(--font); color: var(--ink); background: none; border: 1px solid var(--line-strong); border-radius: 8px; padding: .5rem .85rem; min-height: 40px; cursor: pointer; }
 .btn-sm:hover { border-color: var(--ink); }
 .tray-list { list-style: none; margin: .75rem 0 0; padding: 0; max-height: 40vh; overflow-y: auto; display: grid; gap: .35rem; }
 .tray-list li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .35rem .5rem .35rem .75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: .9rem; }
-.tray-list button { flex: none; width: 36px; height: 36px; font-size: 1.1rem; line-height: 1; color: var(--muted); background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.tray-list button { flex: none; width: 44px; height: 44px; font-size: 1.1rem; line-height: 1; color: var(--muted); background: none; border: 0; border-radius: 6px; cursor: pointer; }
 .tray-list button:hover { color: var(--ink); }
 @media (max-width: 520px) { .tray-note { display: none; } }
 .mm-link[aria-current="page"] { background: var(--hdr-bg); }
@@ -707,7 +709,7 @@ a.card:hover .more::after, a.card:focus-visible .more::after { transform: transl
 /* Standard components: the same buttons, pills and cards on every page */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: .65rem 1.3rem; border-radius: 8px; font: 600 .95rem var(--font); text-align: center; text-decoration: none; }
 .btn svg { margin-left: 0; }
-.btn-sm { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: .5rem .9rem; border: 1px solid var(--line-strong); border-radius: 8px; background: none; color: var(--ink); font: 600 .85rem var(--font); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.btn-sm { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem .9rem; border: 1px solid var(--line-strong); border-radius: 8px; background: none; color: var(--ink); font: 600 .85rem var(--font); text-decoration: none; white-space: nowrap; cursor: pointer; }
 .btn-sm:hover { border-color: var(--ink); }
 .copy { min-height: 40px; }
 .pill { display: inline-flex; align-items: center; font: 600 .72rem var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 999px; padding: .25rem .7rem; white-space: nowrap; }
@@ -817,6 +819,24 @@ h1 { letter-spacing: -0.04em; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .site-footer { margin-top: clamp(3rem, 8vw, 6rem); }
 @media (max-width: 640px) { h1 { letter-spacing: -0.035em; } }
+
+/* device layer: tablets, laptops, large screens and TVs */
+html { -webkit-text-size-adjust: 100%; }
+@media (min-width: 861px) and (max-width: 1180px) {
+  .wrap { padding-inline: clamp(1.25rem, 3vw, 2rem); }
+  .cards, .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1800px) { html { font-size: 112.5%; } .wrap { max-width: 1500px; } }
+@media (min-width: 2400px) { html { font-size: 150%; } .wrap { max-width: 1900px; } }
+@media (min-width: 3200px) { html { font-size: 200%; } .wrap { max-width: 2500px; } }
+@media (pointer: coarse) { .btn, .btn.sm, .tbtn, .mbtn, .mm-link, button, [role="tab"] { min-height: 48px; } }
+@media (hover: none) and (pointer: coarse) { .btn:hover { transform: none; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .site-footer { position: static; }
+  body { padding-bottom: 1rem; }
+  .hero, .page-head { padding-block: 2rem 2.5rem; }
+}
+:focus-visible { outline-offset: 3px; }
 </style>
 <script>
 /* Apply a saved theme before the page paints */
@@ -858,6 +878,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     <a class="mm-link" href="community.html"><strong>Community</strong><small>WhatsApp group and channel</small></a>
     <a class="mm-link" href="account.html"><strong>Account</strong><small>Register, log in, contact, suggestions</small></a>
     <a class="mm-link" href="about.html"><strong>About</strong><small>The academy and its method</small></a>
+    <a class="mm-link" id="mm-learner" href="learner.html" hidden><strong>My learning</strong><small>Courses, progress and the race</small></a>
     <p class="mm-group">Settings</p>
     <div class="mm-settings">
       <button class="mm-set" id="m-course" type="button"><span class="mm-set-l">Community</span><span class="mm-set-v">FR</span></button>
@@ -871,8 +892,10 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       <a class="mbtn" href="community.html">Community</a>
       <a class="mbtn" href="account.html">Account</a>
       <a class="mbtn" href="about.html">About</a>
+      <a class="mbtn" id="n-learner" href="learner.html" hidden>My learning</a>
     </div>
   </nav>
+<script>try{if(localStorage.getItem("cfa-session")==="1"){var a=document.getElementById("n-learner"),b=document.getElementById("mm-learner");if(a)a.hidden=false;if(b)b.hidden=false}}catch(e){}</script>
 </header>
 
 <main class="wrap" id="main" tabindex="-1">
@@ -898,11 +921,12 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
 
   <div class="tray" id="tray" hidden>
     <div class="tray-bar">
-      <strong id="tray-count"></strong>
+      <strong id="tray-count" role="status" aria-live="polite"></strong>
       <span class="tray-note" id="tray-note">Your plan is saved on this device</span>
       <span class="tray-actions">
-        <button class="btn-sm" type="button" id="tray-view" aria-expanded="false" aria-controls="tray-list">View list</button>
-        <button class="btn-sm" type="button" id="tray-clear">Clear</button>
+        <button class="btn btn-line sm" type="button" id="tray-view" aria-expanded="false" aria-controls="tray-list">View list</button>
+        <button class="btn btn-line sm" type="button" id="tray-clear">Clear</button>
+        <a class="btn btn-red sm" id="tray-go" href="account.html#access">Create account</a>
       </span>
     </div>
     <ul class="tray-list" id="tray-list" hidden></ul>
@@ -1261,10 +1285,10 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       return '<li><button type="button" class="topic" role="checkbox" aria-checked="false" data-id="' + base + '-' + n + '"><span class="box" aria-hidden="true"></span><span>' + esc(t) + '</span></button></li>';
     }).join('');
     var foot = href
-      ? '<span class="pill">Available</span><a class="more" href="' + esc(href) + '">Open</a>'
-      : '<span class="pill">Coming soon</span><a class="more" href="community.html">Follow news</a>';
+      ? '<span class="pill">Available</span><a class="btn btn-line sm more" href="' + esc(href) + '">Open</a>'
+      : '<span class="pill">Coming soon</span><a class="btn btn-line sm more" href="community.html">Follow news</a>';
     return '<article class="card"><div class="card-top"><span class="eyebrow">' + x.en + ' &middot; ' + esc(c === 'zh' ? x.zh : x.fr) + '</span>' +
-      '<button type="button" class="selall" data-base="' + base + '">Select all</button></div>' +
+      '<button type="button" class="btn btn-line sm selall" data-base="' + base + '">Select all</button></div>' +
       '<h3>' + x.title + '</h3><ul class="topics">' + tops + '</ul>' +
       '<span class="tagrow">' + foot + '</span></article>';
   }
@@ -1287,6 +1311,8 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     var oc = c === 'zh' ? 'fr' : 'zh', others = Object.keys(SEL).filter(function (id) { return id.indexOf(oc + '-') === 0; }).length;
     document.getElementById('tray-note').textContent = 'Your ' + (c === 'zh' ? 'Chinese' : 'French') + ' plan is saved on this device' + (others ? ' \u00b7 ' + others + ' in your ' + (oc === 'zh' ? 'Chinese' : 'French') + ' plan' : '');
     tray.hidden = ids.length === 0;
+    var go = document.getElementById('tray-go'), inn = false; try { inn = localStorage.getItem('cfa-session') === '1'; } catch (e) {}
+    go.textContent = inn ? 'Open My learning' : 'Create account'; go.setAttribute('href', inn ? 'learner.html' : 'account.html#access');
     trayCount.textContent = ids.length + (ids.length === 1 ? ' topic selected' : ' topics selected');
     trayList.innerHTML = ids.map(function (o) {
       return '<li><span>' + esc(CODE[c][o.li]) + ' &middot; ' + EXPS[o.xi].en + ' &middot; ' + esc(T[c][o.li][o.xi][o.n]) + '</span><button type="button" data-rm="' + o.id + '" aria-label="Remove ' + esc(T[c][o.li][o.xi][o.n]) + '">&times;</button></li>';
@@ -1305,7 +1331,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     out.innerHTML = lis.map(function (li) {
       var lv = LV[li];
       return '<div class="lvl"><div class="lvl-head"><span class="code-lv">' + esc(CODE[c][li]) + '</span><div><h2>' + lv.name +
-        '<span class="lvl-alt">' + esc(c === 'zh' ? lv.zh : lv.fr) + '</span></h2><p>' + esc(CAN[c][li]) + '</p></div><span class="lvl-tag">' + lv.tag + '</span><button type="button" class="btn-sm starter" data-li="' + li + '">Add starter plan</button></div>' +
+        '<span class="lvl-alt">' + esc(c === 'zh' ? lv.zh : lv.fr) + '</span></h2><p>' + esc(CAN[c][li]) + '</p></div><span class="lvl-tag">' + lv.tag + '</span><button type="button" class="btn btn-line sm starter" data-li="' + li + '">Add starter plan</button></div>' +
         '<div class="cards">' + xs.map(function (x) { return card(c, li, x); }).join('') + '</div></div>';
     }).join('');
     var n = lis.length * xs.length, filtered = st.levels.length || st.exps.length;
