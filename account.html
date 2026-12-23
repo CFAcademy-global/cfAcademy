@@ -88,6 +88,42 @@ window.CFA_COMM = (function () {
   }
   return { get: get, order: function () { return ORDER.slice(); }, live: live, fromCourse: fromCourse, coursesOf: coursesOf, account: account, allowed: allowed, active: active, text: text, apply: apply, paintSplash: paintSplash };
 })();
+
+/* Greetings: follow the time of day, the holiday, and whether the learner is signed in, just signed in or just signed out */
+window.CFA_GREET = function (name) {
+  var C = window.CFA_COMM, now = new Date(), h = now.getHours();
+  var zh = document.documentElement.getAttribute('data-course') === 'zh';
+  var slot = h < 5 || h >= 22 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening';
+  var a = C.account(), state = a ? 'in' : 'out', flip = '';
+  try {
+    var was = sessionStorage.getItem('cfa-was');
+    if (was && was !== state) sessionStorage.setItem('cfa-flip', state + ':' + Date.now());
+    sessionStorage.setItem('cfa-was', state);
+    var f = (sessionStorage.getItem('cfa-flip') || '').split(':');
+    if (f[0] === state && Date.now() - f[1] < 120000) flip = state;
+  } catch (e) {}
+  var who = String(name || (a && a.name) || '').trim().split(/\s+/)[0];
+  var HI = zh ? { morning: 'Z\u01ceoshang h\u01ceo', afternoon: 'Xi\u00e0w\u01d4 h\u01ceo', evening: 'W\u01censhang h\u01ceo', night: 'W\u01censhang h\u01ceo' }
+              : { morning: 'Bonjour', afternoon: 'Bonjour', evening: 'Bonsoir', night: 'Bonsoir' };
+  var EN = { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', night: 'Up late' };
+  var hi = HI[slot], en = EN[slot], line;
+  if (flip === 'out') { hi = zh ? 'Z\u00e0iji\u00e0n' : '\u00c0 bient\u00f4t'; en = 'Goodbye'; line = 'You are signed out. See you soon.'; who = ''; }
+  else if (flip === 'in') line = 'You are signed in. Welcome back.';
+  else if (who) line = { morning: 'A fresh start for today\u2019s lesson.', afternoon: 'A good time for a short lesson.', evening: 'Ready for this evening\u2019s practice?', night: 'A quick review, then get some rest.' }[slot];
+  else line = 'Sign in or create an account to start learning.';
+  var hol = '';
+  if (window.CFA_HOLIDAYS && flip !== 'out') { var t = window.CFA_HOLIDAYS.list(now, 0)[0]; if (t) hol = t.h.g[zh ? 2 : 1]; }
+  return { hi: hi, en: en, line: line, holiday: hol, name: who, title: hi + (who ? ', ' + who : ''), key: [slot, state, flip, who, zh, now.getDate(), hol].join('|') };
+};
+window.CFA_greetPaint = function () {
+  var g = window.CFA_GREET(), d = document;
+  var v = { hi: g.hi, en: g.en, title: g.title, line: g.holiday ? g.holiday + ' ' + g.line : g.line };
+  d.querySelectorAll('[data-greet]').forEach(function (e) { var t = v[e.getAttribute('data-greet')]; if (t !== undefined && e.textContent !== t) e.textContent = t; });
+};
+document.addEventListener('DOMContentLoaded', function () {
+  window.CFA_greetPaint();
+  setInterval(window.CFA_greetPaint, 1000);
+});
 (function () {
   var r = document.documentElement, id = window.CFA_COMM.active(), c = window.CFA_COMM.get(id).course;
   r.setAttribute('data-community', id); r.setAttribute('data-course', c);
@@ -97,32 +133,27 @@ window.CFA_COMM = (function () {
 <style>
 html { background: #030c28; }
 html[data-course="zh"] { background: #1c0406; }
-#splash { --c1: #3b74e3; --c2: #e5242b; --bg: #030c28; --mut: #a6b5d8; position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.05), transparent 60%), var(--bg); color: #fff; font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; transition: opacity .45s ease, visibility 0s linear .45s; animation: sp-failsafe .4s 8s forwards; }
-:root[data-course="zh"] #splash { --c1: #ffcc00; --c2: #f0382a; --bg: #1c0406; --mut: #e8c3a4; }
+/* Community identity colours: change a colour here and it follows everywhere */
+:root { --cc: #6d9bf5; --cc-on: #04102e; }
+:root[data-community="lcm"] { --cc: #ff9a3d; --cc-on: #2a1200; }
+:root[data-community="mcc"] { --cc: #ff6b5e; --cc-on: #2a0503; }
+:root[data-community="kik"] { --cc: #f4f6fb; --cc-on: #04102e; }
+#splash { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: #030c28; color: #fff; font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; transition: opacity .3s ease, visibility 0s linear .3s; animation: sp-failsafe .4s 8s forwards; }
+:root[data-course="zh"] #splash { background: #1c0406; }
 #splash.is-done { opacity: 0; visibility: hidden; }
-#splash .sp-inner { display: grid; justify-items: center; gap: 1.1rem; }
-#splash .sp-logo { width: clamp(84px, 24vw, 120px); height: auto; display: block; overflow: visible; }
-#splash .sp-c { fill: none; stroke: var(--c1); stroke-width: 6.5; stroke-dasharray: 100; stroke-dashoffset: 100; animation: sp-draw .9s .1s ease forwards; }
-#splash .sp-f { fill: #fff; animation: sp-fade .5s .45s ease both; }
-#splash .sp-a { fill: var(--c2); animation: sp-fade .5s .65s ease both; }
-#splash .sp-name { margin: 0; font-weight: 800; font-size: clamp(1.05rem, 4.4vw, 1.5rem); letter-spacing: .012em; word-spacing: .14em; line-height: 1.1; animation: sp-rise .6s .5s ease both; }
-#splash .sp-name .b { color: var(--c1); } #splash .sp-name .w { color: #fff; } #splash .sp-name .r { color: var(--c2); }
-#splash .sp-bar { width: min(180px, 52vw); height: 3px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; animation: sp-fade .4s .7s ease both; }
-#splash .sp-bar span { display: block; width: 40%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--c1), #fff, var(--c2)); animation: sp-slide 1.2s 0s ease-in-out infinite; }
-#splash .sp-hello { margin: 0; font-size: .95rem; letter-spacing: .08em; color: var(--mut); animation: sp-fade .5s .9s ease both; }
-#splash .sp-hello .zh { display: none; }
-:root[data-course="zh"] #splash .sp-hello .zh { display: inline; }
-:root[data-course="zh"] #splash .sp-hello .fr { display: none; }
-@keyframes sp-draw { to { stroke-dashoffset: 0; } }
-@keyframes sp-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes sp-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes sp-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+#splash .sp-inner { display: grid; justify-items: center; gap: 1.25rem; }
+#splash .sp-logo { width: 84px; height: auto; display: block; overflow: visible; }
+#splash .sp-c { fill: none; stroke: var(--cc); stroke-width: 6.5; }
+#splash .sp-f { fill: #fff; }
+#splash .sp-a { fill: var(--cc); }
+#splash .sp-hello { margin: 0; font-size: 1rem; font-weight: 600; letter-spacing: .02em; }
+#splash .sp-dots { display: flex; gap: .45rem; }
+#splash .sp-dots i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--cc); animation: sp-dot .9s ease-in-out infinite; }
+#splash .sp-dots i:nth-child(2) { animation-delay: .15s; }
+#splash .sp-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes sp-dot { 0%, 100% { opacity: .25; transform: scale(.75); } 50% { opacity: 1; transform: scale(1); } }
 @keyframes sp-failsafe { to { opacity: 0; visibility: hidden; } }
-@media (prefers-reduced-motion: reduce) {
-  #splash, #splash * { animation: none !important; transition: none !important; }
-  #splash .sp-c { stroke-dashoffset: 0; }
-  #splash .sp-bar span { width: 100%; opacity: .6; }
-}
+@media (prefers-reduced-motion: reduce) { #splash, #splash * { animation: none !important; transition: none !important; } }
 </style>
 <div id="splash" role="status" aria-live="polite" aria-label="Loading">
   <div class="sp-inner">
@@ -132,16 +163,14 @@ html[data-course="zh"] { background: #1c0406; }
       <path class="sp-a" fill-rule="evenodd" d="M50 32 L59.2 0 H66.8 L76 32 H68.8 L67.07 26 H58.93 L57.2 32 Z M63 11.8 L65.35 20 H60.65 Z"/>
     </svg>
     <div class="sp-txt" hidden aria-hidden="true"></div>
-    <p class="sp-name"><span class="b">Collins</span> <span class="w">French</span> <span class="r">Academy</span></p>
-    <p class="sp-sub" hidden></p>
-    <div class="sp-bar" aria-hidden="true"><span></span></div>
-    <p class="sp-hello"><span class="fr">Bonjour</span><span class="zh" lang="zh-Latn-pinyin">Nǐ hǎo</span></p>
+    <p class="sp-hello"><span data-greet="title">Bonjour</span></p>
+    <div class="sp-dots" aria-hidden="true"><i></i><i></i><i></i></div>
   </div>
 </div>
 <script>
 /* Loader (CFA_LOADER). Shows at once when a page starts, when the visitor opens another page, and while a command runs
    (switching course, creating an account, logging in or out, sending a suggestion). It hides when the work is finished. */
-if (window.CFA_COMM) window.CFA_COMM.paintSplash(window.CFA_COMM.active());
+if (window.CFA_COMM) { window.CFA_COMM.paintSplash(window.CFA_COMM.active()); window.CFA_greetPaint(); }
 (function () {
   var s = document.getElementById('splash'), timer = null, ready = false;
   if (!s) { window.CFA_LOADER = { show: function () {}, hide: function () {}, run: function (w) { return Promise.resolve(typeof w === 'function' ? w() : w); } }; return; }
@@ -167,7 +196,7 @@ if (window.CFA_COMM) window.CFA_COMM.paintSplash(window.CFA_COMM.active());
     }
   };
   /* first load */
-  function first() { ready = true; hide(1000); }
+  function first() { ready = true; hide(600); }
   if (document.readyState === 'complete') first(); else window.addEventListener('load', first);
   setTimeout(function () { if (!ready) { ready = true; hide(0); } }, 6000);
   /* coming back with the browser Back button */
@@ -876,11 +905,88 @@ body { padding-bottom: calc(3.4rem + env(safe-area-inset-bottom, 0px)); }
 .td-meta { color: var(--muted); font-size: .8rem; margin-top: .8rem; }
 .td-act { margin-top: 1rem; display: flex; justify-content: flex-end; }
 </style>
+<style>
+/* ===== Community colours, digital cards, slim footer (replaces the accent lines) ===== */
+:root[data-theme="light"] { --cc: #1d4fb8; --cc-on: #fff; }
+:root[data-theme="light"][data-community="lcm"] { --cc: #a84d00; }
+:root[data-theme="light"][data-community="mcc"] { --cc: #c4160d; }
+:root[data-theme="light"][data-community="kik"] { --cc: #46567f; }
+:root { --id-hover: var(--cc); }
+:root[data-course="zh"] { --id-hover: var(--cc); }
+
+/* no stripes or rules: colour carries the identity */
+.site-header::before, .card::before, .skills li::before, .panel::before, .contact-list::before, .campus::before, .showcase::before, .group-title::after { display: none !important; }
+.wm-sep { background: transparent !important; }
+html .site-header { border-bottom-color: transparent; background: linear-gradient(105deg, color-mix(in srgb, var(--cc) 26%, var(--hdr-bg)), var(--hdr-bg) 65%); }
+.tools { align-items: center; }
+.page-head .label::before, .head > .label::before { width: .55rem; height: .55rem; border-radius: 50%; background: var(--cc); box-shadow: 0 0 10px var(--cc); }
+.label, .sc-title, .co-code, .cm-code, .cm-state { color: var(--cc) !important; }
+.group-title::before { content: ""; width: .6rem; height: .6rem; border-radius: 3px; background: var(--cc); }
+.goal, .note-c, .swnote { border-left-width: 1px !important; background-color: color-mix(in srgb, var(--cc) 12%, var(--surface)) !important; }
+.qfb:not(:empty) { border-width: 1px !important; border-style: solid; }
+.mm-sub { border-left: 0; background: color-mix(in srgb, var(--cc) 8%, transparent); }
+.sc-groups span { border-top: 0; padding: .25rem .3rem; border-radius: 999px; background: color-mix(in srgb, var(--st) 22%, transparent); }
+.sc-stairs li { border-top-width: 1px !important; background: color-mix(in srgb, var(--st) 18%, transparent); }
+
+/* each community keeps its own colour wherever it is listed */
+[data-cid="cfa"] { --cid: #6d9bf5; } [data-cid="lcm"] { --cid: #ff9a3d; } [data-cid="mcc"] { --cid: #ff6b5e; } [data-cid="kik"] { --cid: #c9d2ea; }
+:root[data-theme="light"] [data-cid="cfa"] { --cid: #1d4fb8; } :root[data-theme="light"] [data-cid="lcm"] { --cid: #a84d00; }
+:root[data-theme="light"] [data-cid="mcc"] { --cid: #c4160d; } :root[data-theme="light"] [data-cid="kik"] { --cid: #46567f; }
+.cm-item[data-cid], .comm-opt[data-cid], li.team[data-cid], a.chip[data-cid] { border: 1px solid color-mix(in srgb, var(--cid) 40%, transparent); background: color-mix(in srgb, var(--cid) 11%, transparent); }
+[data-cid] .cm-code, [data-cid] .co-code { color: var(--cid) !important; border-color: var(--cid); }
+.cm-item[data-cid][aria-checked="true"], .comm-opt[data-cid]:has(input:checked), a.chip[data-cid].on { border-color: var(--cid); box-shadow: 0 0 0 1px var(--cid); }
+[data-cid] .cm-state { color: var(--cid) !important; }
+
+/* digital cards */
+html:root:root :is(.card, .panel, .skills li, .stats li, .msg, .sg li, .vb, .showcase, .contact-list, .campus, .comm-card) {
+  border: 1px solid color-mix(in srgb, var(--cc) 28%, var(--line)); border-radius: 18px;
+  background-color: var(--surface);
+  /* smooth glass: light from the top corner, a faint echo of the community colour below */
+  background-image: linear-gradient(155deg, color-mix(in srgb, var(--cc) 17%, transparent), transparent 46%), radial-gradient(90% 65% at 100% 100%, color-mix(in srgb, var(--cc) 10%, transparent), transparent 70%), linear-gradient(180deg, rgba(255,255,255,.035), transparent 35%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 18px 34px -24px rgba(0,0,0,.8);
+}
+html:root:root[data-theme="light"] :is(.card, .panel, .skills li, .stats li, .msg, .sg li, .vb, .showcase, .contact-list, .campus, .comm-card) { box-shadow: 0 14px 28px -22px rgba(11,27,77,.45); }
+.tile { border-radius: 18px; }
+html:root:root :is(a.card, a.campus, a.tile):hover { border-color: var(--cc); box-shadow: 0 0 0 1px color-mix(in srgb, var(--cc) 45%, transparent), 0 16px 34px -18px color-mix(in srgb, var(--cc) 70%, transparent); }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) { a.card:hover, a.campus:hover, a.tile:hover { transform: translateY(-3px); } }
+.card .eyebrow, .skills .eyebrow { display: inline-flex; align-self: flex-start; align-items: center; gap: .45rem; padding: .22rem .65rem; border-radius: 999px; background: color-mix(in srgb, var(--cc) 15%, transparent); color: var(--cc); font: 600 .72rem ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
+.card .eyebrow::before, .skills .eyebrow::before { content: ""; width: .4rem; height: .4rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+
+/* greetings */
+.greet { margin: 0 0 1rem; display: grid; gap: .15rem; justify-items: start; }
+.greet strong { font-size: 1.15rem; color: var(--cc); }
+.greet span, .hello-line { color: var(--muted); font-size: .95rem; }
+.mm-greet { padding: .6rem .75rem; margin-bottom: .4rem; border-radius: 12px; background: color-mix(in srgb, var(--cc) 14%, transparent); display: grid; }
+.mm-greet strong { color: var(--hdr-ink); }
+.mm-greet span { color: var(--hdr-muted); font-size: .84rem; }
+
+/* narrow phones: keep the name, chip and menu button from colliding */
+@media (max-width: 420px) { .brandbar { gap: .5rem; } .brandbar .wm-txt, .brandbar .wm-sep { display: none !important; } .brandbar .brand { font-size: clamp(.75rem, 3.9vw, 1.05rem); } .tools { gap: .35rem; } }
+@media (max-width: 340px) { .brandbar .wm-cfa { display: none !important; } }
+
+/* footer: one slim line that changes every 5 seconds */
+.ft-line > span.ft-in { animation: ft-in .35s ease; }
+@keyframes ft-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ft-line > span.ft-in { animation: none; } }
+body { padding-bottom: calc(1.9rem + env(safe-area-inset-bottom, 0px)); }
+html .site-footer { margin-top: 2rem; padding: .25rem 0; padding-bottom: calc(.25rem + env(safe-area-inset-bottom, 0px)); border-top: 0; background: color-mix(in srgb, var(--cc) 14%, var(--hdr-bg)); }
+.ft-bar { min-height: 0; justify-content: center; }
+.ft-line > span { position: static; display: block; opacity: 1; transform: none; transition: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: inherit; line-height: inherit; }
+.ft-line { height: auto; font-size: .72rem; line-height: 1.35rem; text-align: center; white-space: nowrap; text-overflow: ellipsis; color: var(--hdr-ink); }
+@media (orientation: landscape) and (max-height: 520px) { body { padding-bottom: 0; } }
+</style>
+
 <script>
 /* Apply a saved theme before the page paints */
 try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
 </script>
 
+<style>
+.pw { position: relative; display: block; }
+.pw input { width: 100%; min-height: 48px; padding-right: 4.5rem !important; }
+html .pw .pw-eye { position: absolute; top: 0; bottom: 0; right: 0; min-height: 0; min-width: 4rem; padding: 0 .9rem; background: none; border: 0; border-radius: 0 8px 8px 0; color: var(--cc); font: 700 .85rem var(--font); cursor: pointer; }
+.pw input::-ms-reveal { display: none; }
+</style>
 <header class="site-header">
   <div class="wrap brandbar">
     <a class="brand" href="index.html#home" aria-label="Collins French Academy | CFA, home">
@@ -911,6 +1017,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   </div>
   <!-- Phone menu: the same five links as the menu row, then course and theme -->
   <div class="mobile-menu" id="mobile-menu" hidden>
+    <p class="mm-greet"><strong data-greet="title"></strong><span data-greet="line"></span></p>
     <a class="mm-link" href="index.html"><strong>Home</strong><small>Start here</small></a>
     <a class="mm-link" href="courses.html"><strong>Courses</strong><small>Levels, topics and your plan</small></a>
     <a class="mm-link" href="community.html"><strong>Community</strong><small>WhatsApp group and channel</small></a>
@@ -959,6 +1066,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
           <div class="field"><label for="r-name">Full name</label><input id="r-name" name="name" type="text" autocomplete="name" required></div>
           <div class="field"><label for="r-email">Email</label><input id="r-email" name="email" type="email" autocomplete="email" required></div>
           <div class="field"><label for="r-pass">Password (8 characters or more)</label><input id="r-pass" name="password" type="password" autocomplete="new-password" minlength="8" required></div>
+          <div class="field"><label for="r-pass2">Confirm password</label><input id="r-pass2" name="confirm" type="password" autocomplete="new-password" minlength="8" required></div>
           <fieldset class="comm-pick"><legend>Learner communities (tick one or more)</legend><div class="comm-list" id="r-comm"></div></fieldset>
           <button class="btn btn-red" type="submit">Create account</button>
           <p class="status" role="status" data-status></p>
@@ -967,7 +1075,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       </div>
 
       <div class="acc acc-returning">
-        <h3>Welcome back</h3>
+        <h3 data-greet="title">Welcome back</h3>
         <p>Log in to continue where you stopped.</p>
         <form id="f-login" novalidate>
           <div class="field"><label for="l-email">Email</label><input id="l-email" name="email" type="email" autocomplete="email" required></div>
@@ -987,8 +1095,17 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
         <button class="swap" type="button" data-swap="new">Create a new account</button>
       </div>
 
+      <form id="f-newpass" novalidate hidden>
+        <h3>Choose a new password</h3>
+        <div class="field"><label for="np-pass">New password (8 characters or more)</label><input id="np-pass" name="password" type="password" autocomplete="new-password" minlength="8" required></div>
+          <div class="field"><label for="np-pass2">Confirm new password</label><input id="np-pass2" name="confirm" type="password" autocomplete="new-password" minlength="8" required></div>
+        <button class="btn btn-red" type="submit">Save password</button>
+        <p class="status" role="status" data-status></p>
+      </form>
+
       <div class="acc acc-in">
-        <h3>You are logged in</h3>
+        <h3 data-greet="title">You are logged in</h3>
+        <p data-greet="line"></p>
         <p>Signed in as <strong id="who"></strong>.</p>
         <fieldset class="mycourses">
           <legend>My learner communities</legend>
@@ -1002,7 +1119,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
         </div>
         <p class="status" role="status" data-status></p>
       </div>
-      <p class="note">Preview mode: until the academy server is connected, your account is kept on this device only and no password is stored or checked.</p>
+      <p class="note">Your password is handled by our secure sign-in service and is never stored on this device.</p>
     </div>
   </section>
 
@@ -1055,9 +1172,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     <span data-ft="part">Apprendre, Découvrir, S'amuser, S'inspirer</span>
   </div>
   <div class="wrap ft-bar">
-    <button class="ft-btn" id="ft-today" type="button" aria-haspopup="dialog">Today</button>
-    <div class="ft-line" id="ft-line"><span id="ft-a"></span><span id="ft-b" aria-hidden="true"></span></div>
-    <button class="ft-btn" id="ft-pause" type="button" aria-label="Pause messages" aria-pressed="false"><svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg></button>
+    <div class="ft-line" id="ft-line"><span id="ft-a"></span></div>
   </div>
 </footer>
 <dialog class="today-dlg" id="today-dlg" aria-labelledby="td-greet">
@@ -1202,7 +1317,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     menu.appendChild(mkEl('p', 'cm-head', 'Choose your learner community'));
     var cur = root.getAttribute('data-community');
     CM.order().filter(listable).forEach(function (id) {
-      var c = CM.get(id), b = mkEl('button', 'cm-item'), t = mkEl('span', 'cm-t');
+      var c = CM.get(id), b = mkEl('button', 'cm-item'), t = mkEl('span', 'cm-t'); b.setAttribute('data-cid', id);
       b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(id === cur)); b.disabled = !!c.soon;
       t.appendChild(mkEl('strong', '', c.name)); t.appendChild(mkEl('small', '', c.soon ? 'Coming soon' : c.offers));
       b.appendChild(mkEl('span', 'cm-code', c.short)); b.appendChild(t); b.appendChild(mkEl('span', 'cm-state', id === cur ? 'Current' : ''));
@@ -1304,6 +1419,9 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
 })();
 </script>
 
+<script>window.__recovery = /type=recovery/.test(location.hash); window.__authError = (/error_description=([^&]+)/.exec(location.hash) || [])[1];</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="supabase-config.js"></script>
 <script>
 (function () {
   var root = document.documentElement;
@@ -1317,8 +1435,22 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   function contactNow() { return CONTACT[root.getAttribute('data-community')] || CONTACT.cfa; }
   var CM = window.CFA_COMM;
 
-  /* Account storage. Preview mode keeps name, email and course on this device only (no password).
-     To go live, replace the three functions with your server calls (for example Supabase signUp, signInWithPassword, signOut). */
+  /* Accounts live in Supabase. A small copy (name, email, communities; never the password) is kept on the device
+     so the other pages can greet the learner without loading the library. */
+  var SB = typeof supabaseClient !== 'undefined' ? supabaseClient : null;
+  var BACK = location.origin + location.pathname;
+  function need() { if (!SB) throw new Error('Cannot reach the account service. Check your connection and reload the page.'); return SB; }
+  function friendly(e) {
+    var m = (e && e.message) || 'Something went wrong. Please try again.';
+    if (/invalid login/i.test(m)) m = 'Wrong email or password.';
+    else if (/not confirmed/i.test(m)) m = 'Please confirm your email first. Open the link we sent you.';
+    else if (/rate limit/i.test(m)) m = 'Too many emails were sent. Please try again later.';
+    else if (/not authorized/i.test(m)) m = 'We cannot send email to this address yet. Please contact the academy.';
+    else if (/failed to fetch|network/i.test(m)) m = 'No connection. Please try again.';
+    return new Error(m);
+  }
+  function check(r) { if (r.error) throw r.error; return r.data; }
+  function forget() { try { localStorage.removeItem('cfa-session'); } catch (e) {} }
   var AUTH = {
     account: function () {
       try {
@@ -1331,11 +1463,44 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       } catch (e) { return null; }
     },
     save: function (a) { a.courses = CM.coursesOf(a.communities); a.course = CM.get(a.community).course; localStorage.setItem('cfa-account', JSON.stringify(a)); return a; },
-    setCommunities: function (list) { var a = AUTH.account(); a.communities = list; if (list.indexOf(a.community) < 0) a.community = list[0]; return AUTH.save(a); },
+    setCommunities: async function (list) {
+      try {
+        var db = need(), a = AUTH.account(), u = check(await db.auth.getSession()).session.user;
+        var add = list.filter(function (k) { return a.communities.indexOf(k) < 0; }), drop = a.communities.filter(function (k) { return list.indexOf(k) < 0; });
+        if (add.length) check(await db.from('community_members').upsert(add.map(function (k) { return { user_id: u.id, community_id: k }; }), { onConflict: 'user_id,community_id', ignoreDuplicates: true }));
+        if (drop.length) check(await db.from('community_members').delete().eq('user_id', u.id).in('community_id', drop));
+        a.communities = list; if (list.indexOf(a.community) < 0) a.community = list[0];
+        return AUTH.save(a);
+      } catch (e) { throw friendly(e); }
+    },
     loggedIn: function () { try { return localStorage.getItem('cfa-session') === '1'; } catch (e) { return false; } },
-    signUp: function (d) { try { var cs = d.communities; AUTH.save({ name: d.name, email: d.email.toLowerCase(), communities: cs, community: cs.indexOf(d.active) >= 0 ? d.active : cs[0] }); localStorage.setItem('cfa-session', '1'); return Promise.resolve(); } catch (e) { return Promise.reject(e); } },
-    signIn: function (d) { var a = AUTH.account(); if (!a || a.email !== d.email.toLowerCase()) return Promise.reject(new Error('No account with this email on this device. Create one first.')); try { localStorage.setItem('cfa-session', '1'); } catch (e) {} return Promise.resolve(); },
-    signOut: function () { try { localStorage.removeItem('cfa-session'); } catch (e) {} return Promise.resolve(); }
+    /* Bring the device copy in line with the server session */
+    sync: async function () {
+      var db = need(), session = check(await db.auth.getSession()).session;
+      if (!session) { forget(); return null; }
+      var u = session.user;
+      var prof = check(await db.from('profiles').select('full_name,role,is_active').eq('id', u.id).single());
+      if (!prof.is_active) { await db.auth.signOut(); forget(); throw new Error('This account is switched off. Please contact the academy.'); }
+      var list = check(await db.from('community_members').select('community_id').eq('user_id', u.id)).map(function (r) { return r.community_id; });
+      if (!list.length) list = ['cfa'];
+      var old = AUTH.account(), keep = old && old.email === u.email && list.indexOf(old.community) >= 0 ? old.community : (list.indexOf(curComm()) >= 0 ? curComm() : list[0]);
+      localStorage.setItem('cfa-session', '1');
+      return AUTH.save({ name: prof.full_name || u.email, email: u.email, role: prof.role, communities: list, community: keep });
+    },
+    signUp: async function (d) {
+      try {
+        var r = check(await need().auth.signUp({ email: d.email.toLowerCase(), password: d.password, options: { data: { full_name: d.name, communities: d.communities }, emailRedirectTo: BACK } }));
+        if (!r.session) return { confirm: true };
+        await AUTH.sync(); return {};
+      } catch (e) { throw friendly(e); }
+    },
+    signIn: async function (d) {
+      try { check(await need().auth.signInWithPassword({ email: d.email.toLowerCase(), password: d.password })); await AUTH.sync(); }
+      catch (e) { throw friendly(e); }
+    },
+    reset: async function (email) { try { check(await need().auth.resetPasswordForEmail(email, { redirectTo: BACK })); } catch (e) { throw friendly(e); } },
+    newPassword: async function (pw) { try { check(await need().auth.updateUser({ password: pw })); await AUTH.sync(); } catch (e) { throw friendly(e); } },
+    signOut: async function () { try { if (SB) await SB.auth.signOut(); } finally { forget(); } }
   };
 
   var manual = null;
@@ -1353,6 +1518,18 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     if (bad) { bad.focus(); return bad.minLength > 0 && bad.value ? 'The password needs 8 characters or more.' : 'Please complete: ' + (bad.labels[0] ? bad.labels[0].textContent.replace(/\s*\(.*\)/, '') : 'this field') + '.'; }
     return '';
   }
+  function mismatch(form) { if (form.password.value === form.confirm.value) return ''; form.confirm.focus(); return 'The two passwords do not match.'; }
+  /* Show / Hide on every password box */
+  Array.prototype.forEach.call(document.querySelectorAll('input[type="password"]'), function (input) {
+    var box = document.createElement('span'), b = document.createElement('button');
+    var what = input.name === 'confirm' ? 'confirmed password' : 'password';
+    box.className = 'pw'; input.parentNode.insertBefore(box, input); box.appendChild(input);
+    b.type = 'button'; b.className = 'pw-eye'; box.appendChild(b);
+    function set(show) { input.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; b.setAttribute('aria-label', (show ? 'Hide ' : 'Show ') + what); }
+    set(false);
+    b.addEventListener('click', function () { set(input.type === 'password'); });
+    input.form.addEventListener('reset', function () { set(false); });
+  });
   document.querySelectorAll('[data-swap]').forEach(function (b) { b.addEventListener('click', function () { manual = b.getAttribute('data-swap'); show(); }); });
 
   function curComm() { return root.getAttribute('data-community') || 'cfa'; }
@@ -1364,7 +1541,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       var c = CM.get(id), lab = mk('label', 'comm-opt' + (c.soon ? ' is-soon' : '')), inp = mk('input', '', '', { type: 'checkbox', name: name, value: id }), t = mk('span', 'co-t');
       inp.disabled = !!c.soon;
       t.appendChild(mk('strong', '', c.name)); t.appendChild(mk('small', '', c.soon ? 'Coming soon' : c.offers));
-      lab.appendChild(inp); lab.appendChild(mk('span', 'co-code', c.short)); lab.appendChild(t); box.appendChild(lab);
+      lab.setAttribute('data-cid', id); lab.appendChild(inp); lab.appendChild(mk('span', 'co-code', c.short)); lab.appendChild(t); box.appendChild(lab);
     });
   }
   function picked(box) { return Array.prototype.map.call(box.querySelectorAll('input:checked'), function (i) { return i.value; }); }
@@ -1397,27 +1574,30 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   }
   window.CFA_nameError = nameError;
   fr.addEventListener('submit', function (e) {
-    e.preventDefault(); var err = valid(fr) || nameError(fr.name.value); if (err) return say(fr, err, false);
+    e.preventDefault(); var err = valid(fr) || nameError(fr.name.value) || mismatch(fr); if (err) return say(fr, err, false);
     var cs = picked(rbox); if (!cs.length) return say(fr, 'Choose at least one learner community.', false);
-    var d = { name: fr.name.value.trim(), email: fr.email.value.trim(), communities: cs, active: curComm() };
-    window.CFA_LOADER.run(function () { return AUTH.signUp(d); }, 700).then(function () { applyComm(AUTH.account().community); fr.reset(); touched = false; say(fr, '', true); paintCourse(); go(AUTH.account().community); }, function (x) { say(fr, x.message, false); });
+    var d = { name: fr.name.value.replace(/\s+/g, ' ').trim(), email: fr.email.value.trim(), password: fr.password.value, communities: cs };
+    window.CFA_LOADER.run(function () { return AUTH.signUp(d); }, 700).then(function (r) {
+      fr.reset(); touched = false;
+      if (r.confirm) { paintCourse(); return say(fr, 'Check your email and open the link to finish creating your account.', true); }
+      var a = AUTH.account(); applyComm(a.community); say(fr, '', true); paintCourse(); go(a.community);
+    }, function (x) { say(fr, x.message, false); });
   });
   var fl = document.getElementById('f-login');
   /* After a successful sign in or registration, learners land in their Learner Centre. */
   function go(c) { setTimeout(function () { location.href = 'learner.html?community=' + encodeURIComponent(c || ''); }, 350); }
   fl.addEventListener('submit', function (e) {
     e.preventDefault(); var err = valid(fl); if (err) return say(fl, err, false);
-    window.CFA_LOADER.run(function () { return AUTH.signIn({ email: fl.email.value.trim() }); }, 700).then(function () { var a = AUTH.account(); fl.reset(); say(fl, '', true); show(); if (a) { applyComm(a.community); go(a.community); } }, function (x) { say(fl, x.message, false); });
+    window.CFA_LOADER.run(function () { return AUTH.signIn({ email: fl.email.value.trim(), password: fl.password.value }); }, 700).then(function () { var a = AUTH.account(); fl.reset(); say(fl, '', true); show(); if (a) { applyComm(a.community); go(a.community); } }, function (x) { say(fl, x.message, false); });
   });
-  /* Forgot password. Preview mode sends no email; the real server call is the one marked below. */
+  /* Forgot password: Supabase emails a link that brings the learner back here. */
   var ff = document.getElementById('f-forgot'), fo = document.getElementById('forgot-open');
   function forgot(open) { ff.hidden = !open; fl.hidden = open; fo.setAttribute('aria-expanded', String(open)); if (open) { ff.email.value = fl.email.value; ff.email.focus(); } else fo.focus(); }
   fo.addEventListener('click', function () { forgot(true); });
   document.getElementById('forgot-close').addEventListener('click', function () { forgot(false); });
   ff.addEventListener('submit', function (e) {
     e.preventDefault(); var err = valid(ff); if (err) return say(ff, err, false);
-    /* Live version: supabase.auth.resetPasswordForEmail(email, { redirectTo: 'https://cfacademy.pages.dev/account.html' }) */
-    window.CFA_LOADER.run(function () { return Promise.resolve(); }, 600).then(function () { say(ff, 'If an account exists for ' + ff.email.value.trim() + ', a reset link will be sent. In preview mode no email is sent yet.', true); });
+    window.CFA_LOADER.run(function () { return AUTH.reset(ff.email.value.trim()); }, 600).then(function () { say(ff, 'If an account exists for ' + ff.email.value.trim() + ', a reset link is on its way.', true); }, function (x) { say(ff, x.message, false); });
   });
   document.getElementById('logout').addEventListener('click', function () { window.CFA_LOADER.run(function () { return AUTH.signOut(); }, 600).then(function () { manual = null; show(); }); });
   /* My communities: add or remove a community any time (at least one stays on) */
@@ -1425,12 +1605,32 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   mbox.addEventListener('change', function (e) {
     var cs = picked(mbox);
     if (!cs.length) { e.target.checked = true; return say(accIn, 'Keep at least one learner community.', false); }
-    var a = AUTH.setCommunities(cs); say(accIn, 'Your communities are saved.', true);
-    if (window.CFA_syncCourseUI) window.CFA_syncCourseUI();
-    if (a.community !== curComm()) applyComm(a.community);
+    AUTH.setCommunities(cs).then(function (a) {
+      say(accIn, 'Your communities are saved.', true);
+      if (window.CFA_syncCourseUI) window.CFA_syncCourseUI();
+      if (a.community !== curComm()) applyComm(a.community);
+    }, function (x) { show(); say(accIn, x.message, false); });
   });
   window.addEventListener('storage', function () { show(); paintCourse(); });
   paintCourse();
+
+  /* New password, after opening the reset link */
+  var fn = document.getElementById('f-newpass');
+  function askPassword() { window.__recovery = true; fn.hidden = false; fn.scrollIntoView({ block: 'center' }); fn.password.focus(); }
+  fn.addEventListener('submit', function (e) {
+    e.preventDefault(); var err = valid(fn) || mismatch(fn); if (err) return say(fn, err, false);
+    window.CFA_LOADER.run(function () { return AUTH.newPassword(fn.password.value); }, 600).then(function () { fn.reset(); window.__recovery = false; fn.hidden = true; show(); say(accIn, 'Your new password is saved.', true); }, function (x) { say(fn, x.message, false); });
+  });
+  if (SB) SB.auth.onAuthStateChange(function (event) {
+    if (event === 'PASSWORD_RECOVERY') setTimeout(askPassword, 0);
+    if (event === 'SIGNED_OUT') { forget(); setTimeout(show, 0); }
+  });
+  var problem = window.__authError ? decodeURIComponent(window.__authError.replace(/\+/g, ' ')) : '';
+  if (SB) AUTH.sync().then(function (a) {
+    show(); paintCourse(); if (a) applyComm(a.community);
+    if (window.__recovery && a) askPassword(); else if (problem) say(fl, problem, false);
+  }, function (x) { show(); say(fl, friendly(x).message, false); });
+  else say(fl, 'Cannot reach the account service. Check your connection and reload the page.', false);
 
   /* Contact rows: rebuilt for the course in use, so French and Chinese each show their own official contact */
   function intl(n) { n = n.replace(/\D/g, ''); return n.charAt(0) === '0' ? '254' + n.slice(1) : n; }
@@ -1498,7 +1698,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
 (function () {
   var root = document.documentElement, $ = function (id) { return document.getElementById(id); };
   var line = $('ft-line'); if (!line) return;
-  var A = $('ft-a'), B = $('ft-b'), pauseBtn = $('ft-pause'), todayBtn = $('ft-today'), dlg = $('today-dlg');
+  var A = $('ft-a'), dlg = $('today-dlg');
 
   /* ---------- Holidays ---------- */
   /* Names: [English, French, Chinese]. Greeting is what we say on the day. kind: f = fixed date, c = computed. */
@@ -1597,42 +1797,41 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     }).catch(function () { readNews(); build(); });
   }
 
-  /* ---------- Footer: one line at a time ---------- */
-  var lines = [], idx = -1, timer = null, paused = false, hoverPause = false, front = A, back = B;
+  /* ---------- Footer: copyright, then news, then slogan, 5 seconds each ---------- */
+  var slot = 0, story = 0, hold = false;
   function src(k) { var e = document.querySelector('.ft-src [data-ft="' + k + '"]'); return e ? e.textContent.trim() : ''; }
+  function slides() {
+    var out = [], n = news.length ? news[story % news.length] : null, h = holidays(new Date(), 14)[0];
+    out.push({ t: src('copy') });
+    if (n) out.push({ t: n.t, u: n.u, news: 1 }); else if (h) out.push({ t: holidayLine(h) });
+    out.push({ t: src('motto') });
+    return out.filter(function (o) { return o.t; });
+  }
   function build() {
-    var out = [], seen = {}, now = new Date(), hs = holidays(now, 14), first = hs[0];
-    function add(o) { if (o.t && !seen[o.t]) { seen[o.t] = 1; out.push(o); } }
-    add({ t: src('copy') });
-    if (first) add({ t: holidayLine(first), hot: first.in === 0 });
-    if (news[0]) add({ t: news[0].t, u: news[0].u, news: 1 });
-    add({ t: src('motto') });
-    if (news[1]) add({ t: news[1].t, u: news[1].u, news: 1 });
-    add({ t: src('part') });
-    if (news[2]) add({ t: news[2].t, u: news[2].u, news: 1 });
-    lines = out; if (idx >= lines.length) idx = -1;
+    var list = slides(); if (!list.length) return;
+    var o = list[slot % list.length], key = o.t + (o.u || '');
+    if (A.getAttribute('data-key') === key) return;
+    A.setAttribute('data-key', key); A.textContent = '';
+    if (o.news) {
+      var tag = document.createElement('span'), a = document.createElement('a');
+      tag.className = 'ft-tag'; tag.textContent = L() === 2 ? '\u65b0\u95fb' : 'Actu';
+      a.href = o.u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = o.t; a.title = o.t;
+      A.appendChild(tag); A.appendChild(document.createTextNode(' ')); A.appendChild(a);
+    } else A.textContent = o.t;
+    A.classList.remove('ft-in'); void A.offsetWidth; A.classList.add('ft-in');
   }
-  function paint(el, o) {
-    el.textContent = '';
-    if (o.news) { var tag = document.createElement('span'); tag.className = 'ft-tag'; tag.textContent = L() === 2 ? '\u65b0\u95fb' : 'Actu'; el.appendChild(tag); var a = document.createElement('a'); a.href = o.u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = o.t; el.appendChild(a); }
-    else { if (o.hot) el.classList.add('hot'); else el.classList.remove('hot'); el.appendChild(document.createTextNode(o.t)); }
-    if (!o.hot) el.classList.remove('hot');
+  function tick() {
+    if (hold || document.hidden) return;
+    var list = slides(); if (!list.length) return;
+    if (list[slot % list.length].news) story++;
+    slot = (slot + 1) % list.length; build();
   }
-  function show(i) {
-    if (!lines.length) return; idx = i % lines.length; var o = lines[idx];
-    paint(back, o); back.classList.add('is-on'); back.removeAttribute('aria-hidden'); front.classList.remove('is-on'); front.setAttribute('aria-hidden', 'true');
-    var t = front; front = back; back = t;
-  }
-  function dwell(o) { return Math.max(4200, Math.min(8500, 3200 + 60 * o.t.length)); }
-  function next() { clearTimeout(timer); if (paused || hoverPause || document.hidden) return; show(idx + 1); timer = setTimeout(next, dwell(lines[idx])); }
-  function resume() { clearTimeout(timer); if (!paused && !hoverPause && !document.hidden) timer = setTimeout(next, 900); }
-  function setPaused(p) { paused = p; pauseBtn.setAttribute('aria-pressed', String(p)); pauseBtn.setAttribute('aria-label', p ? 'Play messages' : 'Pause messages'); pauseBtn.classList.toggle('is-paused', p); if (p) clearTimeout(timer); else resume(); }
-  pauseBtn.addEventListener('click', function () { setPaused(!paused); });
-  line.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hoverPause = true; clearTimeout(timer); } });
-  line.addEventListener('pointerleave', function () { hoverPause = false; resume(); });
-  line.addEventListener('focusin', function () { hoverPause = true; clearTimeout(timer); });
-  line.addEventListener('focusout', function () { hoverPause = false; resume(); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { if (Date.now() - newsAt > 10 * 60 * 1000) loadNews(); resume(); } else clearTimeout(timer); });
+  setInterval(tick, 5000);
+  A.parentNode.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hold = true; });
+  A.parentNode.addEventListener('pointerleave', function () { hold = false; });
+  A.parentNode.addEventListener('focusin', function () { hold = true; });
+  A.parentNode.addEventListener('focusout', function () { hold = false; });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { build(); if (Date.now() - newsAt > 10 * 60 * 1000) loadNews(); } });
 
   /* ---------- Today panel ---------- */
   function li(parent, text, small, href) {
@@ -1647,7 +1846,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     var g = $('td-greet'), ul = $('td-soon'), nl = $('td-news'), meta = $('td-meta');
     g.textContent = ''; var big = document.createElement('p'); big.className = 'td-big';
     if (today.length) { big.textContent = today[0].h.g[l]; g.appendChild(big); var sm = document.createElement('p'); sm.className = 'small'; sm.textContent = today.map(function (x) { return x.h.n[0]; }).join(' | '); g.appendChild(sm); }
-    else { var hr = now.getHours(); big.textContent = l === 2 ? (hr < 12 ? '\u65e9\u4e0a\u597d' : hr < 18 ? '\u4e0b\u5348\u597d' : '\u665a\u4e0a\u597d') : (hr < 18 ? 'Bonjour' : 'Bonsoir'); g.appendChild(big); var s2 = document.createElement('p'); s2.className = 'small'; s2.textContent = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }); if (soon[0] && soon[0].in <= 7) s2.textContent += ' | ' + holidayLine(soon[0]); g.appendChild(s2); }
+    else { big.textContent = window.CFA_GREET().title; g.appendChild(big); var s2 = document.createElement('p'); s2.className = 'small'; s2.textContent = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }); if (soon[0] && soon[0].in <= 7) s2.textContent += ' | ' + holidayLine(soon[0]); g.appendChild(s2); }
     ul.textContent = ''; if (!soon.length) li(ul, 'Nothing in the next 3 months.'); soon.forEach(function (x) { li(ul, x.h.n[l] + (x.h.approx ? '' : ''), x.h.n[0] + ' | ' + fmt(x.date) + (x.h.approx ? ' (may vary by a day)' : '') + ' | ' + (x.in === 1 ? 'tomorrow' : 'in ' + x.in + ' days')); });
     nl.textContent = ''; var hd = $('td-news-h');
     if (news.length) { news.slice(0, 6).forEach(function (n) { li(nl, n.t, n.d ? n.d : '', n.u); }); hd.hidden = false; }
@@ -1656,17 +1855,15 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     meta.textContent = news.length ? 'Headlines' + (src2 ? ' from ' + src2 : '') + '. Updated ' + new Date(newsAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) + '. Open a headline to read it at its source.' : '';
   }
   function openToday() { panel(); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
-  todayBtn.addEventListener('click', openToday);
   var mt = $('m-today'); if (mt) mt.addEventListener('click', function () { var k = $('kebab-btn'); if (k && k.getAttribute('aria-expanded') === 'true') k.click(); openToday(); });
   $('td-close').addEventListener('click', function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
 
   /* ---------- Start, and follow community changes ---------- */
-  readNews(); build(); show(0); timer = setTimeout(next, dwell(lines[0]));
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { /* lines still change, without movement */ }
+  readNews(); build();
   loadNews(); setInterval(loadNews, 15 * 60 * 1000);
-  new MutationObserver(function () { var cur = lines[idx] && lines[idx].t; readNews(); loadNews(); build(); var i = -1; lines.forEach(function (o, k) { if (o.t === cur) i = k; }); idx = i; if (!paused) resume(); }).observe(root, { attributes: true, attributeFilter: ['data-community', 'data-course'] });
-  new MutationObserver(function () { build(); }).observe(document.querySelector('.ft-src'), { childList: true, subtree: true, characterData: true });
+  new MutationObserver(function () { readNews(); loadNews(); build(); }).observe(root, { attributes: true, attributeFilter: ['data-community', 'data-course'] });
+  new MutationObserver(build).observe(document.querySelector('.ft-src'), { childList: true, subtree: true, characterData: true });
 })();
 </script>
 </body></html>
