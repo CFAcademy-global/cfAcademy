@@ -122,7 +122,7 @@ window.CFA_greetPaint = function () {
 };
 document.addEventListener('DOMContentLoaded', function () {
   window.CFA_greetPaint();
-  setInterval(window.CFA_greetPaint, 1000);
+  setInterval(window.CFA_greetPaint, 30000);
 });
 (function () {
   var r = document.documentElement, id = window.CFA_COMM.active(), c = window.CFA_COMM.get(id).course;
@@ -187,32 +187,22 @@ if (window.CFA_COMM) { window.CFA_COMM.paintSplash(window.CFA_COMM.active()); wi
   window.CFA_LOADER = {
     show: show,
     hide: function () { hide(500); },
-    run: function (work, min) {
-      show();
+    run: function (work) {
       var p; try { p = Promise.resolve(typeof work === 'function' ? work() : work); } catch (e) { p = Promise.reject(e); }
-      var done = function () { hide(min || 500); };
+      var shown = false, wait = setTimeout(function () { shown = true; show(); }, 300);
+      var done = function () { clearTimeout(wait); if (shown) hide(250); };
       p.then(done, done);
       return p;
     }
   };
   /* first load */
-  function first() { ready = true; hide(600); }
-  if (document.readyState === 'complete') first(); else window.addEventListener('load', first);
+  function first() { ready = true; hide(200); }
+  var seen = false; try { seen = sessionStorage.getItem('cfa-seen') === '1'; sessionStorage.setItem('cfa-seen', '1'); } catch (e) {}
+  if (seen) { s.style.transition = 'none'; s.classList.add('is-done'); s.hidden = true; ready = true; }
+  else if (document.readyState !== 'loading') first(); else document.addEventListener('DOMContentLoaded', first);
   setTimeout(function () { if (!ready) { ready = true; hide(0); } }, 6000);
   /* coming back with the browser Back button */
   window.addEventListener('pageshow', function (e) { if (e.persisted) hide(0); });
-  /* opening another page of the site: loader first, then the page opens */
-  document.addEventListener('click', function (e) {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
-    var h = a.getAttribute('href');
-    if (!h || h.charAt(0) === '#' || a.target === '_blank' || a.hasAttribute('download') || /^(mailto:|tel:|javascript:)/i.test(h)) return;
-    var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
-    if (u.origin !== location.origin) return;
-    if (u.pathname === location.pathname && u.search === location.search && u.hash) return;
-    e.preventDefault(); show();
-    setTimeout(function () { location.href = u.href; }, 160);
-  });
 })();
 </script>
 <title>Learner community | Collins French Academy</title>
@@ -1364,40 +1354,40 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   /* ---------- Holidays ---------- */
   /* Names: [English, French, Chinese]. Greeting is what we say on the day. kind: f = fixed date, c = computed. */
   var H = [
-    { id: 'ny', n: ['New Year\u2019s Day', 'Nouvel An', '\u5143\u65e6'], g: ['Happy New Year!', 'Bonne ann\u00e9e !', '\u65b0\u5e74\u5feb\u4e50\uff01'], d: [1, 1] },
-    { id: 'val', n: ['Valentine\u2019s Day', 'Saint-Valentin', '\u60c5\u4eba\u8282'], g: ['Happy Valentine\u2019s Day!', 'Joyeuse Saint-Valentin !', '\u60c5\u4eba\u8282\u5feb\u4e50\uff01'], d: [2, 14] },
-    { id: 'cny', n: ['Chinese New Year', 'Nouvel An chinois', '\u6625\u8282'], g: ['Happy Chinese New Year!', 'Bonne ann\u00e9e du Nouvel An chinois !', '\u65b0\u6625\u5feb\u4e50\uff01'], cal: 'chinese', m: 1, dd: 1, approx: 1 },
-    { id: 'lant', n: ['Lantern Festival', 'F\u00eate des lanternes', '\u5143\u5bb5\u8282'], g: ['Happy Lantern Festival!', 'Joyeuse F\u00eate des lanternes !', '\u5143\u5bb5\u8282\u5feb\u4e50\uff01'], cal: 'chinese', m: 1, dd: 15, approx: 1 },
-    { id: 'wom', n: ['Women\u2019s Day', 'Journ\u00e9e des femmes', '\u5987\u5973\u8282'], g: ['Happy International Women\u2019s Day!', 'Bonne Journ\u00e9e internationale des femmes !', '\u5987\u5973\u8282\u5feb\u4e50\uff01'], d: [3, 8] },
-    { id: 'fra', n: ['Francophonie Day', 'Journ\u00e9e de la Francophonie', '\u56fd\u9645\u6cd5\u8bed\u65e5'], g: ['Happy Francophonie Day!', 'Vive la Francophonie !', '\u56fd\u9645\u6cd5\u8bed\u65e5\u5feb\u4e50\uff01'], d: [3, 20] },
-    { id: 'ram', n: ['Ramadan begins', 'D\u00e9but du ramadan', '\u658b\u6708\u5f00\u59cb'], g: ['Ramadan Mubarak!', 'Ramadan Moubarak !', '\u658b\u6708\u5409\u7965\uff01'], cal: 'islamic-umalqura', m: 9, dd: 1, approx: 1 },
-    { id: 'eidf', n: ['Eid al-Fitr', 'A\u00efd el-Fitr', '\u5f00\u658b\u8282'], g: ['Eid Mubarak!', 'A\u00efd Moubarak !', '\u5f00\u658b\u8282\u5feb\u4e50\uff01'], cal: 'islamic-umalqura', m: 10, dd: 1, approx: 1 },
-    { id: 'gfri', n: ['Good Friday', 'Vendredi saint', '\u8010\u7a23\u53d7\u96be\u65e5'], g: ['Blessed Good Friday', 'Bon vendredi saint', '\u8010\u7a23\u53d7\u96be\u65e5'], easter: -2 },
-    { id: 'east', n: ['Easter', 'P\u00e2ques', '\u590d\u6d3b\u8282'], g: ['Happy Easter!', 'Joyeuses P\u00e2ques !', '\u590d\u6d3b\u8282\u5feb\u4e50\uff01'], easter: 0 },
-    { id: 'eastm', n: ['Easter Monday', 'Lundi de P\u00e2ques', '\u590d\u6d3b\u8282\u661f\u671f\u4e00'], g: ['Happy Easter Monday', 'Bon lundi de P\u00e2ques', '\u590d\u6d3b\u8282\u661f\u671f\u4e00'], easter: 1 },
-    { id: 'zhday', n: ['Chinese Language Day', 'Journ\u00e9e de la langue chinoise', '\u8054\u5408\u56fd\u4e2d\u6587\u65e5'], g: ['Happy Chinese Language Day!', 'Bonne Journ\u00e9e de la langue chinoise !', '\u4e2d\u6587\u65e5\u5feb\u4e50\uff01'], d: [4, 20] },
-    { id: 'earth', n: ['Earth Day', 'Jour de la Terre', '\u5730\u7403\u65e5'], g: ['Happy Earth Day!', 'Bon Jour de la Terre !', '\u5730\u7403\u65e5\u5feb\u4e50\uff01'], d: [4, 22] },
-    { id: 'book', n: ['World Book Day', 'Journ\u00e9e du livre', '\u4e16\u754c\u8bfb\u4e66\u65e5'], g: ['Happy World Book Day!', 'Bonne Journ\u00e9e du livre !', '\u4e16\u754c\u8bfb\u4e66\u65e5\u5feb\u4e50\uff01'], d: [4, 23] },
-    { id: 'lab', n: ['Labour Day', 'F\u00eate du Travail', '\u52b3\u52a8\u8282'], g: ['Happy Labour Day!', 'Bonne F\u00eate du Travail !', '\u52b3\u52a8\u8282\u5feb\u4e50\uff01'], d: [5, 1] },
-    { id: 'mom', n: ['Mother\u2019s Day', 'F\u00eate des m\u00e8res', '\u6bcd\u4eb2\u8282'], g: ['Happy Mother\u2019s Day!', 'Bonne F\u00eate des m\u00e8res !', '\u6bcd\u4eb2\u8282\u5feb\u4e50\uff01'], nth: [5, 0, 2] },
-    { id: 'afr', n: ['Africa Day', 'Journ\u00e9e de l\u2019Afrique', '\u975e\u6d32\u65e5'], g: ['Happy Africa Day!', 'Bonne Journ\u00e9e de l\u2019Afrique !', '\u975e\u6d32\u65e5\u5feb\u4e50\uff01'], d: [5, 25] },
-    { id: 'eida', n: ['Eid al-Adha', 'A\u00efd el-Kebir', '\u5b97\u7272\u8282'], g: ['Eid Mubarak!', 'A\u00efd Moubarak !', '\u5b97\u7272\u8282\u5feb\u4e50\uff01'], cal: 'islamic-umalqura', m: 12, dd: 10, approx: 1 },
-    { id: 'mad', n: ['Madaraka Day', 'F\u00eate de Madaraka', '\u9a6c\u8fbe\u62c9\u5361\u65e5'], g: ['Happy Madaraka Day!', 'Bonne F\u00eate de Madaraka !', '\u9a6c\u8fbe\u62c9\u5361\u65e5\u5feb\u4e50\uff01'], d: [6, 1] },
-    { id: 'dbt', n: ['Dragon Boat Festival', 'F\u00eate des bateaux-dragons', '\u7aef\u5348\u8282'], g: ['Happy Dragon Boat Festival!', 'Joyeuse F\u00eate des bateaux-dragons !', '\u7aef\u5348\u8282\u5feb\u4e50\uff01'], cal: 'chinese', m: 5, dd: 5 },
-    { id: 'fat', n: ['Father\u2019s Day', 'F\u00eate des p\u00e8res', '\u7236\u4eb2\u8282'], g: ['Happy Father\u2019s Day!', 'Bonne F\u00eate des p\u00e8res !', '\u7236\u4eb2\u8282\u5feb\u4e50\uff01'], nth: [6, 0, 3] },
-    { id: 'mus', n: ['Music Day', 'F\u00eate de la musique', '\u97f3\u4e50\u8282'], g: ['Happy Music Day!', 'Bonne F\u00eate de la musique !', '\u97f3\u4e50\u8282\u5feb\u4e50\uff01'], d: [6, 21] },
-    { id: 'us4', n: ['US Independence Day', 'F\u00eate de l\u2019Ind\u00e9pendance am\u00e9ricaine', '\u7f8e\u56fd\u72ec\u7acb\u65e5'], g: ['Happy 4th of July!', 'Bonne F\u00eate de l\u2019Ind\u00e9pendance !', '\u7f8e\u56fd\u72ec\u7acb\u65e5\u5feb\u4e50\uff01'], d: [7, 4] },
-    { id: 'bas', n: ['Bastille Day', 'F\u00eate nationale', '\u6cd5\u56fd\u56fd\u5e86\u65e5'], g: ['Happy Bastille Day!', 'Bonne F\u00eate nationale !', '\u6cd5\u56fd\u56fd\u5e86\u65e5\u5feb\u4e50\uff01'], d: [7, 14] },
-    { id: 'mid', n: ['Mid-Autumn Festival', 'F\u00eate de la mi-automne', '\u4e2d\u79cb\u8282'], g: ['Happy Mid-Autumn Festival!', 'Joyeuse F\u00eate de la mi-automne !', '\u4e2d\u79cb\u8282\u5feb\u4e50\uff01'], cal: 'chinese', m: 8, dd: 15 },
-    { id: 'tea', n: ['World Teachers\u2019 Day', 'Journ\u00e9e des enseignants', '\u4e16\u754c\u6559\u5e08\u65e5'], g: ['Happy World Teachers\u2019 Day!', 'Bonne Journ\u00e9e des enseignants !', '\u4e16\u754c\u6559\u5e08\u65e5\u5feb\u4e50\uff01'], d: [10, 5] },
-    { id: 'prc', n: ['China National Day', 'F\u00eate nationale chinoise', '\u56fd\u5e86\u8282'], g: ['Happy National Day!', 'Bonne F\u00eate nationale chinoise !', '\u56fd\u5e86\u8282\u5feb\u4e50\uff01'], d: [10, 1] },
-    { id: 'mas', n: ['Mashujaa Day', 'Journ\u00e9e Mashujaa', '\u9a6c\u6dd1\u8d3e\u65e5'], g: ['Happy Mashujaa Day!', 'Bonne Journ\u00e9e Mashujaa !', '\u9a6c\u6dd1\u8d3e\u65e5\u5feb\u4e50\uff01'], d: [10, 20] },
-    { id: 'tha', n: ['Thanksgiving (US)', 'Thanksgiving (\u00c9tats-Unis)', '\u611f\u6069\u8282'], g: ['Happy Thanksgiving!', 'Joyeux Thanksgiving !', '\u611f\u6069\u8282\u5feb\u4e50\uff01'], nth: [11, 4, 4] },
-    { id: 'hr', n: ['Human Rights Day', 'Journ\u00e9e des droits de l\u2019homme', '\u4e16\u754c\u4eba\u6743\u65e5'], g: ['Human Rights Day', 'Journ\u00e9e des droits de l\u2019homme', '\u4e16\u754c\u4eba\u6743\u65e5'], d: [12, 10] },
-    { id: 'jam', n: ['Jamhuri Day', 'F\u00eate de Jamhuri', '\u5171\u548c\u56fd\u65e5'], g: ['Happy Jamhuri Day!', 'Bonne F\u00eate de Jamhuri !', '\u5171\u548c\u56fd\u65e5\u5feb\u4e50\uff01'], d: [12, 12] },
-    { id: 'xmas', n: ['Christmas', 'No\u00ebl', '\u5723\u8bde\u8282'], g: ['Merry Christmas!', 'Joyeux No\u00ebl !', '\u5723\u8bde\u5feb\u4e50\uff01'], d: [12, 25], warm: 1 },
-    { id: 'box', n: ['Boxing Day', 'Lendemain de No\u00ebl', '\u793c\u54c1\u65e5'], g: ['Happy Boxing Day', 'Bon lendemain de No\u00ebl', '\u793c\u54c1\u65e5\u5feb\u4e50'], d: [12, 26] },
-    { id: 'nye', n: ['New Year\u2019s Eve', 'R\u00e9veillon', '\u8de8\u5e74\u591c'], g: ['Happy New Year\u2019s Eve!', 'Bon r\u00e9veillon !', '\u8de8\u5e74\u591c\u5feb\u4e50\uff01'], d: [12, 31] }
+    { id: 'ny', n: ['New Year\u2019s Day', 'Nouvel An', 'Yu\u00e1nd\u00e0n'], g: ['Happy New Year!', 'Bonne ann\u00e9e !', 'X\u012bnni\u00e1n ku\u00e0il\u00e8!'], d: [1, 1] },
+    { id: 'val', n: ['Valentine\u2019s Day', 'Saint-Valentin', 'Q\u00edngr\u00e9n Ji\u00e9'], g: ['Happy Valentine\u2019s Day!', 'Joyeuse Saint-Valentin !', 'Q\u00edngr\u00e9n Ji\u00e9 ku\u00e0il\u00e8!'], d: [2, 14] },
+    { id: 'cny', n: ['Chinese New Year', 'Nouvel An chinois', 'Ch\u016bnji\u00e9'], g: ['Happy Chinese New Year!', 'Bonne ann\u00e9e du Nouvel An chinois !', 'X\u012bnch\u016bn ku\u00e0il\u00e8!'], cal: 'chinese', m: 1, dd: 1, approx: 1 },
+    { id: 'lant', n: ['Lantern Festival', 'F\u00eate des lanternes', 'Yu\u00e1nxi\u0101o Ji\u00e9'], g: ['Happy Lantern Festival!', 'Joyeuse F\u00eate des lanternes !', 'Yu\u00e1nxi\u0101o Ji\u00e9 ku\u00e0il\u00e8!'], cal: 'chinese', m: 1, dd: 15, approx: 1 },
+    { id: 'wom', n: ['Women\u2019s Day', 'Journ\u00e9e des femmes', 'F\u00f9n\u01da Ji\u00e9'], g: ['Happy International Women\u2019s Day!', 'Bonne Journ\u00e9e internationale des femmes !', 'F\u00f9n\u01da Ji\u00e9 ku\u00e0il\u00e8!'], d: [3, 8] },
+    { id: 'fra', n: ['Francophonie Day', 'Journ\u00e9e de la Francophonie', 'Gu\u00f3j\u00ec F\u01cey\u01d4 R\u00ec'], g: ['Happy Francophonie Day!', 'Vive la Francophonie !', 'F\u01cey\u01d4 R\u00ec ku\u00e0il\u00e8!'], d: [3, 20] },
+    { id: 'ram', n: ['Ramadan begins', 'D\u00e9but du ramadan', 'Zh\u0101iyu\u00e8 k\u0101ish\u01d0'], g: ['Ramadan Mubarak!', 'Ramadan Moubarak !', 'Zh\u0101iyu\u00e8 j\u00edxi\u00e1ng!'], cal: 'islamic-umalqura', m: 9, dd: 1, approx: 1 },
+    { id: 'eidf', n: ['Eid al-Fitr', 'A\u00efd el-Fitr', 'K\u0101izh\u0101i Ji\u00e9'], g: ['Eid Mubarak!', 'A\u00efd Moubarak !', 'K\u0101izh\u0101i Ji\u00e9 ku\u00e0il\u00e8!'], cal: 'islamic-umalqura', m: 10, dd: 1, approx: 1 },
+    { id: 'gfri', n: ['Good Friday', 'Vendredi saint', 'Y\u0113s\u016b Sh\u00f2un\u00e0n R\u00ec'], g: ['Blessed Good Friday', 'Bon vendredi saint', 'Y\u0113s\u016b Sh\u00f2un\u00e0n R\u00ec'], easter: -2 },
+    { id: 'east', n: ['Easter', 'P\u00e2ques', 'F\u00f9hu\u00f3 Ji\u00e9'], g: ['Happy Easter!', 'Joyeuses P\u00e2ques !', 'F\u00f9hu\u00f3 Ji\u00e9 ku\u00e0il\u00e8!'], easter: 0 },
+    { id: 'eastm', n: ['Easter Monday', 'Lundi de P\u00e2ques', 'F\u00f9hu\u00f3 Ji\u00e9 X\u012bngq\u012by\u012b'], g: ['Happy Easter Monday', 'Bon lundi de P\u00e2ques', 'F\u00f9hu\u00f3 Ji\u00e9 X\u012bngq\u012by\u012b'], easter: 1 },
+    { id: 'zhday', n: ['Chinese Language Day', 'Journ\u00e9e de la langue chinoise', 'Li\u00e1nh\u00e9gu\u00f3 Zh\u014dngw\u00e9n R\u00ec'], g: ['Happy Chinese Language Day!', 'Bonne Journ\u00e9e de la langue chinoise !', 'Zh\u014dngw\u00e9n R\u00ec ku\u00e0il\u00e8!'], d: [4, 20] },
+    { id: 'earth', n: ['Earth Day', 'Jour de la Terre', 'D\u00ecqi\u00fa R\u00ec'], g: ['Happy Earth Day!', 'Bon Jour de la Terre !', 'D\u00ecqi\u00fa R\u00ec ku\u00e0il\u00e8!'], d: [4, 22] },
+    { id: 'book', n: ['World Book Day', 'Journ\u00e9e du livre', 'Sh\u00ecji\u00e8 D\u00fash\u016b R\u00ec'], g: ['Happy World Book Day!', 'Bonne Journ\u00e9e du livre !', 'D\u00fash\u016b R\u00ec ku\u00e0il\u00e8!'], d: [4, 23] },
+    { id: 'lab', n: ['Labour Day', 'F\u00eate du Travail', 'L\u00e1od\u00f2ng Ji\u00e9'], g: ['Happy Labour Day!', 'Bonne F\u00eate du Travail !', 'L\u00e1od\u00f2ng Ji\u00e9 ku\u00e0il\u00e8!'], d: [5, 1] },
+    { id: 'mom', n: ['Mother\u2019s Day', 'F\u00eate des m\u00e8res', 'M\u01d4q\u012bn Ji\u00e9'], g: ['Happy Mother\u2019s Day!', 'Bonne F\u00eate des m\u00e8res !', 'M\u01d4q\u012bn Ji\u00e9 ku\u00e0il\u00e8!'], nth: [5, 0, 2] },
+    { id: 'afr', n: ['Africa Day', 'Journ\u00e9e de l\u2019Afrique', 'F\u0113izh\u014du R\u00ec'], g: ['Happy Africa Day!', 'Bonne Journ\u00e9e de l\u2019Afrique !', 'F\u0113izh\u014du R\u00ec ku\u00e0il\u00e8!'], d: [5, 25] },
+    { id: 'eida', n: ['Eid al-Adha', 'A\u00efd el-Kebir', 'Z\u01ceish\u0113ng Ji\u00e9'], g: ['Eid Mubarak!', 'A\u00efd Moubarak !', 'Z\u01ceish\u0113ng Ji\u00e9 ku\u00e0il\u00e8!'], cal: 'islamic-umalqura', m: 12, dd: 10, approx: 1 },
+    { id: 'mad', n: ['Madaraka Day', 'F\u00eate de Madaraka', 'M\u01ced\u00e1l\u0101k\u01ce R\u00ec'], g: ['Happy Madaraka Day!', 'Bonne F\u00eate de Madaraka !', 'M\u01ced\u00e1l\u0101k\u01ce R\u00ec ku\u00e0il\u00e8!'], d: [6, 1] },
+    { id: 'dbt', n: ['Dragon Boat Festival', 'F\u00eate des bateaux-dragons', 'Du\u0101nw\u01d4 Ji\u00e9'], g: ['Happy Dragon Boat Festival!', 'Joyeuse F\u00eate des bateaux-dragons !', 'Du\u0101nw\u01d4 \u0101nk\u0101ng!'], cal: 'chinese', m: 5, dd: 5 },
+    { id: 'fat', n: ['Father\u2019s Day', 'F\u00eate des p\u00e8res', 'F\u00f9q\u012bn Ji\u00e9'], g: ['Happy Father\u2019s Day!', 'Bonne F\u00eate des p\u00e8res !', 'F\u00f9q\u012bn Ji\u00e9 ku\u00e0il\u00e8!'], nth: [6, 0, 3] },
+    { id: 'mus', n: ['Music Day', 'F\u00eate de la musique', 'Y\u012bnyu\u00e8 Ji\u00e9'], g: ['Happy Music Day!', 'Bonne F\u00eate de la musique !', 'Y\u012bnyu\u00e8 Ji\u00e9 ku\u00e0il\u00e8!'], d: [6, 21] },
+    { id: 'us4', n: ['US Independence Day', 'F\u00eate de l\u2019Ind\u00e9pendance am\u00e9ricaine', 'M\u011bigu\u00f3 D\u00fal\u00ec R\u00ec'], g: ['Happy 4th of July!', 'Bonne F\u00eate de l\u2019Ind\u00e9pendance !', 'D\u00fal\u00ec R\u00ec ku\u00e0il\u00e8!'], d: [7, 4] },
+    { id: 'bas', n: ['Bastille Day', 'F\u00eate nationale', 'F\u01cegu\u00f3 Gu\u00f3q\u00ecng R\u00ec'], g: ['Happy Bastille Day!', 'Bonne F\u00eate nationale !', 'Gu\u00f3q\u00ecng ku\u00e0il\u00e8!'], d: [7, 14] },
+    { id: 'mid', n: ['Mid-Autumn Festival', 'F\u00eate de la mi-automne', 'Zh\u014dngqi\u016b Ji\u00e9'], g: ['Happy Mid-Autumn Festival!', 'Joyeuse F\u00eate de la mi-automne !', 'Zh\u014dngqi\u016b ku\u00e0il\u00e8!'], cal: 'chinese', m: 8, dd: 15 },
+    { id: 'tea', n: ['World Teachers\u2019 Day', 'Journ\u00e9e des enseignants', 'Sh\u00ecji\u00e8 Ji\u00e0osh\u012b R\u00ec'], g: ['Happy World Teachers\u2019 Day!', 'Bonne Journ\u00e9e des enseignants !', 'Ji\u00e0osh\u012b R\u00ec ku\u00e0il\u00e8!'], d: [10, 5] },
+    { id: 'prc', n: ['China National Day', 'F\u00eate nationale chinoise', 'Gu\u00f3q\u00ecng Ji\u00e9'], g: ['Happy National Day!', 'Bonne F\u00eate nationale chinoise !', 'Gu\u00f3q\u00ecng Ji\u00e9 ku\u00e0il\u00e8!'], d: [10, 1] },
+    { id: 'mas', n: ['Mashujaa Day', 'Journ\u00e9e Mashujaa', 'M\u01cesh\u016bji\u01ce R\u00ec'], g: ['Happy Mashujaa Day!', 'Bonne Journ\u00e9e Mashujaa !', 'M\u01cesh\u016bji\u01ce R\u00ec ku\u00e0il\u00e8!'], d: [10, 20] },
+    { id: 'tha', n: ['Thanksgiving (US)', 'Thanksgiving (\u00c9tats-Unis)', 'G\u01cen\u2019\u0113n Ji\u00e9'], g: ['Happy Thanksgiving!', 'Joyeux Thanksgiving !', 'G\u01cen\u2019\u0113n Ji\u00e9 ku\u00e0il\u00e8!'], nth: [11, 4, 4] },
+    { id: 'hr', n: ['Human Rights Day', 'Journ\u00e9e des droits de l\u2019homme', 'Sh\u00ecji\u00e8 R\u00e9nqu\u00e1n R\u00ec'], g: ['Human Rights Day', 'Journ\u00e9e des droits de l\u2019homme', 'Sh\u00ecji\u00e8 R\u00e9nqu\u00e1n R\u00ec'], d: [12, 10] },
+    { id: 'jam', n: ['Jamhuri Day', 'F\u00eate de Jamhuri', 'G\u00f2ngh\u00e9gu\u00f3 R\u00ec'], g: ['Happy Jamhuri Day!', 'Bonne F\u00eate de Jamhuri !', 'G\u00f2ngh\u00e9gu\u00f3 R\u00ec ku\u00e0il\u00e8!'], d: [12, 12] },
+    { id: 'xmas', n: ['Christmas', 'No\u00ebl', 'Sh\u00e8ngd\u00e0n Ji\u00e9'], g: ['Merry Christmas!', 'Joyeux No\u00ebl !', 'Sh\u00e8ngd\u00e0n ku\u00e0il\u00e8!'], d: [12, 25], warm: 1 },
+    { id: 'box', n: ['Boxing Day', 'Lendemain de No\u00ebl', 'L\u01d0p\u01d0n R\u00ec'], g: ['Happy Boxing Day', 'Bon lendemain de No\u00ebl', 'L\u01d0p\u01d0n R\u00ec ku\u00e0il\u00e8'], d: [12, 26] },
+    { id: 'nye', n: ['New Year\u2019s Eve', 'R\u00e9veillon', 'Ku\u00e0ni\u00e1n Y\u00e8'], g: ['Happy New Year\u2019s Eve!', 'Bon r\u00e9veillon !', 'Ku\u00e0ni\u00e1n ku\u00e0il\u00e8!'], d: [12, 31] }
   ];
   function easter(y) { var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); }
   function nth(y, mo, wd, n) { var d = new Date(y, mo - 1, 1); d.setDate(1 + ((wd - d.getDay() + 7) % 7) + 7 * (n - 1)); return d; }
@@ -1438,7 +1428,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
 
   /* ---------- Language ---------- */
   function L() { return root.getAttribute('data-course') === 'zh' ? 2 : 1; }  /* index into the name arrays: 1 French, 2 Chinese */
-  function inDays(n) { var l = L(); if (n === 0) return null; if (l === 2) return n === 1 ? '\u660e\u5929' : n + '\u5929\u540e'; return n === 1 ? 'demain' : 'dans ' + n + ' jours'; }
+  function inDays(n) { var l = L(); if (n === 0) return null; if (l === 2) return n === 1 ? 'm\u00edngti\u0101n' : n + ' ti\u0101n h\u00f2u'; return n === 1 ? 'demain' : 'dans ' + n + ' jours'; }
   function holidayLine(it) {
     var l = L(); if (it.in === 0) return it.h.g[l];
     var when = inDays(it.in); return l === 2 ? it.h.n[2] + ' ' + when : it.h.n[1] + ' ' + when;
@@ -1475,7 +1465,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     A.setAttribute('data-key', key); A.textContent = '';
     if (o.news) {
       var tag = document.createElement('span'), a = document.createElement('a');
-      tag.className = 'ft-tag'; tag.textContent = L() === 2 ? '\u65b0\u95fb' : 'Actu';
+      tag.className = 'ft-tag'; tag.textContent = L() === 2 ? 'X\u012bnw\u00e9n' : 'Actu';
       a.href = o.u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = o.t; a.title = o.t;
       A.appendChild(tag); A.appendChild(document.createTextNode(' ')); A.appendChild(a);
     } else A.textContent = o.t;
@@ -1528,6 +1518,9 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
 })();
 </script>
 <style id="premium">
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 /* PREMIUM PALETTE: change the colours here and they follow across the page.
    French: ink navy, pearl white, crimson. Chinese: oxblood, warm gold, lacquer red. */
 html:root { --cc: #7fa7ff; --cc-on: #040c26; --gold: #d8bd7e;
@@ -1552,7 +1545,7 @@ html:root[data-course="zh"][data-theme="light"] { --gold: #8a6414;
   --hdr-bg: #fffbf1; --hdr-surface: #f8efd8; --hdr-line: #ecdfc0; --hdr-line-strong: #c3a35c; --hdr-ink: #38090d; --hdr-muted: #75493c; }
 
 html:root { background: var(--bg); }
-html:root body { background-color: var(--bg); background-image: radial-gradient(70rem 34rem at 88% -10%, color-mix(in srgb, var(--cc) 17%, transparent), transparent 64%), radial-gradient(50rem 30rem at -5% 30%, color-mix(in srgb, var(--gold) 7%, transparent), transparent 64%); background-attachment: fixed; }
+html:root body { background-color: var(--bg); background-image: radial-gradient(70rem 34rem at 88% -10%, color-mix(in srgb, var(--cc) 17%, transparent), transparent 64%), radial-gradient(50rem 30rem at -5% 30%, color-mix(in srgb, var(--gold) 7%, transparent), transparent 64%); }
 ::selection { background: color-mix(in srgb, var(--cc) 40%, transparent); }
 
 /* brighter red in big headlines on dark pages, for easy reading */
@@ -1586,5 +1579,77 @@ html:root .tile:not(.is-soon) { background-image: linear-gradient(150deg, rgba(2
 
 /* form fields */
 html:root :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]), select, textarea):focus-visible { border-color: var(--cc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cc) 26%, transparent); }
+
+/* full width: no empty side bands on wide screens */
+html:root .wrap { max-width: none; padding-inline: max(16px, 3.5vw, env(safe-area-inset-left, 0px)); }
+html:root .site-header { padding-inline: max(16px, 3.5vw, env(safe-area-inset-left, 0px)); }
+html:root .site-header .wrap { padding-inline: 0; }
+html:root .mobile-menu:not([hidden]) { right: max(16px, 3.5vw); }
+@media (max-width: 759px) { html:root .mobile-menu:not([hidden]) { right: 0; } }
 </style>
+<style id="covers">
+/* LESS NOISE: descriptions that only repeated the titles */
+.page-head .label, .page-head .lead, .split > .head > p, main .label:has(+ h2), .mm-link small, .mm-greet span { display: none !important; }
+main .card h3 ~ p, .acc h3 + p, .acc .note, #s-via, .hero p.greet, .hero .lead, .sc-sub { display: none !important; }
+/* second language (the community's), under headings and menu names */
+.tl { display: block; font-size: max(.8rem, .55em); font-weight: 600; letter-spacing: 0; line-height: 1.3; margin-top: .15em; opacity: .72; text-transform: none; }
+.mm-link .tl { font-size: .8rem; }
+
+/* COVER CARDS: pale card, soft shapes in the community colour, bold title */
+html:root:root:root main .card { --deep: #3552c4; --tint: #7f9cf0; --ink: #16213f; --muted: #4f5878; --surface: #fff; --bg: #f3f5fb; --line: #e1e5f0; --line-strong: #b9c2da; --cc: var(--deep); --cc-on: #fff; --red-text: var(--deep);
+  color: var(--ink); background-color: #fbfbfd; border: 1px solid #e3e6f0; border-radius: 16px; box-shadow: 0 16px 30px -20px rgba(0,0,0,.55); overflow: hidden; }
+html:root:root:root[data-community="lcm"] main .card { --deep: #b45a0a; --tint: #f6a44e; }
+html:root:root:root[data-community="mcc"] main .card, html:root:root:root[data-course="zh"] main .card { --deep: #b3261c; --tint: #e8b64c; }
+html:root:root:root main .card :is(h2, h3, h4, strong, li, summary, label) { color: var(--ink); }
+/* 1: overlapping bubbles */
+html:root:root:root main .card:nth-of-type(3n+1) { background-image: radial-gradient(circle 4.2rem at calc(100% - 2.2rem) 1.6rem, color-mix(in srgb, var(--tint) 42%, transparent) 98%, transparent), radial-gradient(circle 6.5rem at calc(100% - 7rem) -1.5rem, color-mix(in srgb, var(--deep) 16%, transparent) 98%, transparent), radial-gradient(circle 4rem at 1rem calc(100% + 1.8rem), color-mix(in srgb, var(--deep) 18%, transparent) 98%, transparent); }
+/* 2: folded ribbons */
+html:root:root:root main .card:nth-of-type(3n+2) { background-image: linear-gradient(225deg, color-mix(in srgb, var(--deep) 70%, transparent) 0 3.2rem, transparent 3.2rem 3.8rem, color-mix(in srgb, var(--tint) 32%, transparent) 3.8rem 6.2rem, transparent 6.2rem), linear-gradient(315deg, color-mix(in srgb, var(--deep) 38%, transparent) 0 2.6rem, transparent 2.6rem); }
+/* 3: wide arcs */
+html:root:root:root main .card:nth-of-type(3n) { background-image: radial-gradient(circle at -12% 50%, color-mix(in srgb, var(--deep) 11%, transparent) 0 5rem, transparent 5.1rem 5.6rem, color-mix(in srgb, var(--deep) 8%, transparent) 5.7rem 8rem, transparent 8.1rem), linear-gradient(0deg, color-mix(in srgb, var(--deep) 75%, transparent) 0 .5rem, transparent .5rem); }
+main .card h3 { font-size: 1.4rem; line-height: 1.15; font-weight: 800; }
+
+/* a chosen community: outline and tick, like a selected cover */
+.comm-opt { position: relative; }
+.comm-opt:has(input:checked) { outline: 3px solid var(--cc); outline-offset: 1px; }
+.comm-opt:has(input:checked)::after { content: "\2713"; position: absolute; right: 0; bottom: 0; width: 1.8rem; height: 1.6rem; display: grid; place-items: center; background: var(--cc); color: var(--cc-on); font-weight: 800; border-radius: 12px 0 8px 0; }
+</style>
+<script>
+/* English first, then the community's language, on headings and menu names. */
+(function () {
+  var T = {
+    'learn, discover, play, be inspired': ['Apprendre, d\u00e9couvrir, s\u2019amuser, s\u2019inspirer', 'Xu\u00e9x\u00ed \u00b7 F\u0101xi\u00e0n \u00b7 W\u00e1nl\u00e8 \u00b7 Q\u01d0f\u0101'],
+    'structured courses': ['Cours structur\u00e9s', 'X\u00ect\u01d2ng k\u00e8ch\u00e9ng'], 'structured lessons': ['Le\u00e7ons structur\u00e9es', 'X\u00ect\u01d2ng k\u00e8ch\u00e9ng'],
+    'francophone culture': ['Culture francophone', 'Zh\u014dnggu\u00f3 w\u00e9nhu\u00e0'], 'chinese culture': ['Culture chinoise', 'Zh\u014dnggu\u00f3 w\u00e9nhu\u00e0'], 'culture': ['Culture', 'W\u00e9nhu\u00e0'],
+    'playful space': ['Espace jeux', 'Q\u00f9w\u00e8i ti\u0101nd\u00ec'], 'games and quizzes': ['Jeux et quiz', 'Y\u00f3ux\u00ec y\u01d4 c\u00e8y\u00e0n'], 'daily inspiration': ['L\u2019inspiration du jour', 'M\u011bir\u00ec l\u00edngg\u01cen'],
+    'choose your level and experience': ['Choisissez votre niveau', 'Xu\u01cenz\u00e9 n\u01d0 de shu\u01d0p\u00edng'],
+    'learn together': ['Apprendre ensemble', 'Y\u00ecq\u01d0 xu\u00e9x\u00ed'], 'learner community': ['Communaut\u00e9', 'Xu\u00e9x\u00ed sh\u00e8q\u016b'],
+    'community group': ['Groupe', 'Q\u00fanli\u00e1o'], 'academy channel': ['Cha\u00eene de l\u2019acad\u00e9mie', 'Xu\u00e9yu\u00e0n p\u00ednd\u00e0o'], 'club group': ['Groupe du club', 'Sh\u00e8tu\u00e1n q\u00fan'], 'club channel': ['Cha\u00eene du club', 'Sh\u00e8tu\u00e1n p\u00ednd\u00e0o'],
+    'a friendly place to practise': ['Un lieu pour pratiquer', 'Y\u01d2uh\u01ceo de li\u00e0nx\u00ed ti\u0101nd\u00ec'], 'ask and help': ['Demander et aider', 'T\u00edw\u00e8n y\u01d4 b\u0101ngzh\u00f9'], 'practise together': ['Pratiquer ensemble', 'Y\u00ecq\u01d0 li\u00e0nx\u00ed'], 'stay informed': ['Restez inform\u00e9', 'J\u00edsh\u00ed li\u01ceoji\u011b'], 'respect first': ['Le respect d\u2019abord', 'Z\u016bnzh\u00f2ng d\u00ec-y\u012b'],
+    'a real academy, online': ['Une vraie acad\u00e9mie en ligne', 'Zh\u0113nzh\u00e8ng de xi\u00e0nsh\u00e0ng xu\u00e9yu\u00e0n'], 'who we are': ['Qui sommes-nous', 'Gu\u0101ny\u00fa w\u01d2men'], 'four skills, every lesson': ['Quatre comp\u00e9tences', 'S\u00ec xi\u00e0ng j\u00ecn\u00e9ng'],
+    'listen': ['\u00c9couter', 'T\u012bng'], 'speak': ['Parler', 'Shu\u014d'], 'read': ['Lire', 'D\u00fa'], 'write': ['\u00c9crire', 'Xi\u011b'], 'questions? we are here': ['Des questions ?', 'Y\u01d2u w\u00e8nt\u00ed ma?'],
+    'join, log in and get help': ['Inscription, connexion, aide', 'Zh\u00f9c\u00e8, d\u0113ngl\u00f9 y\u01d4 b\u0101ngzh\u00f9'], 'registration and log in': ['Inscription et connexion', 'Zh\u00f9c\u00e8 y\u01d4 d\u0113ngl\u00f9'],
+    'create account': ['Cr\u00e9er un compte', 'Chu\u00e0ngji\u00e0n zh\u00e0ngh\u00f9'], 'welcome back': ['Bon retour', 'Hu\u0101ny\u00edng hu\u00edl\u00e1i'], 'talk to the academy': ['Contacter l\u2019acad\u00e9mie', 'Li\u00e1nx\u00ec xu\u00e9yu\u00e0n'], 'share an idea': ['Partagez une id\u00e9e', 'F\u0113nxi\u01ceng xi\u01cengf\u01ce'],
+    'your learning': ['Votre apprentissage', 'W\u01d2 de xu\u00e9x\u00ed'], 'sign in to see your learner centre': ['Connectez-vous', 'Q\u01d0ng xi\u0101n d\u0113ngl\u00f9'], 'the race': ['La course', 'B\u01d0s\u00e0i'],
+    'chinese community group': ['Groupe chinois', 'Zh\u014dngw\u00e9n q\u00fan'], 'mmust chinese club channel': ['Cha\u00eene du club', 'Sh\u00e8tu\u00e1n p\u00ednd\u00e0o'], 'mmust chinese club': ['Club chinois', 'Zh\u014dngw\u00e9n sh\u00e8'], 'home': ['Accueil', 'Sh\u01d2uy\u00e8'], 'courses': ['Cours', 'K\u00e8ch\u00e9ng'], 'community': ['Communaut\u00e9', 'Sh\u00e8q\u016b'], 'account': ['Compte', 'Zh\u00e0ngh\u00f9'], 'about': ['\u00c0 propos', 'Gu\u0101ny\u00fa'], 'today': ['Aujourd\u2019hui', 'J\u012bnti\u0101n'], 'my learning': ['Mon apprentissage', 'W\u01d2 de xu\u00e9x\u00ed'], 'admin centre': ['Administration', 'Gu\u01cenl\u01d0 zh\u014dngx\u012bn']
+  };
+  var busy = false;
+  function paint() {
+    busy = false;
+    var zh = document.documentElement.getAttribute('data-course') === 'zh' ? 1 : 0;
+    document.querySelectorAll('main h1, main h2, main h3, .mm-link strong').forEach(function (h) {
+      var old = h.querySelector(':scope > .tl'), c = h.cloneNode(true);
+      var t = c.querySelector('.tl'); if (t) t.remove();
+      var key = c.textContent.replace(/\s+/g, ' ').trim().toLowerCase().replace(/[.!]+$/, ''), m = T[key], want = m ? m[zh] : '';
+      if (old && old.textContent === want) return;
+      if (old) old.remove();
+      if (want && want.toLowerCase() !== key) { var e = document.createElement('span'); e.className = 'tl'; e.lang = zh ? 'zh-Latn' : 'fr'; e.textContent = want; h.appendChild(e); }
+    });
+  }
+  function soon() { if (!busy) { busy = true; requestAnimationFrame(paint); } }
+  paint();
+  new MutationObserver(soon).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ['data-course', 'data-community'] });
+})();
+</script>
 </body></html>
