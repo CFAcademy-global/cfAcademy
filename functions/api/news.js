@@ -30,22 +30,14 @@ function tag(xml, name) {
 }
 
 async function fetchFeed(query, locale) {
-  var url = new URL('https://news.google.com/rss/search');
-
-  url.searchParams.set('q', query + ' when:3d');
-  url.searchParams.set('hl', locale.hl);
-  url.searchParams.set('gl', locale.gl);
-  url.searchParams.set('ceid', locale.ceid);
-
- var response = await fetch(url.toString(), {
-  headers: {
-    'Accept': 'application/rss+xml, application/xml, text/xml',
-    'User-Agent': 'Mozilla/5.0 (compatible; CFAcademyNews/1.0)'
-  }
-});
+  var response = await fetch('https://nation.africa/kenya/rss.xml', {
+    headers: {
+      'Accept': 'application/rss+xml, application/xml, text/xml'
+    }
+  });
 
   if (!response.ok) {
-    throw new Error('News feed unavailable: ' + response.status);
+    throw new Error('Daily Nation feed unavailable: ' + response.status);
   }
 
   var xml = await response.text();
