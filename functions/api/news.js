@@ -106,18 +106,22 @@ var articles = [];
 var successfulFeeds = 0;
 var failedFeeds = [];
 
-results.forEach(function (result, index) {
-  if (result.status === 'fulfilled') {
-    successfulFeeds++;
-    articles = articles.concat(result.value);
-  } else {
-    failedFeeds.push({
-      feed: feeds[index].query,
-      error: String(result.reason)
-    });
+var feeds = [
+  {
+    query: 'Daily Nation Kenya',
+    locale: { hl: 'en-KE', gl: 'KE', ceid: 'KE:en' }
   }
-});
+];
 
+var results = await Promise.allSettled(
+  feeds.map(function (feed) {
+    return fetchFeed(feed.query, feed.locale);
+  })
+);
+
+var articles = [];
+var successfulFeeds = 0;
+var failedFeeds = [];
   var seen = {};
 
   var unique = articles.filter(function (item) {
