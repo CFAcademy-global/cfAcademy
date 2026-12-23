@@ -157,9 +157,9 @@ results.forEach(function (result, index) {
       items: items,
       source: 'Google News RSS',
       community: community,
-      successfulFeeds: successfulFeeds,
-      totalFeeds: feeds.length,
-      updated: new Date().toISOString()
+     successfulFeeds: successfulFeeds,
+failedFeeds: failedFeeds,
+totalFeeds: feeds.length,
     }),
     {
       headers: {
