@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html{background:#030c28}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><a class="skip" href="#main">Skip to main content</a>
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html{background:#050a1c}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><a class="skip" href="#main">Skip to main content</a>
 <!-- Loading screen: runs first, in the saved course colours, and fades out when the page has loaded -->
 <script>
 window.__t0 = Date.now();
@@ -131,15 +131,15 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 </script>
 <style>
-html { background: #030c28; }
-html[data-course="zh"] { background: #1c0406; }
+html { background: #050a1c; }
+html[data-course="zh"] { background: #170507; }
 /* Community identity colours: change a colour here and it follows everywhere */
 :root { --cc: #6d9bf5; --cc-on: #04102e; }
 :root[data-community="lcm"] { --cc: #ff9a3d; --cc-on: #2a1200; }
 :root[data-community="mcc"] { --cc: #ff6b5e; --cc-on: #2a0503; }
 :root[data-community="kik"] { --cc: #f4f6fb; --cc-on: #04102e; }
 #splash { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: #030c28; color: #fff; font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; transition: opacity .3s ease, visibility 0s linear .3s; animation: sp-failsafe .4s 8s forwards; }
-:root[data-course="zh"] #splash { background: #1c0406; }
+:root[data-course="zh"] #splash { background: #170507; }
 #splash.is-done { opacity: 0; visibility: hidden; }
 #splash .sp-inner { display: grid; justify-items: center; gap: 1.25rem; }
 #splash .sp-logo { width: 84px; height: auto; display: block; overflow: visible; }
@@ -989,6 +989,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     <a class="mm-link" href="account.html"><strong>Account</strong><small>Register, log in, contact, suggestions</small></a>
     <a class="mm-link" href="about.html"><strong>About</strong><small>The academy and its method</small></a>
     <a class="mm-link" id="mm-learner" href="learner.html" hidden><strong>My learning</strong><small>Courses, progress and the race</small></a>
+    <a class="mm-link" id="mm-admin" href="administration.html" hidden><strong>Admin Centre</strong><small>Editor, learners and suggestions</small></a>
     <button class="mm-link" id="m-today" type="button"><strong>Today</strong><small>Holidays and news</small></button>
     <p class="mm-group">Settings</p>
     <div class="mm-settings">
@@ -1006,7 +1007,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       <a class="mbtn" id="n-learner" href="learner.html" hidden>My learning</a>
     </div>
   </nav>
-<script>try{if(localStorage.getItem("cfa-session")==="1"){var a=document.getElementById("n-learner"),b=document.getElementById("mm-learner");if(a)a.hidden=false;if(b)b.hidden=false}}catch(e){}</script>
+<script>try{if(localStorage.getItem("cfa-session")==="1"){var a=document.getElementById("n-learner"),b=document.getElementById("mm-learner");if(a)a.hidden=false;if(b)b.hidden=false}}catch(e){}window.CFA_staff=function(){try{var a=JSON.parse(localStorage.getItem('cfa-account')||'null');return localStorage.getItem('cfa-session')==='1'&&a&&['owner','admin','support'].indexOf(a.role)>=0?a.role:''}catch(e){return ''}};window.CFA_menuStaff=function(){var m=document.getElementById("mm-admin");if(m)m.hidden=!window.CFA_staff()};window.CFA_menuStaff()</script>
 </header>
 
 <main class="wrap" id="main" tabindex="-1">
@@ -1526,4 +1527,64 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   new MutationObserver(build).observe(document.querySelector('.ft-src'), { childList: true, subtree: true, characterData: true });
 })();
 </script>
+<style id="premium">
+/* PREMIUM PALETTE: change the colours here and they follow across the page.
+   French: ink navy, pearl white, crimson. Chinese: oxblood, warm gold, lacquer red. */
+html:root { --cc: #7fa7ff; --cc-on: #040c26; --gold: #d8bd7e;
+  --bg: #050a1c; --surface: #0c1430; --line: #1c2a55; --line-strong: #3a4d85; --ink: #f7f5ef; --muted: #aeb9d6; --red-text: #ff7a80; --focus: #9dbcff;
+  --hdr-bg: #060c22; --hdr-surface: #0d1736; --hdr-line: #1c2a55; --hdr-line-strong: #3a4d85; --hdr-ink: #f7f5ef; --hdr-muted: #aeb9d6;
+  --flag-blue: #4c7ff0; --flag-red: #e0353f; --red: #b5121f; --red-hover: #cf1a29; --tile-navy: #101f5c; }
+html:root[data-community="lcm"] { --cc: #ffab57; --cc-on: #2a1300; }
+html:root[data-community="mcc"] { --cc: #ff7a6c; --cc-on: #2b0604; }
+html:root[data-community="kik"] { --cc: #eef1f8; --cc-on: #0a1230; }
+html:root[data-theme="light"] { --cc: #173f9e; --cc-on: #fff; --gold: #8a6a1f;
+  --bg: #faf8f3; --surface: #ffffff; --line: #e7e1d3; --line-strong: #b9ad90; --ink: #0c1538; --muted: #4f5878; --red-text: #a80f1c; --focus: #173f9e;
+  --hdr-bg: #fffefb; --hdr-surface: #f6f2e9; --hdr-line: #e7e1d3; --hdr-line-strong: #b9ad90; --hdr-ink: #0c1538; --hdr-muted: #4f5878; }
+html:root[data-theme="light"][data-community="lcm"] { --cc: #954300; }
+html:root[data-theme="light"][data-community="mcc"] { --cc: #a81016; }
+html:root[data-theme="light"][data-community="kik"] { --cc: #414b6b; }
+html:root[data-course="zh"] { --gold: #e8c468;
+  --bg: #170507; --surface: #260b0f; --line: #48181d; --line-strong: #7d2e32; --ink: #fbf3e2; --muted: #dcbfa6; --red-text: #f4cd6a; --focus: #f4cd6a;
+  --hdr-bg: #1a0608; --hdr-surface: #2b0d11; --hdr-line: #48181d; --hdr-line-strong: #7d2e32; --hdr-ink: #fbf3e2; --hdr-muted: #dcbfa6;
+  --flag-blue: #e8c468; --flag-red: #dc3a30; --red: #b81d17; --red-hover: #d0271f; --tile-navy: #541016; }
+html:root[data-course="zh"][data-theme="light"] { --gold: #8a6414;
+  --bg: #fcf8ee; --surface: #fffdf7; --line: #ecdfc0; --line-strong: #c3a35c; --ink: #38090d; --muted: #75493c; --red-text: #a3100d; --focus: #8a6414;
+  --hdr-bg: #fffbf1; --hdr-surface: #f8efd8; --hdr-line: #ecdfc0; --hdr-line-strong: #c3a35c; --hdr-ink: #38090d; --hdr-muted: #75493c; }
+
+html:root { background: var(--bg); }
+html:root body { background-color: var(--bg); background-image: radial-gradient(70rem 34rem at 88% -10%, color-mix(in srgb, var(--cc) 17%, transparent), transparent 64%), radial-gradient(50rem 30rem at -5% 30%, color-mix(in srgb, var(--gold) 7%, transparent), transparent 64%); background-attachment: fixed; }
+::selection { background: color-mix(in srgb, var(--cc) 40%, transparent); }
+
+/* brighter red in big headlines on dark pages, for easy reading */
+html:root:not([data-theme="light"]) :is(.hero h1, .page-head h1) span:not(.alt-b) { color: #ff4d58; }
+html:root[data-course="zh"]:not([data-theme="light"]) :is(.hero h1, .page-head h1) span:not(.alt-b) { color: #ff5a48; }
+
+/* wordmark */
+html:root:not([data-course="zh"]) :is(.wm-name,.wm-txt) .b { color: #7fa7ff; }
+html:root:not([data-course="zh"]) :is(.wm-name,.wm-txt) .r { color: #ff5a63; }
+html:root[data-theme="light"]:not([data-course="zh"]) :is(.wm-name,.wm-txt) .b { color: #173f9e; }
+html:root[data-theme="light"]:not([data-course="zh"]) :is(.wm-name,.wm-txt) .r { color: #b5121f; }
+
+/* buttons: enamel finish */
+html:root .btn { border-radius: 999px; transition: filter .15s ease, box-shadow .15s ease, border-color .15s ease; }
+html:root .btn-red { background: linear-gradient(180deg, color-mix(in srgb, var(--red) 82%, #fff), var(--red) 55%, color-mix(in srgb, var(--red) 84%, #000)); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 10px 22px -12px var(--red); }
+html:root .btn-red:hover { filter: brightness(1.1); }
+html:root .btn-line { border-color: color-mix(in srgb, var(--cc) 45%, var(--line-strong)); background: linear-gradient(180deg, color-mix(in srgb, var(--cc) 10%, transparent), transparent); }
+html:root .btn-line:hover { border-color: var(--cc); box-shadow: 0 8px 20px -12px var(--cc); }
+html:root .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* header and footer */
+html:root .site-header { background: linear-gradient(105deg, color-mix(in srgb, var(--cc) 24%, var(--hdr-bg)), var(--hdr-bg) 55%, color-mix(in srgb, var(--gold) 9%, var(--hdr-bg))); box-shadow: 0 12px 28px -22px rgba(0,0,0,.65); }
+html:root .site-footer { background: linear-gradient(90deg, color-mix(in srgb, var(--cc) 20%, var(--hdr-bg)), var(--hdr-bg) 50%, color-mix(in srgb, var(--gold) 14%, var(--hdr-bg))); }
+
+/* cards: satin surface, community colour with a touch of gold */
+html:root:root:root :is(.card, .panel, .skills li, .stats li, .msg, .sg li, .vb, .showcase, .contact-list, .campus, .comm-card) {
+  border-color: color-mix(in srgb, var(--cc) 24%, var(--line));
+  background-image: linear-gradient(155deg, color-mix(in srgb, var(--cc) 15%, transparent), transparent 45%), radial-gradient(85% 60% at 100% 100%, color-mix(in srgb, var(--gold) 9%, transparent), transparent 70%), linear-gradient(180deg, rgba(255,255,255,.04), transparent 35%); }
+html:root:root:root[data-theme="light"] :is(.card, .panel, .skills li, .stats li, .msg, .sg li, .vb, .showcase, .contact-list, .campus, .comm-card) { box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(40,30,10,.05), 0 18px 34px -24px rgba(40,30,10,.34); }
+html:root .tile:not(.is-soon) { background-image: linear-gradient(150deg, rgba(255,255,255,.18), transparent 42%), linear-gradient(330deg, rgba(0,0,0,.24), transparent 55%); }
+
+/* form fields */
+html:root :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]), select, textarea):focus-visible { border-color: var(--cc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cc) 26%, transparent); }
+</style>
 </body></html>
