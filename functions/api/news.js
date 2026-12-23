@@ -109,15 +109,21 @@ export async function onRequestGet({ request }) {
     })
   );
 
-  var articles = [];
-  var successfulFeeds = 0;
+var articles = [];
+var successfulFeeds = 0;
+var failedFeeds = [];
 
-  results.forEach(function (result) {
-    if (result.status === 'fulfilled') {
-      successfulFeeds++;
-      articles = articles.concat(result.value);
-    }
-  });
+results.forEach(function (result, index) {
+  if (result.status === 'fulfilled') {
+    successfulFeeds++;
+    articles = articles.concat(result.value);
+  } else {
+    failedFeeds.push({
+      feed: feeds[index].query,
+      error: String(result.reason)
+    });
+  }
+});
 
   var seen = {};
 
