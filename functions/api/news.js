@@ -1,168 +1,93 @@
+// Cloudflare Pages Function: GET /api/news?lang=fr|zh  ->  { source, items: [{ t, u, d }], failedFeeds }
+// Shared East African news plus cultural news for the community. To change the topics, edit the lists below.
 
-/* CFAcademy News API
-   Shared East African news + community-specific cultural news.
-   Powered by Google News RSS.
-*/
+const google = (q, hl, gl, ceid) =>
+  `https://news.google.com/rss/search?q=${encodeURIComponent(q + ' when:3d')}&hl=${hl}&gl=${gl}&ceid=${ceid}`;
 
-function clean(value) {
-  return (value || '')
+const SHARED = [
+  { name: 'Kenya', url: google('Kenya', 'en-KE', 'KE', 'KE:en') },
+  { name: 'Tanzania', url: google('Tanzania', 'en-KE', 'KE', 'KE:en') },
+  { name: 'East Africa', url: google('East Africa', 'en-KE', 'KE', 'KE:en') }
+];
+const CULTURE = {
+  fr: { name: 'Francophonie', url: google('Francophonie OR culture française Afrique', 'fr', 'FR', 'FR:fr') },
+  zh: { name: 'Chinese culture', url: google('Chinese culture', 'en-KE', 'KE', 'KE:en') }
+};
+// Used only when none of the feeds above answers
+const BACKUP = {
+  fr: [{ name: 'BBC Africa', url: 'https://feeds.bbci.co.uk/news/world/africa/rss.xml' }, { name: 'RFI', url: 'https://www.rfi.fr/fr/rss' }],
+  zh: [{ name: 'BBC Africa', url: 'https://feeds.bbci.co.uk/news/world/africa/rss.xml' }, { name: 'BBC 中文', url: 'https://feeds.bbci.co.uk/zhongwen/simp/rss.xml' }]
+};
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
+function clean(s) {
+  return (s || '')
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (all, k) => {
+      if (k[0] !== '#') return ENTITIES[k.toLowerCase()] ?? all;
+      const n = k[1].toLowerCase() === 'x' ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10);
+      return n <= 0x10ffff ? String.fromCodePoint(n) : all;
+    })
     .replace(/<[^>]*>/g, '')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&#(\d+);/g, function (_, n) {
-      return String.fromCodePoint(Number(n));
-    })
-    .replace(/&#x([0-9a-f]+);/gi, function (_, n) {
-      return String.fromCodePoint(parseInt(n, 16));
-    })
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
-function tag(xml, name) {
-  var match = xml.match(
-    new RegExp('<' + name + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + name + '>', 'i')
-  );
-  return match ? clean(match[1]) : '';
+function tag(block, name) {
+  const m = block.match(new RegExp('<' + name + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + name + '>', 'i'));
+  return m ? clean(m[1]) : '';
 }
 
-async function fetchFeed(query, locale) {
-  var response = await fetch('https://nation.africa/kenya/rss.xml', {
-    headers: {
-      'Accept': 'application/rss+xml, application/xml, text/xml'
+async function read(feed) {
+  const r = await fetch(feed.url, {
+    headers: { 'user-agent': 'Mozilla/5.0 (compatible; cfAcademy-news/1.1)', accept: 'application/rss+xml, application/xml, text/xml' },
+    signal: AbortSignal.timeout(7000),
+    cf: { cacheTtlByStatus: { '200-299': 900, '300-599': 0 }, cacheEverything: true }
+  });
+  if (!r.ok) throw new Error('status ' + r.status);
+  const xml = await r.text();
+  const old = Date.now() - 4 * 24 * 3600 * 1000;
+  const items = (xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || [])
+    .map((b) => ({ t: tag(b, 'title'), u: tag(b, 'link'), date: Date.parse(tag(b, 'pubDate')) || 0 }))
+    .filter((x) => x.t && /^https?:\/\//i.test(x.u) && (!x.date || x.date > old))
+    .sort((a, b) => b.date - a.date);
+  if (!items.length) throw new Error('no recent stories');
+  return items;
+}
+
+// One story from each feed in turn, so every topic gets a place
+async function gather(feeds) {
+  const results = await Promise.allSettled(feeds.map(read));
+  const lists = [], failed = [], names = [];
+  results.forEach((r, i) => {
+    if (r.status === 'fulfilled') { lists.push(r.value); names.push(feeds[i].name); }
+    else failed.push(feeds[i].name + ': ' + (r.reason && r.reason.message));
+  });
+  const items = [], seen = new Set();
+  for (let i = 0; items.length < 8 && lists.some((l) => i < l.length); i++) {
+    for (const list of lists) {
+      const x = list[i];
+      if (!x || items.length >= 8 || seen.has(x.t.toLowerCase())) continue;
+      seen.add(x.t.toLowerCase());
+      items.push({ t: x.t, u: x.u, d: x.date ? new Date(x.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '' });
     }
-  });
-
-  if (!response.ok) {
-    throw new Error('Daily Nation feed unavailable: ' + response.status);
   }
-
-  var xml = await response.text();
-  var entries = xml.match(/<item(?:\s[^>]*)?>[\s\S]*?<\/item>/gi) || [];
-
-  return entries.map(function (entry) {
-    return {
-      t: tag(entry, 'title'),
-      u: tag(entry, 'link'),
-      date: Date.parse(tag(entry, 'pubDate'))
-    };
-  }).filter(function (item) {
-    return item.t &&
-      /^https:\/\//i.test(item.u) &&
-      Number.isFinite(item.date) &&
-      item.date <= Date.now() &&
-      Date.now() - item.date <= 72 * 60 * 60 * 1000;
-  });
+  return { items, failed, names };
 }
 
 export async function onRequestGet({ request }) {
-  var params = new URL(request.url).searchParams;
-  var community = (params.get('community') || '').toLowerCase();
-  var lang = (params.get('lang') || 'fr').toLowerCase();
-
-  if (!['cfa', 'lcm', 'mcc'].includes(community)) {
-    community = lang === 'zh' ? 'mcc' : 'cfa';
+  const q = new URL(request.url).searchParams;
+  const lang = q.get('lang') === 'zh' || q.get('community') === 'mcc' ? 'zh' : 'fr';
+  let got = await gather([...SHARED, CULTURE[lang]]);
+  let source = 'Google News';
+  if (!got.items.length) {
+    const first = got.failed;
+    got = await gather(BACKUP[lang]);
+    got.failed = [...first, ...got.failed];
+    source = got.names.join(' and ');
   }
-
-  var feeds = [
-    {
-      query: 'Kenya breaking news',
-      locale: { hl: 'en-KE', gl: 'KE', ceid: 'KE:en' }
-    },
-    {
-      query: 'Tanzania breaking news',
-      locale: { hl: 'en-TZ', gl: 'TZ', ceid: 'TZ:en' }
-    },
-    {
-      query: 'Africa major breaking news',
-      locale: { hl: 'en-KE', gl: 'KE', ceid: 'KE:en' }
-    }
-  ];
-
-  if (community === 'cfa' || community === 'lcm') {
-    feeds.push({
-      query: 'France Francophone Africa French culture major news',
-      locale: { hl: 'fr', gl: 'FR', ceid: 'FR:fr' }
-    });
-  }
-
-  if (community === 'mcc') {
-    feeds.push({
-      query: 'China Chinese culture major news',
-      locale: { hl: 'en', gl: 'US', ceid: 'US:en' }
-    });
-  }
-
-  var results = await Promise.allSettled(
-    feeds.map(function (feed) {
-      return fetchFeed(feed.query, feed.locale);
-    })
-  );
-
-var articles = [];
-var successfulFeeds = 0;
-var failedFeeds = [];
-
-var feeds = [
-  {
-    query: 'Daily Nation Kenya',
-    locale: { hl: 'en-KE', gl: 'KE', ceid: 'KE:en' }
-  }
-];
-
-var results = await Promise.allSettled(
-  feeds.map(function (feed) {
-    return fetchFeed(feed.query, feed.locale);
-  })
-);
-
-var articles = [];
-var successfulFeeds = 0;
-var failedFeeds = [];
-  var seen = {};
-
-  var unique = articles.filter(function (item) {
-    var key = item.t.toLowerCase();
-
-    if (seen[key]) return false;
-
-    seen[key] = true;
-    return true;
+  return new Response(JSON.stringify({ source, items: got.items, failedFeeds: got.failed }), {
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=' + (got.items.length ? 900 : 60) }
   });
-
-  unique.sort(function (a, b) {
-    return b.date - a.date;
-  });
-
-  var items = unique.slice(0, 8).map(function (item) {
-    return {
-      t: item.t,
-      u: item.u,
-      d: new Date(item.date).toLocaleDateString('en-KE', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric'
-      })
-    };
-  });
-
-  return new Response(
-    JSON.stringify({
-      items: items,
-      source: 'Google News RSS',
-      community: community,
-     successfulFeeds: successfulFeeds,
-failedFeeds: failedFeeds,
-totalFeeds: feeds.length,
-    }),
-    {
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'no-store'
-      }
-    }
-  );
 }
