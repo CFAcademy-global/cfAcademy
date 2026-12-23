@@ -37,11 +37,12 @@ async function fetchFeed(query, locale) {
   url.searchParams.set('gl', locale.gl);
   url.searchParams.set('ceid', locale.ceid);
 
-  var response = await fetch(url.toString(), {
-    headers: {
-      'Accept': 'application/rss+xml, application/xml, text/xml'
-    }
-  });
+ var response = await fetch(url.toString(), {
+  headers: {
+    'Accept': 'application/rss+xml, application/xml, text/xml',
+    'User-Agent': 'Mozilla/5.0 (compatible; CFAcademyNews/1.0)'
+  }
+});
 
   if (!response.ok) {
     throw new Error('News feed unavailable: ' + response.status);
