@@ -31,13 +31,7 @@ function tag(xml, name) {
 
 async function fetchFeed(query, locale) {
   var url = new URL('https://news.google.com/rss/search');
-  url.searchParams.set('q', query + ' when:3d');
-  url.searchParams.set('hl', locale.hl);
-  url.searchParams.set('gl', locale.gl);
-  url.searchParams.set('ceid', locale.ceid);
 
-  async function fetchFeed(query, locale) {
-  var url = new URL('https://news.google.com/rss/search');
   url.searchParams.set('q', query + ' when:3d');
   url.searchParams.set('hl', locale.hl);
   url.searchParams.set('gl', locale.gl);
@@ -54,32 +48,66 @@ async function fetchFeed(query, locale) {
   }
 
   var xml = await response.text();
+  var entries = xml.match(/<item(?:\s[^>]*)?>[\s\S]*?<\/item>/gi) || [];
 
-  var doc = new DOMParser().parseFromString(xml, 'application/xml');
+  return entries.map(function (entry) {
+    return {
+      t: tag(entry, 'title'),
+      u: tag(entry, 'link'),
+      date: Date.parse(tag(entry, 'pubDate'))
+    };
+  }).filter(function (item) {
+    return item.t &&
+      /^https:\/\//i.test(item.u) &&
+      Number.isFinite(item.date) &&
+      item.date <= Date.now() &&
+      Date.now() - item.date <= 72 * 60 * 60 * 1000;
+  });
+}
 
-  if (doc.querySelector('parsererror')) {
-    throw new Error('Invalid RSS XML');
+export async function onRequestGet({ request }) {
+  var params = new URL(request.url).searchParams;
+  var community = (params.get('community') || '').toLowerCase();
+  var lang = (params.get('lang') || 'fr').toLowerCase();
+
+  if (!['cfa', 'lcm', 'mcc'].includes(community)) {
+    community = lang === 'zh' ? 'mcc' : 'cfa';
   }
 
-  return Array.from(doc.querySelectorAll('item'))
-    .map(function (entry) {
-      var title = entry.querySelector('title');
-      var link = entry.querySelector('link');
-      var date = entry.querySelector('pubDate');
+  var feeds = [
+    {
+      query: 'Kenya breaking news',
+      locale: { hl: 'en-KE', gl: 'KE', ceid: 'KE:en' }
+    },
+    {
+      query: 'Tanzania breaking news',
+      locale: { hl: 'en-TZ', gl: 'TZ', ceid: 'TZ:en' }
+    },
+    {
+      query: 'Africa major breaking news',
+      locale: { hl: 'en-KE', gl: 'KE', ceid: 'KE:en' }
+    }
+  ];
 
-      return {
-        t: title ? title.textContent.trim() : '',
-        u: link ? link.textContent.trim() : '',
-        date: date ? Date.parse(date.textContent) : NaN
-      };
-    })
-    .filter(function (item) {
-      return item.t &&
-        /^https:\/\//i.test(item.u) &&
-        Number.isFinite(item.date) &&
-        Date.now() - item.date <= 72 * 60 * 60 * 1000;
+  if (community === 'cfa' || community === 'lcm') {
+    feeds.push({
+      query: 'France Francophone Africa French culture major news',
+      locale: { hl: 'fr', gl: 'FR', ceid: 'FR:fr' }
     });
-}
+  }
+
+  if (community === 'mcc') {
+    feeds.push({
+      query: 'China Chinese culture major news',
+      locale: { hl: 'en', gl: 'US', ceid: 'US:en' }
+    });
+  }
+
+  var results = await Promise.allSettled(
+    feeds.map(function (feed) {
+      return fetchFeed(feed.query, feed.locale);
+    })
+  );
 
   var articles = [];
   var successfulFeeds = 0;
@@ -92,9 +120,12 @@ async function fetchFeed(query, locale) {
   });
 
   var seen = {};
+
   var unique = articles.filter(function (item) {
     var key = item.t.toLowerCase();
+
     if (seen[key]) return false;
+
     seen[key] = true;
     return true;
   });
@@ -120,12 +151,14 @@ async function fetchFeed(query, locale) {
       items: items,
       source: 'Google News RSS',
       community: community,
+      successfulFeeds: successfulFeeds,
+      totalFeeds: feeds.length,
       updated: new Date().toISOString()
     }),
     {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'public, max-age=900'
+        'Cache-Control': 'no-store'
       }
     }
   );
