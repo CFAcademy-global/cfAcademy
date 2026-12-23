@@ -4,19 +4,26 @@
 const google = (q, hl, gl, ceid) =>
   `https://news.google.com/rss/search?q=${encodeURIComponent(q + ' when:3d')}&hl=${hl}&gl=${gl}&ceid=${ceid}`;
 
-const SHARED = [
+// English headlines, and headlines in the community's language
+const ENGLISH = [
   { name: 'Kenya', url: google('Kenya', 'en-KE', 'KE', 'KE:en') },
-  { name: 'Tanzania', url: google('Tanzania', 'en-KE', 'KE', 'KE:en') },
-  { name: 'East Africa', url: google('East Africa', 'en-KE', 'KE', 'KE:en') }
+  { name: 'East Africa', url: google('East Africa OR Tanzania', 'en-KE', 'KE', 'KE:en') }
 ];
-const CULTURE = {
-  fr: { name: 'Francophonie', url: google('Francophonie OR culture française Afrique', 'fr', 'FR', 'FR:fr') },
-  zh: { name: 'Chinese culture', url: google('Chinese culture', 'en-KE', 'KE', 'KE:en') }
+const OWN = {
+  fr: [
+    { name: 'Kenya en fran\u00e7ais', url: google('Kenya OR Tanzanie OR "Afrique de l\u2019Est"', 'fr', 'FR', 'FR:fr') },
+    { name: 'Francophonie', url: google('Francophonie OR culture fran\u00e7aise', 'fr', 'FR', 'FR:fr') }
+  ],
+  // Chinese headlines cannot be turned into pinyin, so the Chinese club reads these in English
+  zh: [
+    { name: 'China in Africa', url: google('China Africa', 'en-KE', 'KE', 'KE:en') },
+    { name: 'Chinese culture', url: google('Chinese culture', 'en-KE', 'KE', 'KE:en') }
+  ]
 };
 // Used only when none of the feeds above answers
 const BACKUP = {
   fr: [{ name: 'BBC Africa', url: 'https://feeds.bbci.co.uk/news/world/africa/rss.xml' }, { name: 'RFI', url: 'https://www.rfi.fr/fr/rss' }],
-  zh: [{ name: 'BBC Africa', url: 'https://feeds.bbci.co.uk/news/world/africa/rss.xml' }, { name: 'BBC 中文', url: 'https://feeds.bbci.co.uk/zhongwen/simp/rss.xml' }]
+  zh: [{ name: 'BBC Africa', url: 'https://feeds.bbci.co.uk/news/world/africa/rss.xml' }]
 };
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -79,7 +86,7 @@ async function gather(feeds) {
 export async function onRequestGet({ request }) {
   const q = new URL(request.url).searchParams;
   const lang = q.get('lang') === 'zh' || q.get('community') === 'mcc' ? 'zh' : 'fr';
-  let got = await gather([...SHARED, CULTURE[lang]]);
+  let got = await gather([ENGLISH[0], OWN[lang][0], ENGLISH[1], OWN[lang][1]]);
   let source = 'Google News';
   if (!got.items.length) {
     const first = got.failed;
