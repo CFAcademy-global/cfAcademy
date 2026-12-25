@@ -154,7 +154,7 @@ html[data-course="zh"] { background: #170507; }
 :root[data-community="lcm"] { --cc: #ff9a3d; --cc-on: #2a1200; }
 :root[data-community="mcc"] { --cc: #ff6b5e; --cc-on: #2a0503; }
 :root[data-community="kik"] { --cc: #f4f6fb; --cc-on: #04102e; }
-#splash { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: #030c28; color: #fff; font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; transition: opacity .3s ease, visibility 0s linear .3s; animation: sp-failsafe .4s 8s forwards; }
+#splash { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: #030c28; color: #fff; font-family: "Ubuntu Sans", "Ubuntu", system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; transition: opacity .3s ease, visibility 0s linear .3s; animation: sp-failsafe .4s 8s forwards; }
 :root[data-course="zh"] #splash { background: #170507; }
 #splash.is-done { opacity: 0; visibility: hidden; }
 #splash .sp-inner { display: grid; justify-items: center; gap: 1.25rem; }
@@ -225,8 +225,8 @@ if (window.CFA_COMM) { window.CFA_COMM.paintSplash(window.CFA_COMM.active()); wi
 <meta name="claude:search" content="Courses page of Collins French Academy (CFA). The learner starts with one level (remembered for each course), picks learning experiences, ticks topics or adds a starter plan, and keeps a plan per course. A1 to C2 for French, HSK 1 to HSK 6 for Chinese. Navy, red and white.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@300;400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@300;400;500;600;700;800&display=swap"></noscript>
 <style>
 /* Layout: deep-navy page in French identity colours (blue, white, red). The header is one fixed block: wordmark row with the
    theme button, then a row of menu buttons. The header stays navy in both themes so the flag-colour wordmark always reads.
@@ -253,7 +253,7 @@ if (window.CFA_COMM) { window.CFA_COMM.paintSplash(window.CFA_COMM.active()); wi
   --red-text: #ff6b73;
   --focus: #8fb4ff;
 
-  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "Ubuntu Sans", "Ubuntu", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: dark;
 }
 :root[data-theme="dark"] {
@@ -977,7 +977,7 @@ html:root:root[data-theme="light"] :is(.card, .panel, .skills li, .stats li, .ms
 .tile { border-radius: 18px; }
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {  }
-.card .eyebrow, .skills .eyebrow { display: inline-flex; align-self: flex-start; align-items: center; gap: .45rem; padding: .22rem .65rem; border-radius: 999px; background: color-mix(in srgb, var(--cc) 15%, transparent); color: var(--cc); font: 600 .72rem ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
+.card .eyebrow, .skills .eyebrow { display: inline-flex; align-self: flex-start; align-items: center; gap: .45rem; padding: .22rem .65rem; border-radius: 999px; background: color-mix(in srgb, var(--cc) 15%, transparent); color: var(--cc); font: 700 .75rem var(--font); letter-spacing: .1em; text-transform: uppercase; }
 .card .eyebrow::before, .skills .eyebrow::before { content: ""; width: .4rem; height: .4rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
 
 /* greetings */
@@ -2083,5 +2083,9 @@ html body .ft-in,html body .sc-title,html body .flabel,html body .lvl-tag,html b
 @media (max-height:500px) and (orientation:landscape){html body h1{font-size:2rem!important}}
 html body span.alt{font-size:max(.875rem,14px)!important}
 @media (max-width:360px){html body .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+<style id="theme-lock">
+html:root[data-course="fr"]{--gold:#ff6b72}
+html:root[data-course="fr"][data-theme="light"]{--gold:#c8101a}
 </style>
 </body></html>
