@@ -3,13 +3,15 @@
 .more-topics summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:center;gap:.4rem}
 .more-topics summary::before{content:"+";font-weight:700}
 .more-topics[open] summary::before{content:"-"}
-.entry-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:.5rem}
+.entry-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));gap:.5rem}
 .entry-list a,.entry-list .soon{display:flex;align-items:center;gap:.6rem;min-height:2.75rem;padding:.4rem .7rem;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:.6rem;text-decoration:none;color:inherit}
 .entry-list .no{min-width:1.6rem;font-weight:700;opacity:.7}
 .entry-list .nm{flex:1;min-width:0}
-.entry-list .go{font-size:.8rem}
+.entry-list .go{font-size:.875rem}
+.entry-list .nm small{display:block;font-weight:400;opacity:.75;font-size:.8rem}
+.card.entries{grid-column:1/-1}
 .entry-list a{border-color:currentColor;font-weight:600}
-.entry-list a .go{font-weight:700;text-decoration:underline}
+.entry-list a .go{font-weight:700;font-size:1.1rem}
 .entry-list .soon{opacity:.65}
 </style>
 </head><body><a class="skip" href="#main">Skip to main content</a>
@@ -1377,7 +1379,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     { name: 'Proficient', tag: 'Proficient user',  fr: 'Autonome',   zh: 'Shúliàn' },
     { name: 'Mastery',    tag: 'Proficient user',  fr: 'Maîtrise',   zh: 'Jīngtōng' }
   ];
-  var LESSON = { fr: { 0: { learn: 'f1', discover: 'f1d', play: 'f1p', inspire: 'f1i' }, 1: { learn: 'l2' }, 2: { learn: 'l3' } }, zh: { 0: { learn: 'h1t1', discover: 'h1t1d', play: 'h1t1p', inspire: 'h1t1i' } } }; /* HSK 1 topics that have a lesson: position in the list -> lesson id */
+  var TEN = ["Hello, what\u2019s your name?", "Thank you and goodbye", "Numbers and age", "My family", "Friends and school", "Countries and languages", "Days and dates", "Telling the time", "Food and drink", "Shopping", "My home", "Work and daily life", "The weather", "Things I like", "Getting around"], LESSON = { fr: { 0: { learn: 'f1', discover: 'f1d', play: 'f1p', inspire: 'f1i' }, 2: { learn: 'l2' }, 3: { learn: 'l3' } }, zh: { 0: { learn: 'h1t1', discover: 'h1t1d', play: 'h1t1p', inspire: 'h1t1i' }, 2: { learn: 'l6' } } };
   var CODE = { fr: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'], zh: ['HSK 1', 'HSK 2', 'HSK 3', 'HSK 4', 'HSK 5', 'HSK 6'] };
   var CAN = {
     fr: ['Greet people, introduce yourself, order food and ask simple questions.', 'Handle daily life: shopping, directions, and talking about your day.', 'Hold a conversation, tell a story, give an opinion and travel with ease.', 'Follow films and the news, defend a point of view, and work or study in French.', 'Use the language fluently and flexibly for work, study and social life.', 'Understand almost everything and express fine shades of meaning with ease.'],
@@ -1386,7 +1388,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   /* Topics per course, level and experience: [learn, discover, play, inspire] */
   var T = {
     fr: [
-      [["Bonjour, je m\u2019appelle Lyna", "Counting from 0 to 20", "My family", "At the caf\u00e9", "Days and months", "My home", "Telling the time", "At the market", "Likes and dislikes", "Getting around town"], ["Bonjour, je m\u2019appelle Lyna", "Counting from 0 to 20", "My family", "At the caf\u00e9", "Days and months", "My home", "Telling the time", "At the market", "Likes and dislikes", "Getting around town"], ["Bonjour, je m\u2019appelle Lyna", "Counting from 0 to 20", "My family", "At the caf\u00e9", "Days and months", "My home", "Telling the time", "At the market", "Likes and dislikes", "Getting around town"], ["Bonjour, je m\u2019appelle Lyna", "Counting from 0 to 20", "My family", "At the caf\u00e9", "Days and months", "My home", "Telling the time", "At the market", "Likes and dislikes", "Getting around town"]],
+      [["Bonjour, comment tu t\u2019appelles ?", "Merci et au revoir", "Les nombres et l\u2019\u00e2ge", "Ma famille", "Les amis et l\u2019\u00e9cole", "Les pays et les langues", "Les jours et les dates", "L\u2019heure", "Manger et boire", "Faire les courses", "Ma maison", "Le travail et la vie quotidienne", "Le temps qu\u2019il fait", "Ce que j\u2019aime", "Se d\u00e9placer"], ["Bonjour, comment tu t\u2019appelles ?", "Merci et au revoir", "Les nombres et l\u2019\u00e2ge", "Ma famille", "Les amis et l\u2019\u00e9cole", "Les pays et les langues", "Les jours et les dates", "L\u2019heure", "Manger et boire", "Faire les courses", "Ma maison", "Le travail et la vie quotidienne", "Le temps qu\u2019il fait", "Ce que j\u2019aime", "Se d\u00e9placer"], ["Bonjour, comment tu t\u2019appelles ?", "Merci et au revoir", "Les nombres et l\u2019\u00e2ge", "Ma famille", "Les amis et l\u2019\u00e9cole", "Les pays et les langues", "Les jours et les dates", "L\u2019heure", "Manger et boire", "Faire les courses", "Ma maison", "Le travail et la vie quotidienne", "Le temps qu\u2019il fait", "Ce que j\u2019aime", "Se d\u00e9placer"], ["Bonjour, comment tu t\u2019appelles ?", "Merci et au revoir", "Les nombres et l\u2019\u00e2ge", "Ma famille", "Les amis et l\u2019\u00e9cole", "Les pays et les langues", "Les jours et les dates", "L\u2019heure", "Manger et boire", "Faire les courses", "Ma maison", "Le travail et la vie quotidienne", "Le temps qu\u2019il fait", "Ce que j\u2019aime", "Se d\u00e9placer"]],
       [['Shopping and directions', 'Talking about your day', 'Plans and invitations'], ['Markets and regional cuisine', 'Holidays and traditions', 'Montréal, Dakar and Brussels'], ['Role-play challenges', 'Verb matching games', 'Picture and word puzzles'], ['Idioms in daily life', 'Proverbs of the week', 'A weekly goal']],
       [['Telling stories in the past', 'Giving opinions and reasons', 'Travel, work and study situations'], ['French cinema and music', 'The news in simple French', 'Francophone Africa and Canada'], ['Debate challenges', 'Listening quizzes', 'Spelling and grammar duels'], ['Idioms and proverbs', 'Learner stories', 'A monthly challenge']],
       [['Arguing and persuading', 'The subjunctive and complex sentences', 'Professional and academic French'], ['Current affairs and society', 'Literature and cinema themes', 'Accents and regional varieties'], ['Timed comprehension rounds', 'Idiom and register games', 'Mock exam rounds'], ['Idiomatic expressions of the day', 'Speaker interviews', 'Reading streaks']],
@@ -1394,7 +1396,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       [['Precision and subtlety', 'Summarising complex sources', 'Presenting and teaching in French'], ['Classical and contemporary writers', 'Historical and political texts', 'Slang, dialects and registers'], ['Translation challenges', 'Literary riddles', 'Master-level quizzes'], ['Expressions rooted in history', 'Writing like a native speaker', 'Lifelong learning tips']]
     ],
     zh: [
-      [["Hello and sorry", "Thanks and goodbye", "Introducing yourself", "Teachers and friends", "Family and age", "What I can do", "Dates and days", "Drinks and shopping", "Where people work", "Things around us", "Telling the time", "Talking about the weather", "What are you doing?", "Things we bought", "Meeting and travelling"], ["Hello and sorry", "Thanks and goodbye", "Introducing yourself", "Teachers and friends", "Family and age", "What I can do", "Dates and days", "Drinks and shopping", "Where people work", "Things around us", "Telling the time", "Talking about the weather", "What are you doing?", "Things we bought", "Meeting and travelling"], ["Hello and sorry", "Thanks and goodbye", "Introducing yourself", "Teachers and friends", "Family and age", "What I can do", "Dates and days", "Drinks and shopping", "Where people work", "Things around us", "Telling the time", "Talking about the weather", "What are you doing?", "Things we bought", "Meeting and travelling"], ["Hello and sorry", "Thanks and goodbye", "Introducing yourself", "Teachers and friends", "Family and age", "What I can do", "Dates and days", "Drinks and shopping", "Where people work", "Things around us", "Telling the time", "Talking about the weather", "What are you doing?", "Things we bought", "Meeting and travelling"]],
+      [["N\u01d0 h\u01ceo, n\u01d0 ji\u00e0o sh\u00e9nme m\u00edngzi?", "Xi\u00e8xie h\u00e9 z\u00e0iji\u00e0n", "Sh\u00f9z\u00ec h\u00e9 ni\u00e1nl\u00edng", "W\u01d2 de ji\u0101", "P\u00e9ngyou h\u00e9 xu\u00e9xi\u00e0o", "Gu\u00f3ji\u0101 h\u00e9 y\u01d4y\u00e1n", "R\u00ecq\u012b", "Sh\u00edji\u0101n", "Ch\u012b h\u00e9 h\u0113", "M\u01cei d\u014dngxi", "W\u01d2 de f\u00e1ngzi", "G\u014dngzu\u00f2 h\u00e9 sh\u0113nghu\u00f3", "Ti\u0101nq\u00ec", "W\u01d2 x\u01d0huan", "Ch\u016bx\u00edng"], ["N\u01d0 h\u01ceo, n\u01d0 ji\u00e0o sh\u00e9nme m\u00edngzi?", "Xi\u00e8xie h\u00e9 z\u00e0iji\u00e0n", "Sh\u00f9z\u00ec h\u00e9 ni\u00e1nl\u00edng", "W\u01d2 de ji\u0101", "P\u00e9ngyou h\u00e9 xu\u00e9xi\u00e0o", "Gu\u00f3ji\u0101 h\u00e9 y\u01d4y\u00e1n", "R\u00ecq\u012b", "Sh\u00edji\u0101n", "Ch\u012b h\u00e9 h\u0113", "M\u01cei d\u014dngxi", "W\u01d2 de f\u00e1ngzi", "G\u014dngzu\u00f2 h\u00e9 sh\u0113nghu\u00f3", "Ti\u0101nq\u00ec", "W\u01d2 x\u01d0huan", "Ch\u016bx\u00edng"], ["N\u01d0 h\u01ceo, n\u01d0 ji\u00e0o sh\u00e9nme m\u00edngzi?", "Xi\u00e8xie h\u00e9 z\u00e0iji\u00e0n", "Sh\u00f9z\u00ec h\u00e9 ni\u00e1nl\u00edng", "W\u01d2 de ji\u0101", "P\u00e9ngyou h\u00e9 xu\u00e9xi\u00e0o", "Gu\u00f3ji\u0101 h\u00e9 y\u01d4y\u00e1n", "R\u00ecq\u012b", "Sh\u00edji\u0101n", "Ch\u012b h\u00e9 h\u0113", "M\u01cei d\u014dngxi", "W\u01d2 de f\u00e1ngzi", "G\u014dngzu\u00f2 h\u00e9 sh\u0113nghu\u00f3", "Ti\u0101nq\u00ec", "W\u01d2 x\u01d0huan", "Ch\u016bx\u00edng"], ["N\u01d0 h\u01ceo, n\u01d0 ji\u00e0o sh\u00e9nme m\u00edngzi?", "Xi\u00e8xie h\u00e9 z\u00e0iji\u00e0n", "Sh\u00f9z\u00ec h\u00e9 ni\u00e1nl\u00edng", "W\u01d2 de ji\u0101", "P\u00e9ngyou h\u00e9 xu\u00e9xi\u00e0o", "Gu\u00f3ji\u0101 h\u00e9 y\u01d4y\u00e1n", "R\u00ecq\u012b", "Sh\u00edji\u0101n", "Ch\u012b h\u00e9 h\u0113", "M\u01cei d\u014dngxi", "W\u01d2 de f\u00e1ngzi", "G\u014dngzu\u00f2 h\u00e9 sh\u0113nghu\u00f3", "Ti\u0101nq\u00ec", "W\u01d2 x\u01d0huan", "Ch\u016bx\u00edng"]],
       [['Shopping and prices', 'Time, weather and directions', 'Measure words and basic patterns'], ['Spring Festival and Mid-Autumn Festival', 'Běijīng, Shànghǎi and Chéngdū', 'Transport and daily life'], ['Sentence-building games', 'Listening bingo', 'Character recognition rounds'], ['Common sayings', 'Phrase of the day', 'A weekly goal']],
       [['Describing experiences and plans', 'Comparisons and complements', 'Longer conversations and short texts'], ['Festivals and customs', 'Geography and regions', 'Calligraphy and tea culture'], ['Role-play challenges', 'Grammar duels', 'Dictation challenges'], ['Four-character idioms (chéngyǔ)', 'Learner stories', 'A monthly challenge']],
       [['Giving opinions and reasons', 'Connectors and complex sentences', 'Work and study situations'], ['Modern China: cities and technology', 'Cinema and music', 'Regional dialects overview'], ['Debate prompts', 'Listening quizzes', 'Reading speed rounds'], ['Idioms and the stories behind them', 'Proverbs of the week', 'Reading streaks']],
@@ -1450,12 +1452,12 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   function card(c, li, x) {
     var xi = EXPS.indexOf(x), base = c + '-' + (li + 1) + '-' + x.k, href = LIVE[base];
     if (li === 0) {
-      var row = function (t, n) {
-        var id = (LESSON[c][n] || {})[x.k], inner = '<span class="no">' + (n + 1) + '</span><span class="nm">' + esc(t) + '</span>';
-        return '<li>' + (id ? '<a href="learner.html#lesson=' + id + '">' + inner + '<span class="go">Start</span></a>' : '<span class="soon">' + inner + '<span class="go">Soon</span></span>') + '</li>';
-      };
-      var all = T[c][li][xi], ready = all.map(function (t, n) { return (LESSON[c][n] || {})[x.k] ? row(t, n) : ''; }).join(''), later = all.map(function (t, n) { return (LESSON[c][n] || {})[x.k] ? '' : row(t, n); }).join('');
-      return '<article class="card entries" data-exp="' + x.k + '"><div class="card-top"><span class="eyebrow">' + x.en + ' &middot; ' + esc(c === 'zh' ? x.zh : x.fr) + '</span></div><h3>' + x.title + '</h3><ol class="entry-list">' + ready + '</ol><details class="more-topics"><summary>More topics coming soon</summary><ol class="entry-list">' + later + '</ol></details></article>';
+      var want = st.exps.length === 1 ? st.exps[0] : 'learn';
+      var rows = T[c][0][0].map(function (t, n) {
+        var m = LESSON[c][n] || {}, id = m[want] || m.learn, inner = '<span class="no">' + (n + 1) + '</span><span class="nm">' + esc(t) + '<small>' + esc(TEN[n]) + '</small></span>';
+        return '<li>' + (id ? '<a href="learner.html#lesson=' + id + '">' + inner + '<span class="go" aria-hidden="true">&rarr;</span></a>' : '<span class="soon">' + inner + '<span class="go">Soon</span></span>') + '</li>';
+      }).join('');
+      return '<article class="card entries" data-exp="learn"><div class="card-top"><span class="eyebrow">Topics &middot; ' + (c === 'zh' ? 'Zh\u01d4t\u00ed' : 'Th\u00e8mes') + '</span></div><h3>Learn, discover, play and be inspired</h3><ol class="entry-list">' + rows + '</ol></article>';
     }
     var tops = T[c][li][xi].map(function (t, n) {
       return '<li><button type="button" class="topic" role="checkbox" aria-checked="false" data-id="' + base + '-' + n + '"><span class="box" aria-hidden="true"></span><span>' + esc(t) + '</span></button></li>';
@@ -1508,7 +1510,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
       var lv = LV[li];
       return '<div class="lvl"><div class="lvl-head"><span class="code-lv">' + esc(CODE[c][li]) + '</span><div><h2>' + lv.name +
         '<span class="lvl-alt">' + esc(c === 'zh' ? lv.zh : lv.fr) + '</span></h2><p>' + esc(CAN[c][li]) + '</p></div><span class="lvl-tag">' + lv.tag + '</span><button type="button" class="btn btn-line sm starter" data-li="' + li + '">Add starter plan</button></div>' +
-        '<div class="cards">' + xs.map(function (x) { return card(c, li, x); }).join('') + '</div></div>';
+        '<div class="cards">' + (li === 0 ? xs.slice(0, 1) : xs).map(function (x) { return card(c, li, x); }).join('') + '</div></div>';
     }).join('');
     var n = lis.length * xs.length, filtered = st.levels.length || st.exps.length;
     sum.innerHTML = '' + (filtered ? '<button class="swap" type="button" id="reset">Show everything</button>' : '');
@@ -2067,4 +2069,19 @@ html:root:root:root main ul#stats li { padding: .7rem .6rem; font-size: .76rem; 
   var out = document.getElementById('logout'); if (out) out.classList.remove('btn-line');
 })();
 </script>
+<style id="fit">
+/* Text that fits every screen; still follows the reader's own browser text size */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video,canvas{max-width:100%}
+h1,h2,h3,p,li,td,th,a,button,summary{overflow-wrap:break-word}
+html body .ft-in,html body .sc-title,html body .flabel,html body .lvl-tag,html body .eyebrow,html body .kind,html body legend,html body .lstate,html body span.alt{font-size:max(.75rem,12px)!important}
+@media (max-width:600px){
+  html body h1{font-size:clamp(1.75rem,8.2vw,2.25rem)!important;line-height:1.12}
+  html body h2{font-size:clamp(1.35rem,6.4vw,1.75rem)!important;line-height:1.2}
+}
+@media (min-width:1600px){html{font-size:112.5%}}
+@media (max-height:500px) and (orientation:landscape){html body h1{font-size:2rem!important}}
+html body span.alt{font-size:max(.875rem,14px)!important}
+@media (max-width:360px){html body .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
 </body></html>
