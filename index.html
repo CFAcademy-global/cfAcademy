@@ -1964,7 +1964,7 @@ html body .fest .fest-when{margin:0;font-size:.875rem;font-weight:300;color:#d9d
 html[data-theme="light"] #showcase{--fz-bg1:#e4ecff;--fz-bg2:#ffffff;--fz-hi:#0b2a7e;--fz-sub:#c8101a;--fz-text:#46527a;--fz-line:#1d55d6;--fz-star:#d5121b;--fz-snow:#8fa9e8}
 html[data-community="mcc"] #showcase{--fz-bg1:#8a1218;--fz-bg2:#2a0508;--fz-hi:#ffd36b;--fz-sub:#fff3dd;--fz-text:#f0d9c6;--fz-line:#d9a93f;--fz-star:#ffd36b;--fz-snow:#fff3dd;--fz-stripe:linear-gradient(90deg,#d5121b 0 50%,#f0c24b 50%)}
 html[data-community="mcc"][data-theme="light"] #showcase{--fz-bg1:#fbe7c4;--fz-bg2:#fffaf0;--fz-hi:#8c0f14;--fz-sub:#7d5605;--fz-text:#6d4a3f;--fz-line:#b3151c;--fz-star:#c8101a;--fz-snow:#d9a93f}
-html body #showcase:has(.fest.is-active){background:var(--fz-stripe) top/100% 7px no-repeat,radial-gradient(120% 90% at 50% 0%,var(--fz-bg1) 0%,var(--fz-bg2) 72%)!important;border-color:var(--fz-line)!important;box-shadow:0 18px 40px rgba(6,16,48,.22)!important}
+html body #showcase:has(.fest.is-active){background:radial-gradient(120% 90% at 50% 0%,var(--fz-bg1) 0%,var(--fz-bg2) 72%)!important;border-color:var(--fz-line)!important;box-shadow:0 18px 40px rgba(6,16,48,.22)!important}
 html body #showcase:has(.fest.is-active) .sc-title{color:var(--fz-sub)!important}
 html body #showcase:has(.fest.is-active) .sc-dot::before{background:var(--fz-line)!important;opacity:.45}
 html body #showcase:has(.fest.is-active) .sc-dot[aria-current="true"]::before{background:var(--fz-star)!important;opacity:1}
@@ -1973,6 +1973,10 @@ html body .fest .fest-sub{color:var(--fz-sub)}
 .fest-rule{color:var(--fz-star)}.fest-rule::before,.fest-rule::after{background:linear-gradient(90deg,transparent,var(--fz-line),transparent)}
 html body .fest .fest-when{color:var(--fz-text)}
 .fest-art [fill="#e8b948"]{fill:var(--fz-star)}.fest-art [stroke="#e8b948"]{stroke:var(--fz-star)}.fest-art [fill="#f6f1e4"]{fill:var(--fz-snow)}
+html body .fest .fest-when{font-size:1.05rem;font-weight:500;color:var(--fz-hi)}
+html:root:root:root:root[data-course="fr"] #showcase{--fz-bg1:#0d2f8f;--fz-bg2:#050508;--fz-hi:#ffffff;--fz-sub:#ff9a2e;--fz-text:#ffffff;--fz-line:#3f73ff;--fz-star:#ff9a2e;--fz-snow:#ffffff}
+html:root:root:root:root[data-course="fr"][data-theme="light"] #showcase{--fz-bg1:#e3ecff;--fz-bg2:#ffffff;--fz-hi:#0a3fc2;--fz-sub:#c40e18;--fz-text:#0a0a0c;--fz-line:#0a3fc2;--fz-star:#f07300;--fz-snow:#8fadf0}
+html[data-course="fr"] .fest-art [fill="#8a5a2b"]{fill:#c25e00}
 .fest-brand{display:flex;align-items:center;justify-content:center;gap:.45rem;flex-wrap:wrap;font-weight:800;font-size:1rem}
 .fest-brand .wm-sep,.fest-brand [hidden]{display:none}.fest-brand svg.wm-cfa{width:2.6rem;height:auto}
 .fest-brand .wm-f{fill:var(--fz-hi)}
@@ -2007,7 +2011,7 @@ html body .fest .fest-when{color:var(--fz-text)}
       v.innerHTML = '<svg class="fest-art" viewBox="0 0 240 150" aria-hidden="true">' + ART[KIND[today.h.id] || 'party']() + '</svg>'; s.appendChild(v.firstChild);
       s.appendChild(make('p', 'fest-hi', today.h.g[lang])); s.appendChild(make('p', 'fest-sub', today.h.g[0]));
       var rule = make('div', 'fest-rule', '\u2726'); rule.setAttribute('aria-hidden', 'true'); s.appendChild(rule);
-      var w = make('p', 'fest-when', 'With warm wishes from'); s.appendChild(w); var br = make('div', 'fest-brand'), src = document.querySelector('.site-header .brand'); if (src) [].forEach.call(src.children, function (n) { br.appendChild(n.cloneNode(true)); }); else br.textContent = window.CFA_COMM.get(window.CFA_COMM.active()).name; br.setAttribute('role', 'img'); br.setAttribute('aria-label', window.CFA_COMM.get(window.CFA_COMM.active()).name); s.appendChild(br);
+      var xm = today.h.id === 'xmas'; s.appendChild(make('p', 'fest-when', isZh ? (xm ? 'P\u00edng\u2019\u0101n x\u01d0l\u00e8!' : 'Zh\u00f9 n\u00edn k\u0101ix\u012bn!') : (xm ? 'Paix et joie \u00e0 vous.' : 'Belle f\u00eate \u00e0 vous !')));
       s.setAttribute('data-title', isZh ? 'Zh\u00f9f\u00fa' : 'F\u00eate'); stage.insertBefore(s, stage.firstElementChild);
       var d = make('button', 'sc-dot fd'); d.type = 'button'; d.setAttribute('aria-label', 'Show ' + today.h.n[0]); dots.insertBefore(d, dots.querySelector('.sc-dot:not(.fd)'));
     }
@@ -2020,5 +2024,55 @@ html body .fest .fest-when{color:var(--fz-text)}
 <style id="theme-lock">
 html:root[data-course="fr"]{--gold:#ff6b72}
 html:root[data-course="fr"][data-theme="light"]{--gold:#c8101a}
+</style>
+<style id="identity">
+/* French communities: orange, blue, red, white and black only */
+html:root:root:root:root[data-course="fr"]{--bg:#060608;--surface:#101015;--ink:#ffffff;--muted:#c4c4cc;--line:rgba(255,255,255,.14);--line-strong:rgba(255,255,255,.3);--red:#e0141f;--red-hover:#f4222d;--red-text:#ff5a63;--cc:#5b8cff;--cc-on:#000;--gold:#ff9a2e;--ok:#2f6bff;--ok-ink:#fff;--flag-blue:#1f5bff;--flag-red:#e0141f;--focus:#ff9a2e;--g1:#1f5bff;--g2:#e0141f;--hdr-bg:#000000;--hdr-surface:#101015;--hdr-ink:#ffffff;--hdr-muted:#c4c4cc;--hdr-line:rgba(255,255,255,.14);--hdr-line-strong:rgba(255,255,255,.3)}
+html:root:root:root:root[data-course="fr"][data-theme="light"]{--bg:#ffffff;--surface:#ffffff;--ink:#0a0a0c;--muted:#4a4a52;--line:rgba(0,0,0,.13);--line-strong:rgba(0,0,0,.34);--red:#d0101b;--red-hover:#e0141f;--red-text:#c40e18;--cc:#0a3fc2;--cc-on:#fff;--gold:#a84e00;--ok:#0a3fc2;--ok-ink:#fff;--flag-blue:#0a3fc2;--flag-red:#d0101b;--focus:#0a3fc2;--hdr-bg:#ffffff;--hdr-surface:#ffffff;--hdr-ink:#0a0a0c;--hdr-muted:#4a4a52;--hdr-line:rgba(0,0,0,.13);--hdr-line-strong:rgba(0,0,0,.34)}
+/* one colour for the name: blue CFA, red Les Chevaliers, yellow Chinese Club */
+html:root:root:root:root[data-community="cfa"]{--brand:#6d9bff}
+html:root:root:root:root[data-community="cfa"][data-theme="light"]{--brand:#0a3fc2}
+html:root:root:root:root[data-community="lcm"]{--brand:#ff5a63}
+html:root:root:root:root[data-community="lcm"][data-theme="light"]{--brand:#c40e18}
+html:root:root:root:root[data-community="mcc"]{--brand:#ffd21f}
+html:root:root:root:root[data-community="mcc"][data-theme="light"]{--brand:#9a6800}
+html:root:root:root:root:is([data-community="cfa"],[data-community="lcm"],[data-community="mcc"]) :is(.wm-name,.wm-txt) span{color:var(--brand)!important}
+html:root:root:root:root:is([data-community="cfa"],[data-community="lcm"],[data-community="mcc"]) :is(.wm-c){stroke:var(--brand)!important}
+html:root:root:root:root:is([data-community="cfa"],[data-community="lcm"],[data-community="mcc"]) :is(.wm-f,.wm-a){fill:var(--brand)!important}
+html:root:root:root:root body .showcase::before,html:root:root:root:root body main .showcase::before{display:none!important}
+html:root:root:root:root body main :is(.card,.panel,.tile,.showcase,.vb),html:root:root:root:root body .showcase{position:relative}
+html:root:root:root:root body .tile{border-top-width:1px!important}
+</style>
+<style id="polish">
+/* lifted card surfaces in dark mode */
+html:root:root:root:root[data-course="fr"]:not([data-theme="light"]){--bg:#0d0f16;--surface:#1c2030;--hdr-bg:#0d0f16;--hdr-surface:#1c2030}
+html:root:root:root:root[data-course="zh"]:not([data-theme="light"]){--bg:#1c0b0d;--surface:#38191c}
+/* calmer cards: one soft border and shadow, no inner frame */
+html:root:root:root:root body main :is(.card,.panel,.showcase)::before{display:none!important}
+html:root:root:root:root body main :is(.card,.panel,.skills li,.stats li,.qcard,.showcase,.contact-list,.msg){border:1px solid var(--line-strong)!important;box-shadow:0 14px 30px -24px rgba(0,0,0,.55)!important;border-radius:18px!important}
+/* orange footer text, quiet background */
+html:root:root:root:root body .site-footer{background:var(--bg)!important;color:#ff9a2e!important;border:0!important;border-top:1px solid var(--line)!important}
+html:root:root:root:root body .site-footer *{color:#ff9a2e!important}
+html:root:root:root:root[data-theme="light"] body .site-footer,html:root:root:root:root[data-theme="light"] body .site-footer *{color:#a84e00!important}
+/* social cards wear their platform colour */
+html:root:root:root:root body .tile.app-wa:not(.is-soon),html:root:root:root:root body .tile.app-wac:not(.is-soon){background:linear-gradient(150deg,#168743,#0f7038)!important;border-color:#25d366!important}
+html:root:root:root:root body .tile.app-fb:not(.is-soon){background:linear-gradient(150deg,#1a6fe0,#1158bd)!important;border-color:#4a9bff!important}
+html:root:root:root:root body .tile.app-tt:not(.is-soon){background:linear-gradient(150deg,#db1f4b,#b31540)!important;border-color:#25f4ee!important}
+html:root:root:root:root body .tile:not(.is-soon),html:root:root:root:root body .tile:not(.is-soon) *{color:#fff!important}
+html:root:root:root:root body .tile{border-radius:18px!important;box-shadow:0 14px 28px -22px rgba(0,0,0,.6)!important}
+/* filters wrap instead of running off the screen */
+html:root:root:root:root body main .chips{flex-wrap:wrap!important;overflow:visible!important}
+/* colour topic slides */
+html:root:root:root:root .entry-list li:nth-child(3n+1){--s1:#1d5fe0;--s2:#1546ad;--sn:#1d5fe0;--son:#fff}
+html:root:root:root:root .entry-list li:nth-child(3n+2){--s1:#d61824;--s2:#a90f19;--sn:#d61824;--son:#fff}
+html:root:root:root:root .entry-list li:nth-child(3n){--s1:#ff9a2e;--s2:#f5820a;--sn:#f07800;--son:#14100a}
+html:root:root:root:root[data-course="zh"] .entry-list li:nth-child(3n+1){--s1:#c81e1e;--s2:#9c1414;--sn:#c81e1e}
+html:root:root:root:root[data-course="zh"] .entry-list li:nth-child(3n+2){--s1:#ffcc33;--s2:#f0b400;--sn:#c99400;--son:#1f1400}
+html:root:root:root:root[data-course="zh"] .entry-list li:nth-child(3n){--s1:#c2410c;--s2:#9a3207;--sn:#c2410c;--son:#fff}
+html:root:root:root:root body .entry-list li a{background:linear-gradient(135deg,var(--s1),var(--s2))!important;border:0!important;border-radius:14px!important;padding:.75rem .9rem!important;box-shadow:0 12px 22px -18px var(--s1)!important}
+html:root:root:root:root body .entry-list li a,html:root:root:root:root body .entry-list li a *{color:var(--son)!important;opacity:1!important}
+html:root:root:root:root body .entry-list li .soon{background:color-mix(in srgb,var(--sn) 16%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sn) 45%,transparent)!important;border-radius:14px!important;padding:.75rem .9rem!important;opacity:1!important}
+html:root:root:root:root body .entry-list li .soon *{color:var(--ink)!important;opacity:1!important}
+html:root:root:root:root body .entry-list li .soon > :last-child{color:var(--muted)!important;font-size:.8rem}
 </style>
 </body></html>
