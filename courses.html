@@ -2088,4 +2088,54 @@ html body span.alt{font-size:max(.875rem,14px)!important}
 html:root[data-course="fr"]{--gold:#ff6b72}
 html:root[data-course="fr"][data-theme="light"]{--gold:#c8101a}
 </style>
+<style id="identity">
+/* French communities: orange, blue, red, white and black only */
+html:root:root:root:root[data-course="fr"]{--bg:#060608;--surface:#101015;--ink:#ffffff;--muted:#c4c4cc;--line:rgba(255,255,255,.14);--line-strong:rgba(255,255,255,.3);--red:#e0141f;--red-hover:#f4222d;--red-text:#ff5a63;--cc:#5b8cff;--cc-on:#000;--gold:#ff9a2e;--ok:#2f6bff;--ok-ink:#fff;--flag-blue:#1f5bff;--flag-red:#e0141f;--focus:#ff9a2e;--g1:#1f5bff;--g2:#e0141f;--hdr-bg:#000000;--hdr-surface:#101015;--hdr-ink:#ffffff;--hdr-muted:#c4c4cc;--hdr-line:rgba(255,255,255,.14);--hdr-line-strong:rgba(255,255,255,.3)}
+html:root:root:root:root[data-course="fr"][data-theme="light"]{--bg:#ffffff;--surface:#ffffff;--ink:#0a0a0c;--muted:#4a4a52;--line:rgba(0,0,0,.13);--line-strong:rgba(0,0,0,.34);--red:#d0101b;--red-hover:#e0141f;--red-text:#c40e18;--cc:#0a3fc2;--cc-on:#fff;--gold:#a84e00;--ok:#0a3fc2;--ok-ink:#fff;--flag-blue:#0a3fc2;--flag-red:#d0101b;--focus:#0a3fc2;--hdr-bg:#ffffff;--hdr-surface:#ffffff;--hdr-ink:#0a0a0c;--hdr-muted:#4a4a52;--hdr-line:rgba(0,0,0,.13);--hdr-line-strong:rgba(0,0,0,.34)}
+/* one colour for the name: blue CFA, red Les Chevaliers, yellow Chinese Club */
+html:root:root:root:root[data-community="cfa"]{--brand:#6d9bff}
+html:root:root:root:root[data-community="cfa"][data-theme="light"]{--brand:#0a3fc2}
+html:root:root:root:root[data-community="lcm"]{--brand:#ff5a63}
+html:root:root:root:root[data-community="lcm"][data-theme="light"]{--brand:#c40e18}
+html:root:root:root:root[data-community="mcc"]{--brand:#ffd21f}
+html:root:root:root:root[data-community="mcc"][data-theme="light"]{--brand:#9a6800}
+html:root:root:root:root:is([data-community="cfa"],[data-community="lcm"],[data-community="mcc"]) :is(.wm-name,.wm-txt) span{color:var(--brand)!important}
+html:root:root:root:root:is([data-community="cfa"],[data-community="lcm"],[data-community="mcc"]) :is(.wm-c){stroke:var(--brand)!important}
+html:root:root:root:root:is([data-community="cfa"],[data-community="lcm"],[data-community="mcc"]) :is(.wm-f,.wm-a){fill:var(--brand)!important}
+html:root:root:root:root body .showcase::before,html:root:root:root:root body main .showcase::before{display:none!important}
+html:root:root:root:root body main :is(.card,.panel,.tile,.showcase,.vb),html:root:root:root:root body .showcase{position:relative}
+html:root:root:root:root body .tile{border-top-width:1px!important}
+</style>
+<style id="polish">
+/* lifted card surfaces in dark mode */
+html:root:root:root:root[data-course="fr"]:not([data-theme="light"]){--bg:#0d0f16;--surface:#1c2030;--hdr-bg:#0d0f16;--hdr-surface:#1c2030}
+html:root:root:root:root[data-course="zh"]:not([data-theme="light"]){--bg:#1c0b0d;--surface:#38191c}
+/* calmer cards: one soft border and shadow, no inner frame */
+html:root:root:root:root body main :is(.card,.panel,.showcase)::before{display:none!important}
+html:root:root:root:root body main :is(.card,.panel,.skills li,.stats li,.qcard,.showcase,.contact-list,.msg){border:1px solid var(--line-strong)!important;box-shadow:0 14px 30px -24px rgba(0,0,0,.55)!important;border-radius:18px!important}
+/* orange footer text, quiet background */
+html:root:root:root:root body .site-footer{background:var(--bg)!important;color:#ff9a2e!important;border:0!important;border-top:1px solid var(--line)!important}
+html:root:root:root:root body .site-footer *{color:#ff9a2e!important}
+html:root:root:root:root[data-theme="light"] body .site-footer,html:root:root:root:root[data-theme="light"] body .site-footer *{color:#a84e00!important}
+/* social cards wear their platform colour */
+html:root:root:root:root body .tile.app-wa:not(.is-soon),html:root:root:root:root body .tile.app-wac:not(.is-soon){background:linear-gradient(150deg,#168743,#0f7038)!important;border-color:#25d366!important}
+html:root:root:root:root body .tile.app-fb:not(.is-soon){background:linear-gradient(150deg,#1a6fe0,#1158bd)!important;border-color:#4a9bff!important}
+html:root:root:root:root body .tile.app-tt:not(.is-soon){background:linear-gradient(150deg,#db1f4b,#b31540)!important;border-color:#25f4ee!important}
+html:root:root:root:root body .tile:not(.is-soon),html:root:root:root:root body .tile:not(.is-soon) *{color:#fff!important}
+html:root:root:root:root body .tile{border-radius:18px!important;box-shadow:0 14px 28px -22px rgba(0,0,0,.6)!important}
+/* filters wrap instead of running off the screen */
+html:root:root:root:root body main .chips{flex-wrap:wrap!important;overflow:visible!important}
+/* colour topic slides */
+html:root:root:root:root .entry-list li:nth-child(3n+1){--s1:#1d5fe0;--s2:#1546ad;--sn:#1d5fe0;--son:#fff}
+html:root:root:root:root .entry-list li:nth-child(3n+2){--s1:#d61824;--s2:#a90f19;--sn:#d61824;--son:#fff}
+html:root:root:root:root .entry-list li:nth-child(3n){--s1:#ff9a2e;--s2:#f5820a;--sn:#f07800;--son:#14100a}
+html:root:root:root:root[data-course="zh"] .entry-list li:nth-child(3n+1){--s1:#c81e1e;--s2:#9c1414;--sn:#c81e1e}
+html:root:root:root:root[data-course="zh"] .entry-list li:nth-child(3n+2){--s1:#ffcc33;--s2:#f0b400;--sn:#c99400;--son:#1f1400}
+html:root:root:root:root[data-course="zh"] .entry-list li:nth-child(3n){--s1:#c2410c;--s2:#9a3207;--sn:#c2410c;--son:#fff}
+html:root:root:root:root body .entry-list li a{background:linear-gradient(135deg,var(--s1),var(--s2))!important;border:0!important;border-radius:14px!important;padding:.75rem .9rem!important;box-shadow:0 12px 22px -18px var(--s1)!important}
+html:root:root:root:root body .entry-list li a,html:root:root:root:root body .entry-list li a *{color:var(--son)!important;opacity:1!important}
+html:root:root:root:root body .entry-list li .soon{background:color-mix(in srgb,var(--sn) 16%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sn) 45%,transparent)!important;border-radius:14px!important;padding:.75rem .9rem!important;opacity:1!important}
+html:root:root:root:root body .entry-list li .soon *{color:var(--ink)!important;opacity:1!important}
+html:root:root:root:root body .entry-list li .soon > :last-child{color:var(--muted)!important;font-size:.8rem}
+</style>
 </body></html>
