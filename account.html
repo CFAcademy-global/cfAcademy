@@ -2290,4 +2290,32 @@ html:root:root:root:root body .entry-list li .soon{background:color-mix(in srgb,
 html:root:root:root:root body .entry-list li .soon *{color:var(--ink)!important;opacity:1!important}
 html:root:root:root:root body .entry-list li .soon > :last-child{color:var(--muted)!important;font-size:.8rem}
 </style>
+<style id="soft">
+/* softer accents */
+html:root:root:root:root[data-course="fr"]:not([data-theme="light"]){--red:#bf4650;--red-hover:#cc535d;--red-text:#f08a90;--cc:#8aa9ee;--gold:#f0ae6c;--ok:#4f74c4;--flag-blue:#4f74c4;--flag-red:#bf4650;--g1:#4f74c4;--g2:#bf4650;--focus:#f0ae6c}
+html:root:root:root:root[data-course="fr"][data-theme="light"]{--red:#b23a44;--red-hover:#bf4650;--red-text:#a8343e;--cc:#2f57a8;--gold:#995516;--ok:#2f57a8;--flag-blue:#2f57a8;--flag-red:#b23a44;--g1:#2f57a8;--g2:#b23a44;--focus:#2f57a8}
+/* soft footer text */
+html:root:root:root:root body .site-footer,html:root:root:root:root body .site-footer *{color:#f0ae6c!important}
+html:root:root:root:root[data-theme="light"] body .site-footer,html:root:root:root:root[data-theme="light"] body .site-footer *{color:#995516!important}
+/* platform colours, muted */
+html:root:root:root:root body .tile.app-wa:not(.is-soon),html:root:root:root:root body .tile.app-wac:not(.is-soon){background:linear-gradient(150deg,#3b805f,#336f53)!important;border-color:#5aa580!important}
+html:root:root:root:root body .tile.app-fb:not(.is-soon){background:linear-gradient(150deg,#46709f,#3a5f8a)!important;border-color:#6f97c6!important}
+html:root:root:root:root body .tile.app-tt:not(.is-soon){background:linear-gradient(150deg,#a9556b,#93475b)!important;border-color:#8ccfcc!important}
+/* course cover art */
+/* topic slides: pastel in light mode, muted tint in dark mode */
+html:root:root:root:root .entry-list li:nth-child(3n+1){--sn:#4f74c4;--ti:#2a4a8a}
+html:root:root:root:root .entry-list li:nth-child(3n+2){--sn:#bf4f58;--ti:#8c2f37}
+html:root:root:root:root .entry-list li:nth-child(3n){--sn:#e09a55;--ti:#85470f}
+html:root:root:root:root[data-course="zh"] .entry-list li:nth-child(3n+1){--sn:#bf4a44;--ti:#8c2b26}
+html:root:root:root:root[data-course="zh"] .entry-list li:nth-child(3n+2){--sn:#d6ab3d;--ti:#73560a}
+html:root:root:root:root[data-course="zh"] .entry-list li:nth-child(3n){--sn:#c47148;--ti:#85401c}
+html:root:root:root:root body .entry-list li a{background:color-mix(in srgb,var(--sn) 36%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sn) 60%,transparent)!important;box-shadow:none!important}
+html:root:root:root:root body .entry-list li a,html:root:root:root:root body .entry-list li a *{color:var(--ink)!important}
+html:root:root:root:root[data-theme="light"] body .entry-list li a{background:color-mix(in srgb,var(--sn) 22%,#fff)!important}
+html:root:root:root:root[data-theme="light"] body .entry-list li a .no,html:root:root:root:root[data-theme="light"] body .entry-list li a .go{color:var(--ti)!important}
+html:root:root:root:root body .entry-list li .soon{background:color-mix(in srgb,var(--sn) 9%,var(--surface))!important;border-color:color-mix(in srgb,var(--sn) 28%,transparent)!important}
+html:root:root:root:root[data-course="zh"]:not([data-theme="light"]){--red:#b04a45;--red-hover:#bd5650;--red-text:#f0938c;--gold:#e8c46a}
+html:root:root:root:root[data-course="zh"][data-theme="light"]{--red:#a93c36;--red-hover:#b04a45;--red-text:#9d352f;--gold:#86640c}
+html:root:root:root:root body main #results .card .card-top{margin:0 -1.15rem .9rem!important;padding:.7rem 1.15rem 0!important;background:color-mix(in srgb,var(--surface) 34%,transparent)!important}
+</style>
 </body></html>
