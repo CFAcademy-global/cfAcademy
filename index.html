@@ -139,7 +139,7 @@ html[data-course="zh"] { background: #170507; }
 :root[data-community="lcm"] { --cc: #ff9a3d; --cc-on: #2a1200; }
 :root[data-community="mcc"] { --cc: #ff6b5e; --cc-on: #2a0503; }
 :root[data-community="kik"] { --cc: #f4f6fb; --cc-on: #04102e; }
-#splash { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: #030c28; color: #fff; font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; transition: opacity .3s ease, visibility 0s linear .3s; animation: sp-failsafe .4s 8s forwards; }
+#splash { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: #030c28; color: #fff; font-family: "Ubuntu Sans", "Ubuntu", system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; transition: opacity .3s ease, visibility 0s linear .3s; animation: sp-failsafe .4s 8s forwards; }
 :root[data-course="zh"] #splash { background: #170507; }
 #splash.is-done { opacity: 0; visibility: hidden; }
 #splash .sp-inner { display: grid; justify-items: center; gap: 1.25rem; }
@@ -210,8 +210,8 @@ if (window.CFA_COMM) { window.CFA_COMM.paintSplash(window.CFA_COMM.active()); wi
 <meta name="claude:search" content="Collins French Academy (CFA) and its learner communities: Les Chevaliers de MMUST (French) and MMUST Chinese Club (MCC, Chinese), learner communities of Masinde Muliro University of Science and Technology, and Kikuyu (coming soon). Simple menu: Home, Courses, Community, Account, About. Each community has its own name, footer and loading screen. Navy, red and white; yellow and red for the Chinese course.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@300;400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@300;400;500;600;700;800&display=swap"></noscript>
 <style>
 /* Layout: deep-navy page in French identity colours (blue, white, red). The header is one fixed block: wordmark row with the
    theme button, then a row of menu buttons. The header stays navy in both themes so the flag-colour wordmark always reads.
@@ -238,7 +238,7 @@ if (window.CFA_COMM) { window.CFA_COMM.paintSplash(window.CFA_COMM.active()); wi
   --red-text: #ff6b73;
   --focus: #8fb4ff;
 
-  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "Ubuntu Sans", "Ubuntu", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: dark;
 }
 :root[data-theme="dark"] {
@@ -918,7 +918,7 @@ html:root:root[data-theme="light"] :is(.card, .panel, .skills li, .stats li, .ms
 .tile { border-radius: 18px; }
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {  }
-.card .eyebrow, .skills .eyebrow { display: inline-flex; align-self: flex-start; align-items: center; gap: .45rem; padding: .22rem .65rem; border-radius: 999px; background: color-mix(in srgb, var(--cc) 15%, transparent); color: var(--cc); font: 600 .72rem ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
+.card .eyebrow, .skills .eyebrow { display: inline-flex; align-self: flex-start; align-items: center; gap: .45rem; padding: .22rem .65rem; border-radius: 999px; background: color-mix(in srgb, var(--cc) 15%, transparent); color: var(--cc); font: 700 .75rem var(--font); letter-spacing: .1em; text-transform: uppercase; }
 .card .eyebrow::before, .skills .eyebrow::before { content: ""; width: .4rem; height: .4rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
 
 /* greetings */
@@ -1274,7 +1274,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   /* Academy card: five slides, calm cross-fade, auto-rotating. Pauses on mouse hover, focus and hidden tabs; no auto-rotation with reduced motion. */
   var sc = document.getElementById('showcase');
   if (sc) {
-    var slides = Array.prototype.slice.call(sc.querySelectorAll('.sc-slide')), dots = Array.prototype.slice.call(sc.querySelectorAll('.sc-dot'));
+    var slides, dots, grab = function () { slides = Array.prototype.slice.call(sc.querySelectorAll('.sc-slide')); dots = Array.prototype.slice.call(sc.querySelectorAll('.sc-dot')); }; grab();
     var scTitle = document.getElementById('sc-title'), scIdx = 0, scTimer = null;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var scShow = function (i) {
@@ -1285,7 +1285,8 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     };
     var scStop = function () { if (scTimer) { clearInterval(scTimer); scTimer = null; } };
     var scPlay = function () { if (reduce || scTimer || document.hidden) return; scTimer = setInterval(function () { scShow(scIdx + 1); }, 6500); };
-    dots.forEach(function (d, k) { d.addEventListener('click', function () { scShow(k); scStop(); scPlay(); }); });
+    sc.querySelector('.sc-dots').addEventListener('click', function (e) { var d = e.target.closest('.sc-dot'); if (d) { scShow(dots.indexOf(d)); scStop(); scPlay(); } });
+    window.CFA_SC = { refresh: function () { grab(); scStop(); scShow(0); scPlay(); } };
     sc.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') scStop(); });
     sc.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') scPlay(); });
     sc.addEventListener('focusin', scStop);
@@ -1936,5 +1937,88 @@ html body .ft-in,html body .sc-title,html body .flabel,html body .lvl-tag,html b
 @media (max-height:500px) and (orientation:landscape){html body h1{font-size:2rem!important}}
 html body span.alt{font-size:max(.875rem,14px)!important}
 @media (max-width:360px){html body .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+<style id="festive">
+.sc-slide.fest{align-items:center;justify-content:center;text-align:center;gap:.55rem;overflow:hidden}
+#showcase:has(.fest.is-active){position:relative;background:radial-gradient(120% 90% at 50% 0%,var(--fz1) 0%,var(--fz2) 70%)!important;border-color:rgba(232,198,120,.55)!important;box-shadow:inset 0 0 0 6px var(--fz2),inset 0 0 0 7px rgba(232,198,120,.45),0 18px 40px rgba(0,0,0,.28)!important}
+#showcase{--fz1:#16357f;--fz2:#060d28}
+html[data-community="mcc"] #showcase{--fz1:#8a1218;--fz2:#2a0508}
+html body #showcase:has(.fest.is-active) .sc-title{color:#e8c678!important}
+html body #showcase:has(.fest.is-active) .sc-dot::before{background:rgba(232,198,120,.35)!important}
+html body #showcase:has(.fest.is-active) .sc-dot[aria-current="true"]::before{background:#f3d999!important}
+.fest-art{width:min(100%,16rem);height:auto;max-height:48%;flex:0 1 auto}
+html body .fest .fest-hi{font-size:clamp(2rem,8vw,2.9rem);font-weight:300;letter-spacing:-.01em;line-height:1.08;margin:0;color:#f3d999;background:linear-gradient(180deg,#fff3d2,#e3bd66);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+html body .fest .fest-sub{margin:0;font-size:.8rem;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#f6f1e4}
+.fest-rule{display:flex;align-items:center;gap:.6rem;width:min(70%,12rem);color:#e8c678;font-size:.875rem}
+.fest-rule::before,.fest-rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#e8c678,transparent)}
+html body .fest .fest-when{margin:0;font-size:.875rem;font-weight:300;color:#d9d3c3;line-height:1.5}
+.fest-when strong{display:block;font-weight:600;color:#f6f1e4}
+.fest .tw{animation:tw 3.2s ease-in-out infinite}.fest .tw:nth-of-type(2n){animation-delay:1s}.fest .tw:nth-of-type(3n){animation-delay:2.1s}
+@keyframes tw{50%{opacity:.3}}
+#showcase .sc-title{white-space:nowrap}#showcase .sc-dot{width:24px}
+@media (max-width:360px){#showcase .sc-dot{width:20px}}
+@media (prefers-reduced-motion:reduce){.fest .tw{animation:none}}
+
+/* festive card follows the community colours and the light or dark theme */
+#showcase{--fz-bg1:#132f78;--fz-bg2:#061030;--fz-hi:#ffffff;--fz-sub:#ff6b72;--fz-text:#c3cdea;--fz-line:#3b63c9;--fz-star:#ff4b55;--fz-snow:#e8eeff;--fz-stripe:linear-gradient(90deg,#1d55d6 0 33.3%,#fff 33.3% 66.6%,#e3121d 66.6%)}
+html[data-theme="light"] #showcase{--fz-bg1:#e4ecff;--fz-bg2:#ffffff;--fz-hi:#0b2a7e;--fz-sub:#c8101a;--fz-text:#46527a;--fz-line:#1d55d6;--fz-star:#d5121b;--fz-snow:#8fa9e8}
+html[data-community="mcc"] #showcase{--fz-bg1:#8a1218;--fz-bg2:#2a0508;--fz-hi:#ffd36b;--fz-sub:#fff3dd;--fz-text:#f0d9c6;--fz-line:#d9a93f;--fz-star:#ffd36b;--fz-snow:#fff3dd;--fz-stripe:linear-gradient(90deg,#d5121b 0 50%,#f0c24b 50%)}
+html[data-community="mcc"][data-theme="light"] #showcase{--fz-bg1:#fbe7c4;--fz-bg2:#fffaf0;--fz-hi:#8c0f14;--fz-sub:#7d5605;--fz-text:#6d4a3f;--fz-line:#b3151c;--fz-star:#c8101a;--fz-snow:#d9a93f}
+html body #showcase:has(.fest.is-active){background:var(--fz-stripe) top/100% 7px no-repeat,radial-gradient(120% 90% at 50% 0%,var(--fz-bg1) 0%,var(--fz-bg2) 72%)!important;border-color:var(--fz-line)!important;box-shadow:0 18px 40px rgba(6,16,48,.22)!important}
+html body #showcase:has(.fest.is-active) .sc-title{color:var(--fz-sub)!important}
+html body #showcase:has(.fest.is-active) .sc-dot::before{background:var(--fz-line)!important;opacity:.45}
+html body #showcase:has(.fest.is-active) .sc-dot[aria-current="true"]::before{background:var(--fz-star)!important;opacity:1}
+html body .fest .fest-hi{color:var(--fz-hi);background:none;-webkit-text-fill-color:var(--fz-hi);font-weight:700}
+html body .fest .fest-sub{color:var(--fz-sub)}
+.fest-rule{color:var(--fz-star)}.fest-rule::before,.fest-rule::after{background:linear-gradient(90deg,transparent,var(--fz-line),transparent)}
+html body .fest .fest-when{color:var(--fz-text)}
+.fest-art [fill="#e8b948"]{fill:var(--fz-star)}.fest-art [stroke="#e8b948"]{stroke:var(--fz-star)}.fest-art [fill="#f6f1e4"]{fill:var(--fz-snow)}
+.fest-brand{display:flex;align-items:center;justify-content:center;gap:.45rem;flex-wrap:wrap;font-weight:800;font-size:1rem}
+.fest-brand .wm-sep,.fest-brand [hidden]{display:none}.fest-brand svg.wm-cfa{width:2.6rem;height:auto}
+.fest-brand .wm-f{fill:var(--fz-hi)}
+</style>
+<script id="festive-js">
+/* Greets today's celebration, and announces the next one, on the home card */
+(function () {
+  var sc = document.getElementById('showcase'), H = window.CFA_HOLIDAYS; if (!sc || !H || !window.CFA_SC) return;
+  var stage = sc.querySelector('.sc-stage'), dots = sc.querySelector('.sc-dots');
+  function circle(x, y, r, f, cls) { return '<circle' + (cls ? ' class="' + cls + '"' : '') + ' cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"/>'; }
+  function star(x, y, r, f, cls) { var p = []; for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; p.push((x + q * Math.cos(a)).toFixed(1) + ',' + (y + q * Math.sin(a)).toFixed(1)); } return '<polygon' + (cls ? ' class="' + cls + '"' : '') + ' points="' + p.join(' ') + '" fill="' + f + '"/>'; }
+  var G = '#e8b948', Rd = '#d7232b', Gr = '#1f7a4d', Bl = '#3b74e3', Wh = '#f6f1e4';
+  function burst(x, y, r, c) { var s = '<g class="tw" stroke="' + c + '" stroke-width="3" stroke-linecap="round">'; for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6; s += '<line x1="' + (x + r * 0.45 * Math.cos(a)).toFixed(1) + '" y1="' + (y + r * 0.45 * Math.sin(a)).toFixed(1) + '" x2="' + (x + r * Math.cos(a)).toFixed(1) + '" y2="' + (y + r * Math.sin(a)).toFixed(1) + '"/>'; } return s + '</g>'; }
+  var ART = {
+    xmas: function () { return '<path d="M120 22L88 66h16L76 100h20l-26 32h100l-26-32h20l-28-34h16Z" fill="' + Gr + '"/><rect x="111" y="132" width="18" height="14" rx="2" fill="#8a5a2b"/>' + star(120, 20, 15, G) + circle(104, 74, 6, Rd, 'tw') + circle(134, 62, 5, G) + circle(128, 96, 6, Rd) + circle(96, 112, 5, G, 'tw') + circle(146, 118, 6, Wh) + '<rect x="40" y="120" width="30" height="26" rx="3" fill="' + Rd + '"/><path d="M55 120v26M40 130h30" stroke="' + G + '" stroke-width="4"/><rect x="172" y="126" width="24" height="20" rx="3" fill="' + Bl + '"/><path d="M184 126v20" stroke="' + G + '" stroke-width="4"/>' + circle(40, 40, 3, Wh, 'tw') + circle(200, 34, 3, Wh, 'tw') + circle(64, 74, 2, Wh, 'tw') + circle(188, 86, 2.5, Wh, 'tw') + circle(30, 98, 2, Wh, 'tw'); },
+    fire: function () { return burst(70, 58, 34, G) + burst(168, 46, 40, Rd) + burst(126, 100, 28, Bl) + star(36, 112, 7, G, 'tw') + star(206, 108, 8, G, 'tw'); },
+    lantern: function () { function one(x, y) { return '<path d="M' + x + ' 6V' + y + '" stroke="' + G + '" stroke-width="2"/><ellipse cx="' + x + '" cy="' + (y + 30) + '" rx="28" ry="28" fill="' + Rd + '"/><ellipse cx="' + x + '" cy="' + (y + 30) + '" rx="13" ry="28" fill="none" stroke="' + G + '" stroke-width="2"/><rect x="' + (x - 13) + '" y="' + y + '" width="26" height="6" rx="2" fill="' + G + '"/><rect x="' + (x - 13) + '" y="' + (y + 56) + '" width="26" height="6" rx="2" fill="' + G + '"/><path class="tw" d="M' + (x - 6) + ' ' + (y + 62) + 'v20M' + x + ' ' + (y + 62) + 'v24M' + (x + 6) + ' ' + (y + 62) + 'v20" stroke="' + G + '" stroke-width="2"/>'; } return one(58, 40) + one(120, 20) + one(182, 40); },
+    crescent: function () { return '<path d="M126 24a54 54 0 1 0 36 92 44 44 0 0 1-36-92Z" fill="' + G + '"/>' + star(166, 62, 17, G, 'tw') + star(60, 36, 7, Wh, 'tw') + star(196, 112, 6, Wh, 'tw'); },
+    spring: function () { return '<path d="M20 140h200" stroke="' + Gr + '" stroke-width="5"/><ellipse cx="80" cy="102" rx="26" ry="36" fill="' + G + '"/><path d="M57 96h46M57 112h46" stroke="' + Rd + '" stroke-width="5"/><ellipse cx="140" cy="108" rx="22" ry="30" fill="' + Bl + '"/><path d="M119 108h42" stroke="' + Wh + '" stroke-width="5"/>' + burst(184, 48, 28, G); },
+    party: function () { return star(120, 74, 44, G, 'tw') + star(52, 46, 15, Rd, 'tw') + star(188, 42, 17, Bl, 'tw') + star(62, 116, 11, Bl) + star(178, 114, 13, Rd) + circle(96, 22, 4, Rd) + circle(152, 130, 4, G) + circle(30, 86, 4, G); }
+  };
+  var KIND = { xmas: 'xmas', box: 'xmas', ny: 'fire', nye: 'fire', cny: 'lantern', lant: 'lantern', mid: 'lantern', dbt: 'lantern', zhday: 'lantern', prc: 'lantern', ram: 'crescent', eidf: 'crescent', eida: 'crescent', east: 'spring', eastm: 'spring', earth: 'spring' };
+  function make(tag, cls, text) { var e = document.createElement(tag); e.className = cls; if (text != null) e.textContent = text; return e; }
+  var zh = null;
+  function draw() {
+    var now = new Date(), isZh = document.documentElement.getAttribute('data-course') === 'zh', key = isZh + '|' + now.toDateString();
+    if (key === zh) return; zh = key;
+    [].forEach.call(sc.querySelectorAll('.fest, .sc-dot.fd'), function (e) { e.remove(); });
+    var today = H.list(now, 0)[0], lang = isZh ? 2 : 1;
+    if (today) {
+      var s = make('div', 'sc-slide fest'), v = make('div', '');
+      v.innerHTML = '<svg class="fest-art" viewBox="0 0 240 150" aria-hidden="true">' + ART[KIND[today.h.id] || 'party']() + '</svg>'; s.appendChild(v.firstChild);
+      s.appendChild(make('p', 'fest-hi', today.h.g[lang])); s.appendChild(make('p', 'fest-sub', today.h.g[0]));
+      var rule = make('div', 'fest-rule', '\u2726'); rule.setAttribute('aria-hidden', 'true'); s.appendChild(rule);
+      var w = make('p', 'fest-when', 'With warm wishes from'); s.appendChild(w); var br = make('div', 'fest-brand'), src = document.querySelector('.site-header .brand'); if (src) [].forEach.call(src.children, function (n) { br.appendChild(n.cloneNode(true)); }); else br.textContent = window.CFA_COMM.get(window.CFA_COMM.active()).name; br.setAttribute('role', 'img'); br.setAttribute('aria-label', window.CFA_COMM.get(window.CFA_COMM.active()).name); s.appendChild(br);
+      s.setAttribute('data-title', isZh ? 'Zh\u00f9f\u00fa' : 'F\u00eate'); stage.insertBefore(s, stage.firstElementChild);
+      var d = make('button', 'sc-dot fd'); d.type = 'button'; d.setAttribute('aria-label', 'Show ' + today.h.n[0]); dots.insertBefore(d, dots.querySelector('.sc-dot:not(.fd)'));
+    }
+    window.CFA_SC.refresh();
+  }
+  draw(); setInterval(draw, 60000);
+  new MutationObserver(function () { setTimeout(draw, 0); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-course', 'data-community'] });
+})();
+</script>
+<style id="theme-lock">
+html:root[data-course="fr"]{--gold:#ff6b72}
+html:root[data-course="fr"][data-theme="light"]{--gold:#c8101a}
 </style>
 </body></html>
