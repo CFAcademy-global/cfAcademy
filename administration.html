@@ -117,7 +117,7 @@ window.CFA_GREET = function (name) {
 };
 window.CFA_greetPaint = function () {
   var g = window.CFA_GREET(), d = document;
-  var v = { hi: g.hi, en: g.en, title: g.title, line: g.holiday ? g.holiday + ' ' + g.line : g.line };
+  var v = { hi: g.hi, en: g.en, title: g.title, line: g.holiday ? g.holiday.replace(/[.!\u3002\uff01]?$/, function (p) { return p || '.'; }) + ' ' + g.line : g.line };
   d.querySelectorAll('[data-greet]').forEach(function (e) { var t = v[e.getAttribute('data-greet')]; if (t !== undefined && e.textContent !== t) e.textContent = t; });
 };
 document.addEventListener('DOMContentLoaded', function () {
@@ -1712,7 +1712,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
   }
 
   /* ---------- News (from /api/news, cached on this device) ---------- */
-  var news = [], newsAt = 0, NK = 'cfa-news';
+  var news = [], newsAt = 0, NK = 'cfa-news-2';
   function readNews() { try { var o = JSON.parse(localStorage.getItem(NK) || 'null'); if (o && o.lang === L() && Date.now() - o.at < 6 * 3600 * 1000) { news = o.items || []; newsAt = o.at; } } catch (e) {} }
   function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
   function loadNews() {
@@ -3210,4 +3210,29 @@ html:root:root:root:root[data-course="zh"]:not([data-theme="light"]){--red:#b04a
 html:root:root:root:root[data-course="zh"][data-theme="light"]{--red:#a93c36;--red-hover:#b04a45;--red-text:#9d352f;--gold:#86640c}
 html:root:root:root:root body main #results .card .card-top{margin:0 -1.15rem .9rem!important;padding:.7rem 1.15rem 0!important;background:color-mix(in srgb,var(--surface) 34%,transparent)!important}
 </style>
+<style id="unity">
+/* one pair of colours per community: p leads (buttons, selections), q accents (headline word) */
+html:root:root:root:root[data-community="cfa"][data-course]:not([data-theme="light"]){--p:#4568ad;--pt:#8fadee;--q:#bf4650;--qt:#f08a90;--red:#4568ad;--red-hover:#5279c2;--red-text:#f08a90;--cc:#8fadee;--cc-on:#000;--focus:#8fadee;--g1:#4568ad;--g2:#bf4650;--a:#4568ad;--b:#bf4650;--flag-blue:#4568ad;--flag-red:#bf4650;--ok:#4568ad;--ok-ink:#fff}
+html:root:root:root:root[data-community="cfa"][data-course][data-theme="light"]{--p:#2f57a8;--pt:#2f57a8;--q:#b23a44;--qt:#a8343e;--red:#2f57a8;--red-hover:#3b64b6;--red-text:#a8343e;--cc:#2f57a8;--cc-on:#000;--focus:#2f57a8;--g1:#2f57a8;--g2:#b23a44;--a:#2f57a8;--b:#b23a44;--flag-blue:#2f57a8;--flag-red:#b23a44;--ok:#2f57a8;--ok-ink:#fff}
+html:root:root:root:root[data-community="cfa"][data-course][data-theme="light"]{--cc-on:#fff}
+html:root:root:root:root[data-community="lcm"][data-course]:not([data-theme="light"]){--p:#b4444e;--pt:#f08a90;--q:#4f74c4;--qt:#8fadee;--red:#b4444e;--red-hover:#c25059;--red-text:#8fadee;--cc:#f08a90;--cc-on:#000;--focus:#f08a90;--g1:#b4444e;--g2:#4f74c4;--a:#b4444e;--b:#4f74c4;--flag-blue:#b4444e;--flag-red:#4f74c4;--ok:#b4444e;--ok-ink:#fff}
+html:root:root:root:root[data-community="lcm"][data-course][data-theme="light"]{--p:#b23a44;--pt:#a8343e;--q:#2f57a8;--qt:#2f57a8;--red:#b23a44;--red-hover:#bf4650;--red-text:#2f57a8;--cc:#a8343e;--cc-on:#000;--focus:#a8343e;--g1:#b23a44;--g2:#2f57a8;--a:#b23a44;--b:#2f57a8;--flag-blue:#b23a44;--flag-red:#2f57a8;--ok:#b23a44;--ok-ink:#fff}
+html:root:root:root:root[data-community="lcm"][data-course][data-theme="light"]{--cc-on:#fff}
+html:root:root:root:root[data-community="mcc"][data-course]:not([data-theme="light"]){--p:#b04a45;--pt:#f0938c;--q:#c99a2e;--qt:#e8c46a;--red:#b04a45;--red-hover:#bd5650;--red-text:#e8c46a;--cc:#f0938c;--cc-on:#000;--focus:#f0938c;--g1:#b04a45;--g2:#c99a2e;--a:#b04a45;--b:#c99a2e;--flag-blue:#b04a45;--flag-red:#c99a2e;--ok:#b04a45;--ok-ink:#fff}
+html:root:root:root:root[data-community="mcc"][data-course][data-theme="light"]{--p:#a93c36;--pt:#9d352f;--q:#c99a2e;--qt:#86640c;--red:#a93c36;--red-hover:#b04a45;--red-text:#86640c;--cc:#9d352f;--cc-on:#000;--focus:#9d352f;--g1:#a93c36;--g2:#c99a2e;--a:#a93c36;--b:#c99a2e;--flag-blue:#a93c36;--flag-red:#c99a2e;--ok:#a93c36;--ok-ink:#fff}
+html:root:root:root:root[data-community="mcc"][data-course][data-theme="light"]{--cc-on:#fff}
+html:root:root:root:root body :is(.btn-red,.chip[aria-pressed="true"],.seg .btn[aria-pressed="true"]){background:var(--p)!important;border-color:var(--p)!important;color:#fff!important}
+html:root:root:root:root body .btn-line{border-color:color-mix(in srgb,var(--p) 55%,transparent)!important}
+html:root:root:root:root body main h1 > span:not(.tl):not(.alt){color:var(--qt)!important}
+html:root:root:root:root body main h1 .tl,html:root:root:root:root body main .page-head .tl{color:var(--pt)!important;opacity:1!important}
+html:root:root:root:root body main :is(.code-lv,.eyebrow){color:var(--pt)!important}
+html:root:root:root:root body main :is(progress){accent-color:var(--p)}
+html:root:root:root:root body main progress::-webkit-progress-value{background:var(--p)!important}
+html:root:root:root:root body main input[type="checkbox"]{accent-color:var(--p)!important}
+html:root:root:root:root body main .comm-opt{background-color:var(--surface)!important;background-image:none!important;border-color:var(--line-strong)!important}
+html:root:root:root:root body main .comm-opt:has(input:checked){background-color:color-mix(in srgb,var(--p) 16%,var(--surface))!important;border-color:var(--p)!important;outline-color:var(--p)!important}
+html:root:root:root:root body main .comm-opt:has(input:checked)::after{background:var(--p)!important;color:#fff!important}
+html:root:root:root:root body main .chips-row .chip.on,html:root:root:root:root body main a.chip.on{background:var(--p)!important;border-color:var(--p)!important;color:#fff!important}
+</style>
+<style id="errc">html:root:root:root:root body .err{color:#f26b73!important}html:root:root:root:root[data-theme="light"] body .err{color:#c2202c!important}</style>
 </body></html>
