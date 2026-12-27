@@ -1199,7 +1199,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     <a class="mm-link" href="community.html"><strong>Community</strong><small>WhatsApp group and channel</small></a>
     <a class="mm-link" href="account.html"><strong>Account</strong><small>Register, log in, contact, suggestions</small></a>
     <a class="mm-link" href="about.html"><strong>About</strong><small>The academy and its method</small></a>
-    <a class="mm-link" id="mm-learner" aria-current="page" href="learner.html" hidden><strong>My learning</strong><small>Courses, progress and the race</small></a>
+    <a class="mm-link" id="mm-learner" aria-current="page" href="learner.html" hidden><strong>My learning</strong><small>Courses, progress and the contest</small></a>
     <a class="mm-link" id="mm-admin" href="administration.html" hidden><strong>Admin Centre</strong><small>Editor, learners and suggestions</small></a>
     <button class="mm-link" id="m-today" type="button"><strong>Today</strong><small>Holidays and news</small></button>
     <p class="mm-group">Settings</p>
@@ -1267,17 +1267,9 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
         <div class="panel" id="next-box"></div>
       </section>
 
-      <section class="blk" id="race" aria-labelledby="race-h" hidden>
-        <div class="sec-row"><h2 id="race-h">The race</h2>
-          <div class="seg" role="group" aria-label="Who to show"><button type="button" class="btn btn-line sm" id="rc-all" aria-pressed="true" style="width:auto">Everyone</button><button type="button" class="btn btn-line sm" id="rc-mine" aria-pressed="false" style="width:auto">My community</button></div>
-        </div>
-        <p class="small" id="race-note">Your points are counted on this device. Other learners are not shown yet.</p>
-        <div class="panel" id="race-me"></div>
-        <ol class="board" id="board" aria-label="Leaderboard"></ol>
-        <h3 class="sub-h" style="margin-top:2rem">Community race</h3>
-        <ul class="teams" id="teams"></ul>
-        <details class="how"><summary>How points work</summary><ul><li>10 points for each quiz question you answer correctly (your best try counts).</li><li>10 bonus points for a perfect quiz.</li><li>20 points for each completed lesson.</li></ul></details>
-        <label class="hide-me"><input type="checkbox" id="race-hide"> Hide my name from other learners (they see "Anonymous learner")</label>
+      <section class="blk" id="contest" aria-labelledby="contest-h">
+        <h2 id="contest-h">Contest</h2>
+        <div class="panel"><p>Play against students from other universities.</p><a class="btn btn-red" href="contest.html" style="width:auto">Open the contest</a></div>
       </section>
 
       <section class="blk" id="courses" aria-labelledby="courses-h">
@@ -2002,60 +1994,6 @@ var PV = (function () {
   }
   function meta(l) { var a = []; if (l.skill) a.push(l.skill); if (l.minutes) a.push(l.minutes + ' min'); return a.join(' | '); }
 
-  /* ===== The race: points for everyone, shown by first name and initial ===== */
-  var SAMPLE = []; /* other learners appear here once points are saved on the server */
-  var raceScope = 'all';
-  function shortName(n) { var p = n.trim().split(/\s+/); return p.length > 1 ? p[0] + ' ' + p[p.length - 1][0].toUpperCase() + '.' : p[0]; }
-  function ord(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
-  function myPoints() {
-    var cs = courses(), pts = 0, best = {};
-    cs.forEach(function (c) { var d = PV.done(c); PV.published(c).forEach(function (l) { if (d.indexOf(l.id) >= 0) pts += 20; }); });
-    PV.all().events.forEach(function (e) { if (e.who !== ME.name || e.type !== 'quiz') return; var l = PV.lesson(e.lesson); if (!l || cs.indexOf(l.course) < 0) return; var s = e.score * 10 + (e.score === e.total ? 10 : 0); if (best[e.lesson] == null || s > best[e.lesson]) best[e.lesson] = s; });
-    Object.keys(best).forEach(function (k) { pts += best[k]; }); return pts;
-  }
-  function hidden() { try { return localStorage.getItem('cfa-race-hide') === '1'; } catch (e) { return false; } }
-  function race() {
-    var act = activeComm(), mine = myPoints(), hide = hidden(); $('race-hide').checked = hide;
-    $('rc-all').setAttribute('aria-pressed', raceScope === 'all'); $('rc-mine').setAttribute('aria-pressed', raceScope === 'mine');
-    var everyone = SAMPLE.map(function (x) { return { n: x.n, c: x.c, p: x.p }; }).concat([{ n: shortName(ME.name), c: act, p: mine, me: true }]);
-    var list = everyone.filter(function (x) { return raceScope === 'all' || x.c === act; });
-    list.sort(function (a, b) { return b.p - a.p || (a.me ? -1 : b.me ? 1 : a.n < b.n ? -1 : 1); });
-    var idx = 0; list.forEach(function (x, i) { if (x.me) idx = i; }); var me = list[idx], n = list.length, above = idx > 0 ? list[idx - 1] : null;
-    var box = $('race-me'); box.textContent = '';
-    var top = el('div', 'rank-top'); var rk = el('p', 'rank-big'); rk.appendChild(el('span', 'rk-n', ord(idx + 1))); rk.appendChild(el('span', 'rk-of', ' of ' + n + (raceScope === 'mine' ? ' in ' + CM.get(act).short : ' learners'))); top.appendChild(rk);
-    top.appendChild(el('p', 'rank-pts', mine + (mine === 1 ? ' point' : ' points'))); box.appendChild(top);
-    var nxt = (function () { var cs = courses(); for (var q = 0; q < cs.length; q++) { var d = PV.done(cs[q]), x = PV.published(cs[q]).filter(function (l) { return d.indexOf(l.id) < 0; })[0]; if (x) return x; } return null; })();
-    var msg, gap = above ? above.p - mine + 1 : 0;
-    if (mine && n === 1) msg = 'Your points are counted. Other learners will appear here once the race is connected.';
-    else if (mine === 0) msg = 'Welcome to the race! Complete your first lesson to earn 20 points and appear on the board.';
-    else if (idx === 0) msg = 'You are in front. Keep going: every lesson and quiz you finish widens your lead.';
-    else if (idx <= 2) msg = 'You are on the podium. A little more and you will move up.';
-    else if (idx === n - 1) msg = 'Everyone starts somewhere. One quiz at a time and you will climb.';
-    else msg = 'Good progress. Keep your rhythm and you will pass the next learner soon.';
-    box.appendChild(el('p', 'rank-msg', msg));
-    if (above) {
-      var gp = el('div', 'meter'); gp.appendChild(bar(mine, above.p + 1, 'Progress towards passing ' + above.n)); gp.appendChild(el('span', 'small', gap + (gap === 1 ? ' point' : ' points') + ' to pass ' + above.n + (above.n.slice(-1) === '.' ? '' : '.') + (nxt ? ' Finishing \u201c' + nxt.title + '\u201d earns 20.' : ''))); box.appendChild(gp);
-    } else if (list[1]) box.appendChild(el('p', 'small', 'You lead ' + list[1].n + ' by ' + (mine - list[1].p) + (mine - list[1].p === 1 ? ' point.' : ' points.')));
-    var ol = $('board'); ol.textContent = '';
-    var shown = list.slice(0, 10); if (idx >= 10) shown.push(me);
-    shown.forEach(function (x) {
-      var r = list.indexOf(x) + 1, li = el('li', 'brow' + (x.me ? ' me' : ''));
-      if (x.me) li.setAttribute('aria-current', 'true');
-      li.appendChild(el('span', 'bn', ord(r))); var nm = el('span', 'bname', x.me ? 'You (' + x.n + ')' : x.n); if (x.me && hide) nm.appendChild(el('span', 'small', ' hidden from others')); li.appendChild(nm);
-      li.appendChild(el('span', 'chip', CM.get(x.c).short)); li.appendChild(el('span', 'bp', x.p + ' pts')); ol.appendChild(li);
-    });
-    var tm = $('teams'); tm.textContent = ''; var tot = { cfa: 0, lcm: 0, mcc: 0 }, cnt = { cfa: 0, lcm: 0, mcc: 0 };
-    everyone.forEach(function (x) { tot[x.c] += x.p; cnt[x.c]++; });
-    var mx = Math.max.apply(null, Object.keys(tot).map(function (k) { return tot[k]; }).concat([1]));
-    Object.keys(tot).sort(function (a, b) { return tot[b] - tot[a]; }).forEach(function (k) {
-      var li = el('li', 'team' + (k === act ? ' mine' : '')); li.setAttribute('data-cid', k); var r = el('div', 'row'); r.appendChild(el('strong', '', CM.get(k).name + (k === act ? ' (your community)' : ''))); r.appendChild(el('span', 'small', tot[k] + ' points | ' + cnt[k] + (cnt[k] === 1 ? ' learner' : ' learners')));
-      li.appendChild(r); li.appendChild(bar(tot[k], mx, CM.get(k).name + ' total points')); tm.appendChild(li);
-    });
-  }
-  $('rc-all').addEventListener('click', function () { raceScope = 'all'; race(); say('Showing everyone.'); });
-  $('rc-mine').addEventListener('click', function () { raceScope = 'mine'; race(); say('Showing your community.'); });
-  $('race-hide').addEventListener('change', function () { try { localStorage.setItem('cfa-race-hide', this.checked ? '1' : '0'); } catch (e) {} race(); say(this.checked ? 'Your name is hidden from other learners.' : 'Your name is visible to other learners.'); });
-
   function render() {
     ME = me();
     $('adm-li').hidden = STAFF.indexOf(role()) < 0;
@@ -2069,7 +2007,7 @@ var PV = (function () {
       a.href = 'community.html?community=' + id; if (id === act) a.setAttribute('aria-current', 'true');
       li.appendChild(a); ul.appendChild(li);
     });
-    var cs = courses(); overall(cs); race(); inbox(); knownUnread = unreadCount();
+    var cs = courses(); overall(cs); inbox(); knownUnread = unreadCount();
     var cur = CM.get(act).course; if (cs.indexOf(cur) < 0) cur = cs[0];
     var nb = $('next-box'); nb.textContent = '';
     var L = PV.published(cur), d = PV.done(cur), nxt = L.filter(function (l) { return d.indexOf(l.id) < 0; })[0];
@@ -2343,6 +2281,7 @@ var PV = (function () {
       box.appendChild(s);
     });
     quizFull = false; qs.length = quiz(l, box, toQuiz);
+    if (l.exp === 'play') { var jc = el('a', 'btn btn-red', 'Join the contest'); jc.href = 'contest.html'; jc.style.width = 'auto'; box.appendChild(jc); }
     var endEl = el('div', 'v-end'); endEl.id = 'v-end'; endEl.setAttribute('aria-hidden', 'true'); box.appendChild(endEl);
     paintDone(); stopEnd(); if (!qs.length) watchEnd(l);
     var q1 = toQuiz && document.querySelector('.qgrp .qlegend');
@@ -2682,6 +2621,7 @@ main .card h3 { font-size: 1.4rem; line-height: 1.15; font-weight: 800; }
 /* English first, then the community's language, on headings and menu names. */
 (function () {
   var T = {
+    'contest': ['Concours', 'B\u01d0s\u00e0i'],
     'learn, discover, play, be inspired': ['Apprendre, d\u00e9couvrir, s\u2019amuser, s\u2019inspirer', 'Xu\u00e9x\u00ed \u00b7 F\u0101xi\u00e0n \u00b7 W\u00e1nl\u00e8 \u00b7 Q\u01d0f\u0101'],
     'structured courses': ['Cours structur\u00e9s', 'X\u00ect\u01d2ng k\u00e8ch\u00e9ng'], 'structured lessons': ['Le\u00e7ons structur\u00e9es', 'X\u00ect\u01d2ng k\u00e8ch\u00e9ng'],
     'francophone culture': ['Culture francophone', 'Zh\u014dnggu\u00f3 w\u00e9nhu\u00e0'], 'chinese culture': ['Culture chinoise', 'Zh\u014dnggu\u00f3 w\u00e9nhu\u00e0'], 'culture': ['Culture', 'W\u00e9nhu\u00e0'],
