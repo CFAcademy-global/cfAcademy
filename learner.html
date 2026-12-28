@@ -11,7 +11,7 @@ window.CFA_COMM = (function () {
     mcc: { id: 'mcc', course: 'zh', short: 'MCC', parts: ['MMUST', 'Chinese', 'Club'], name: 'MMUST Chinese Club', motto: 'Xu\u00e9x\u00ed, F\u0101xi\u00e0n, W\u00e1nl\u00e8, Q\u01d0f\u0101', offers: 'Chinese (Simplified), HSK 1 to HSK 6', parent: 'Masinde Muliro University of Science and Technology' },
     kik: { id: 'kik', course: 'ki', short: 'KIK', parts: ['', 'Kikuyu', ''], name: 'Kikuyu', motto: '', offers: 'Coming soon', soon: true }
   };
-  var ORDER = ['cfa', 'lcm', 'mcc', 'kik'];
+  var ORDER = ['cfa', 'lcm', 'mcc'];
   /* Texts that change with the community (the rest follows the course) */
   var TXT = {
     lcm: {
@@ -1199,7 +1199,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
     <a class="mm-link" href="community.html"><strong>Community</strong><small>WhatsApp group and channel</small></a>
     <a class="mm-link" href="account.html"><strong>Account</strong><small>Register, log in, contact, suggestions</small></a>
     <a class="mm-link" href="about.html"><strong>About</strong><small>The academy and its method</small></a>
-    <a class="mm-link" id="mm-learner" aria-current="page" href="learner.html" hidden><strong>My learning</strong><small>Courses, progress and the contest</small></a>
+    <a class="mm-link" id="mm-learner" aria-current="page" href="learner.html" hidden><strong>My learning</strong><small>Courses and progress</small></a>
     <a class="mm-link" id="mm-admin" href="administration.html" hidden><strong>Admin Centre</strong><small>Editor, learners and suggestions</small></a>
     <button class="mm-link" id="m-today" type="button"><strong>Today</strong><small>Holidays and news</small></button>
     <p class="mm-group">Settings</p>
@@ -1224,7 +1224,7 @@ try { var t = localStorage.getItem('cfa-theme'); if (t === 'light' || t === 'dar
 <main class="wrap ctr" id="main" tabindex="-1">
   <div class="page-head" id="top">
     <p class="label">Learner Centre</p>
-    <h1>Your <span>learning.</span></h1>
+    <h1>Your <span>learning</span></h1>
     <p class="lead">Pick up where you stopped, read your messages and follow your progress.</p>
   </div>
 
@@ -1984,13 +1984,13 @@ var PV = (function () {
     var box = $('overall'); box.textContent = ''; var t = totals(cs), q = quizStats(cs);
     var wrap = el('div', 'meter'); wrap.appendChild(el('strong', '', 'Overall progress: ' + pct(t.done, t.all) + '%'));
     wrap.appendChild(bar(t.done, t.all, 'Overall topics done'));
-    wrap.appendChild(el('span', 'small', t.done + ' of ' + t.all + ' topics done' + (q.avg == null ? '' : ' | quiz average ' + q.avg + '% over ' + q.n + (q.n === 1 ? ' lesson' : ' lessons'))));
+    wrap.appendChild(el('span', 'small', t.done + ' of ' + t.all + ' topics explored' + (q.avg == null ? '' : ' | quiz average ' + q.avg + '% over ' + q.n + (q.n === 1 ? ' lesson' : ' lessons'))));
     box.appendChild(wrap);
   }
   function meter(c) {
     var all = units(c).length, dn = unitsDone(c);
     var m = el('div', 'meter'); m.appendChild(bar(dn, all, COURSE[c].name + ' progress'));
-    m.appendChild(el('span', 'small', pct(dn, all) + '% | ' + dn + ' of ' + all + ' topics done')); return m;
+    m.appendChild(el('span', 'small', pct(dn, all) + '% | ' + dn + ' of ' + all + ' topics explored')); return m;
   }
   function meta(l) { var a = []; if (l.skill) a.push(l.skill); if (l.minutes) a.push(l.minutes + ' min'); return a.join(' | '); }
 
@@ -2069,6 +2069,7 @@ var PV = (function () {
     moon: 'M31 6a19 19 0 1 0 12 30A16 16 0 0 1 31 6Z'
   };
   function iconFor(meaning) {
+    return ''; /* no pictures: words only */
     var m = String(meaning).toLowerCase().trim(); if (m.indexOf(':') >= 0) return '';
     if (/^(hello|hi)( \(friends\))?$|^hello, good morning$/.test(m)) return 'wave';
     if (/^(how|what)$/.test(m)) return 'question';
@@ -2115,13 +2116,17 @@ var PV = (function () {
     var cur = openId && PV.lesson(openId); if (!cur) return false;
     var all = sameTopic(cur), k = topicOf(cur), fr = cur.course === 'fr', who = CM.get(activeComm()).name;
     var name = k && /^(A1|HSK 1)$/.test(cur.level) ? TOPICS[cur.course][k - 1] : cur.title;
-    var C = activeComm() === 'mcc' ? { main: '#8c0f14', accent: '#b07d0a', tint: '#fdf3df' } : { main: '#0b2e7a', accent: '#d5121b', tint: '#eaf0fd' };
+    var dark = document.documentElement.getAttribute('data-theme') !== 'light', club = activeComm() === 'mcc';
+    var C = club ? { main: '#8c0f14', accent: '#b07d0a' } : { main: '#0b2e7a', accent: '#d5121b' };
+    C.paper = dark ? '#0b1020' : '#ffffff'; C.ink = dark ? '#eef1f8' : '#1b1f2a'; C.soft = dark ? '#c3c9da' : '#333a4d';
+    C.tint = dark ? (club ? '#2a1718' : '#141d3a') : (club ? '#fdf3df' : '#eaf0fd');
+    C.head = dark ? (club ? '#f0938c' : '#8fadee') : C.main; C.sub = dark ? (club ? '#e8c46a' : '#ff9f1c') : C.accent;
     var FONT = '"Ubuntu Sans", "Ubuntu", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
     var W = 1240, H = 1754, L = 96, R = W - 96, TOP = 110, END = H - 120, pages = [], g, y;
     function font(size, weight) { g.font = (weight || 400) + ' ' + size + 'px ' + FONT; }
     function page() {
       var c = document.createElement('canvas'); c.width = W; c.height = H; pages.push(c); g = c.getContext('2d'); g.textBaseline = 'top';
-      g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+      g.fillStyle = C.paper; g.fillRect(0, 0, W, H);
       g.save(); g.translate(W / 2, H / 2); g.rotate(-0.62); g.globalAlpha = 0.14; g.fillStyle = '#f07800'; g.textAlign = 'center'; g.textBaseline = 'middle'; font(84, 800); g.fillText(who, 0, 0, W * 1.05); g.restore();
       g.fillStyle = C.main; g.fillRect(0, 0, W, 18); g.fillStyle = C.accent; g.fillRect(0, 18, W, 6);
       y = TOP;
@@ -2142,11 +2147,11 @@ var PV = (function () {
     function text(t, o) {
       o = o || {}; var size = o.size || 24, lh = Math.round(size * 1.42), x = L + (o.indent || 0);
       font(size, o.weight);
-      lines(t, R - x).forEach(function (s) { room(lh); font(size, o.weight); g.fillStyle = o.color || '#1b1f2a'; g.fillText(s, x, y); y += lh; });
+      lines(t, R - x).forEach(function (s) { room(lh); font(size, o.weight); g.fillStyle = o.color || C.ink; g.fillText(s, x, y); y += lh; });
       y += o.after == null ? 8 : o.after;
     }
     function h2(t) { room(190); y += 18; g.fillStyle = C.main; g.fillRect(L, y, R - L, 58); g.fillStyle = C.accent; g.fillRect(L, y, 10, 58); g.fillStyle = '#fff'; font(30, 700); g.fillText(t, L + 30, y + 13); y += 80; }
-    function h3(t) { room(130); y += 10; text(t, { size: 27, weight: 700, color: C.main, after: 6 }); }
+    function h3(t) { room(130); y += 10; text(t, { size: 27, weight: 700, color: C.head, after: 6 }); }
     function icon(d, x, top, s) { g.save(); g.translate(x, top); g.scale(s / 48, s / 48); g.strokeStyle = C.accent; g.lineWidth = 3; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(new Path2D(d)); g.restore(); }
     function table(items) {
       var pics = items.some(function (it) { return iconFor(it.b); }), px = pics ? 66 : 16, mid = L + (R - L) * 0.55;
@@ -2156,19 +2161,20 @@ var PV = (function () {
         if (i % 2 === 0) { g.fillStyle = C.tint; g.globalAlpha = 0.8; g.fillRect(L, y, R - L, h); g.globalAlpha = 1; }
         g.fillStyle = C.accent; g.fillRect(L, y + h - 1, R - L, 1);
         var ic = iconFor(it.b); if (ic) icon(ICONS[ic], L + 12, y + 9, 40);
-        g.fillStyle = '#10142a'; font(24, 700); a.forEach(function (s, n) { g.fillText(s, L + px, y + 11 + n * 33); });
-        g.fillStyle = '#333a4d'; font(23); b.forEach(function (s, n) { g.fillText(s, mid + 8, y + 12 + n * 33); });
+        g.fillStyle = C.ink; font(24, 700); a.forEach(function (s, n) { g.fillText(s, L + px, y + 11 + n * 33); });
+        g.fillStyle = C.soft; font(23); b.forEach(function (s, n) { g.fillText(s, mid + 8, y + 12 + n * 33); });
         y += h;
       });
       y += 18;
     }
     page();
-    text(who + '  |  ' + COURSE[cur.course].name + ' ' + cur.level + (k ? '  |  Topic ' + k : ''), { size: 22, weight: 700, color: C.accent, after: 6 });
-    text(name, { size: 48, weight: 800, color: C.main, after: 4 });
-    if (k) text(TOPICS.en[k - 1], { size: 28, color: '#4a5167', after: 8 });
+    text(who + '  |  ' + COURSE[cur.course].name + ' ' + cur.level + (k ? '  |  Topic ' + k : ''), { size: 22, weight: 700, color: C.sub, after: 6 });
+    text(name, { size: 48, weight: 800, color: C.head, after: 4 });
+    if (k) text(TOPICS.en[k - 1], { size: 28, color: C.soft, after: 8 });
     var answers = [];
     all.forEach(function (l) {
-      var x = XP[l.exp || 'learn'], q = 0, ans = [], label = x[0] + ' \u00b7 ' + x[fr ? 1 : 2];
+      var x = XP[l.exp || 'learn'], q = 0, ans = [], label = x[fr ? 1 : 2];
+      if (all.indexOf(l) > 0) page();
       if (all.length > 1) h2(label);
       if (l.doc && !window.CFA_DOC.empty(l.doc)) text(new DOMParser().parseFromString(l.doc.html, 'text/html').body.textContent);
       l.blocks.forEach(function (b) {
@@ -2190,11 +2196,11 @@ var PV = (function () {
       if (ans.length) answers.push([label, ans]);
     });
     if (answers.length) {
-      page(); h2(fr ? 'Answers \u00b7 R\u00e9ponses' : 'Answers \u00b7 D\u00e1\u2019\u00e0n');
+      page(); h2(fr ? 'R\u00e9ponses' : 'D\u00e1\u2019\u00e0n');
       answers.forEach(function (a) { h3(a[0]); a[1].forEach(function (t) { text('\u2022  ' + t, { size: 22, indent: 8, after: 2 }); }); });
     }
     var jpegs = pages.map(function (c, i) {
-      g = c.getContext('2d'); g.textBaseline = 'top'; g.fillStyle = C.main; g.fillRect(L, H - 76, R - L, 2); font(19); g.fillText(who + '  |  ' + name, L, H - 62, 800); g.textAlign = 'right'; g.fillText((i + 1) + ' / ' + pages.length, R, H - 62); g.textAlign = 'left';
+      g = c.getContext('2d'); g.textBaseline = 'top'; g.fillStyle = C.head; g.fillRect(L, H - 76, R - L, 2); font(19); g.fillText(who + '  |  ' + name, L, H - 62, 800); g.textAlign = 'right'; g.fillText((i + 1) + ' / ' + pages.length, R, H - 62); g.textAlign = 'left';
       var raw = atob(c.toDataURL('image/jpeg', 0.9).split(',')[1]), b = new Uint8Array(raw.length); for (var n = 0; n < raw.length; n++) b[n] = raw.charCodeAt(n); return b;
     });
     var url = URL.createObjectURL(pdfFile(jpegs)), a = document.createElement('a');
@@ -2209,12 +2215,14 @@ var PV = (function () {
   function size(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
   var TOPICS = {"en": ["Hello, what\u2019s your name?", "Thank you and goodbye", "Numbers and age", "My family", "Friends and school", "Countries and languages", "Days and dates", "Telling the time", "Food and drink", "Shopping", "My home", "Work and daily life", "The weather", "Things I like", "Getting around"], "fr": ["Bonjour, comment tu t\u2019appelles ?", "Merci et au revoir", "Les nombres et l\u2019\u00e2ge", "Ma famille", "Les amis et l\u2019\u00e9cole", "Les pays et les langues", "Les jours et les dates", "L\u2019heure", "Manger et boire", "Faire les courses", "Ma maison", "Le travail et la vie quotidienne", "Le temps qu\u2019il fait", "Ce que j\u2019aime", "Se d\u00e9placer"], "zh": ["N\u01d0 h\u01ceo, n\u01d0 ji\u00e0o sh\u00e9nme m\u00edngzi?", "Xi\u00e8xie h\u00e9 z\u00e0iji\u00e0n", "Sh\u00f9z\u00ec h\u00e9 ni\u00e1nl\u00edng", "W\u01d2 de ji\u0101", "P\u00e9ngyou h\u00e9 xu\u00e9xi\u00e0o", "Gu\u00f3ji\u0101 h\u00e9 y\u01d4y\u00e1n", "R\u00ecq\u012b", "Sh\u00edji\u0101n", "Ch\u012b h\u00e9 h\u0113", "M\u01cei d\u014dngxi", "W\u01d2 de f\u00e1ngzi", "G\u014dngzu\u00f2 h\u00e9 sh\u0113nghu\u00f3", "Ti\u0101nq\u00ec", "W\u01d2 x\u01d0huan", "Ch\u016bx\u00edng"]};
   var XP = { learn: ['Learn', 'Apprendre', 'Xu\u00e9x\u00ed'], discover: ['Discover', 'D\u00e9couvrir', 'F\u0101xi\u00e0n'], play: ['Play', 'S\u2019amuser', 'W\u00e1n'], inspire: ['Inspire', 'S\u2019inspirer', 'Q\u01d0f\u0101'] };
+  var HINT = { learn: ['Un mot de plus', 'Du\u014d xu\u00e9 y\u00ed g\u00e8 c\u00ed'], discover: ['Ouvrez l\u2019\u0153il', 'K\u00e0n y\u00ed k\u00e0n'], play: ['\u00c0 vous de jouer', 'G\u0101i n\u01d0 w\u00e1n le'], inspire: ['Une pens\u00e9e \u00e0 garder', 'J\u00ec z\u00e0i x\u012bn l\u01d0'] };
+  function shortHead(h) { return String(h).replace(/^(Vocabulary|Grammar|Exercises) \u00b7 .*$/, '$1').replace(/^(Vocabulary|Grammar|Exercises) · .*$/, '$1'); }
   function topicOf(l) { return l.topic || { l2: 3, l3: 4, l6: 3 }[l.id] || 0; }
   function sameTopic(l) { var k = topicOf(l); return k ? PV.published(l.course).filter(function (x) { return x.level === l.level && topicOf(x) === k; }) : [l]; }
   function tabs(l) {
     var nav = $('v-tabs'), all = sameTopic(l), done = PV.done(l.course); nav.textContent = ''; nav.hidden = all.length < 2;
     all.forEach(function (x) {
-      var n = XP[x.exp || 'learn'], b = el('button', 'xtab'); b.type = 'button'; b.appendChild(el('strong', '', n[0])); b.appendChild(el('span', '', n[l.course === 'zh' ? 2 : 1]));
+      var n = XP[x.exp || 'learn'], zi = l.course === 'zh' ? 1 : 0, b = el('button', 'xtab'); b.type = 'button'; b.appendChild(el('strong', '', n[zi + 1])); b.appendChild(el('span', '', HINT[x.exp || 'learn'][zi]));
       if (done.indexOf(x.id) >= 0) b.appendChild(el('span', 'vh', ' completed'));
       if (done.indexOf(x.id) >= 0) b.className += ' done';
       if (x.id === l.id) b.setAttribute('aria-current', 'true');
@@ -2242,14 +2250,14 @@ var PV = (function () {
     var g = $('v-goal'); g.hidden = !l.goal; g.textContent = l.goal ? 'By the end: ' + l.goal : '';
     var ls = PV.published(l.course), pos = ls.map(function (x) { return x.id; }).indexOf(l.id), lp = $('v-lp'); lp.textContent = '';
     if (pos >= 0) { var us = units(l.course), ui = 0; us.forEach(function (u, i) { if (u.indexOf(l.id) >= 0) ui = i; }); var dnn = unitsDone(l.course); lp.appendChild(bar(dnn, us.length, COURSE[l.course].name + ' course progress')); lp.appendChild(el('span', 'small', 'Course progress: ' + pct(dnn, us.length) + '% | Topic ' + (ui + 1) + ' of ' + us.length)); }
-    var box = $('v-blocks'); box.textContent = ''; var qs = []; if (topicOf(l)) box.appendChild(svg('0 0 240 120', SCENE[l.exp || 'learn'], 'scene'));
+    var box = $('v-blocks'); box.textContent = ''; var qs = []; 
     $('v-pdf').hidden = !window.CFA_COMM.account();
     if (l.doc && !window.CFA_DOC.empty(l.doc)) box.appendChild(window.CFA_DOC.render(l.doc));
     l.blocks.forEach(function (b, bi) {
       var s = el('section', 'vb');
-      if (b.t === 'text') { if (b.h) s.appendChild(el('h3', '', b.h)); s.appendChild(el('p', 'vtext', b.p)); if (b.ex) s.appendChild(exercises(b, l.course)); if (b.cp) s.className += ' cp-head'; if (b.reveal) { var rv = el('details', 'reveal'); rv.appendChild(el('summary', '', l.course === 'fr' ? 'R\u00e9ponse' : 'Answer')); rv.appendChild(el('p', '', b.reveal)); s.appendChild(rv); } }
+      if (b.t === 'text') { if (b.h) s.appendChild(el('h3', '', shortHead(b.h))); s.appendChild(el('p', 'vtext', b.p)); if (b.ex) s.appendChild(exercises(b, l.course)); if (b.cp) s.className += ' cp-head'; if (b.reveal) { var rv = el('details', 'reveal'); rv.appendChild(el('summary', '', l.course === 'fr' ? 'R\u00e9ponse' : 'Answer')); rv.appendChild(el('p', '', b.reveal)); s.appendChild(rv); } }
       if (b.t === 'vocab') {
-        s.appendChild(el('h3', '', b.h || 'Vocabulary'));
+        s.appendChild(el('h3', '', shortHead(b.h || 'Vocabulary')));
         var t = el('table', 'dt vt'); t.appendChild(el('caption', 'vh', 'Vocabulary list'));
         var tb = el('tbody'); b.items.forEach(function (it) { var tr = el('tr'); var a = el('th', '', it.a); a.scope = 'row'; var ic = iconFor(it.b); if (ic) a.insertBefore(svg('0 0 48 48', ICONS[ic], 'vic'), a.firstChild); a.lang = lang(l.course); tr.appendChild(a); tr.appendChild(el('td', '', it.b)); tb.appendChild(tr); });
         t.appendChild(tb); s.appendChild(t);
@@ -2305,10 +2313,16 @@ var PV = (function () {
     var mc = [];
     l.blocks.forEach(function (b) { if (b.t === 'quiz') mc.push({ k: 'choose', q: b.q, opts: b.opts, ans: b.ans, why: b.why || '', opexp: b.opexp || null, optLang: b.optLang || '', order: shuffle(b.opts.map(function (o, i) { return i; }).filter(function (i) { return String(b.opts[i]).trim(); })) }); });
     if (!mc.length) return [];
-    var pool = shuffle(words(l)), skills = [], types = canListen() ? ['write', 'spell', 'listen'] : ['write', 'spell'];
+    var pool = shuffle(words(l)), skills = [], types = l.course === 'zh' ? ['char', 'write', 'pick', 'listen', 'spell'] : ['write', 'spell', 'listen'];
+    if (!canListen()) types = types.filter(function (x) { return x !== 'listen'; });
     var n = Math.min(pool.length, Math.max(3, mc.length));
     for (var i = 0; i < n; i++) {
       var k = types[(i + attempt) % types.length], w = pool[i];
+      if (k === 'char' || k === 'pick') {
+        var key = k === 'char' ? 'en' : 'han', wrong = shuffle(pool.filter(function (o) { return o.han && o.en !== w.en && o.han !== w.han; })).slice(0, 3).map(function (o) { return o[key]; });
+        if (!w.han || wrong.length < 2) k = 'write';
+        else { var co = shuffle(wrong.concat(w[key])); skills.push({ k: k, w: w, q: k === 'char' ? 'What does this character mean?' : 'Which characters mean \u201c' + w.en + '\u201d?', opts: co, ans: co.indexOf(w[key]), order: co.map(function (o, j) { return j; }) }); continue; }
+      }
       if (k === 'listen') {
         var other = shuffle(pool.filter(function (o) { return o.en !== w.en; })).slice(0, 3).map(function (o) { return o.en; });
         if (other.length < 2) k = 'write';
@@ -2337,8 +2351,8 @@ var PV = (function () {
     var saved = qzLoad(l);
     if (!saved || fresh) { var at = saved ? saved.at + 1 : 0, items = buildQuiz(l, at); if (!items.length) { QZ = null; return 0; } QZ = { v: l.updated || 0, at: at, items: items, ans: [] }; qzSave(l); }
     else QZ = saved;
-    var s = el('section', 'vb quizset'); s.appendChild(el('h3', 'vb-h', l.course === 'zh' ? 'Quiz \u00b7 C\u00e8y\u00e0n' : 'Quiz \u00b7 Jeu-test'));
-    s.appendChild(el('p', 'small', 'Each answer is checked at once and cannot be changed. You can retake the quiz after you finish it.'));
+    var s = el('section', 'vb quizset'); s.setAttribute('data-exp', l.exp || 'learn'); s.appendChild(el('h3', 'vb-h', l.course === 'zh' ? 'Quiz' : 'Quiz'));
+    s.appendChild(el('p', 'small', 'Your first answer counts. Tap another one to learn why it is different.'));
     QZ.items.forEach(function (it, i) { s.appendChild(question(l, it, i)); });
     box.appendChild(s);
     var qp = el('div', 'meter qp'); qp.id = 'qp'; box.appendChild(qp);
@@ -2348,17 +2362,18 @@ var PV = (function () {
     if (answered() === QZ.items.length) { $('v-retry').hidden = false; quizFull = score() === QZ.items.length; }
     return QZ.items.length;
   }
-  var KIND = { choose: 'Choose', write: 'Writing', spell: 'Spelling', listen: 'Listening' };
+  var KIND = { choose: 'Choose', write: 'Writing', spell: 'Spelling', listen: 'Listening', char: 'Reading characters', pick: 'Finding characters' };
   function question(l, it, i) {
     var g = el('div', 'quiz qgrp'), lg = el('p', 'qlegend', 'Question ' + (i + 1) + ': ' + it.q); lg.id = 'ql' + i; g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', lg.id); g.setAttribute('data-kind', it.k);
     g.appendChild(el('span', 'qkind', KIND[it.k])); g.appendChild(lg);
+    if (it.k === 'char') { var hz = el('p', 'qhan', it.w.han); hz.lang = 'zh-Hans'; g.appendChild(hz); }
     if (it.k === 'listen') {
-      var pl = el('button', 'btn btn-line sm qplay', '\u25b6 Play the word'); pl.type = 'button'; pl.addEventListener('click', function () { window.CFA_SAY(it.w.a); }); g.appendChild(pl);
+      var pl = el('button', 'btn btn-line sm qplay', 'Play the word'); pl.type = 'button'; pl.addEventListener('click', function () { window.CFA_SAY(it.w.a); }); g.appendChild(pl);
       var sh = el('button', 'swap qshow', 'Can\u2019t hear it? Show the word'); sh.type = 'button'; sh.addEventListener('click', function () { sh.textContent = it.w.a; sh.disabled = true; }); g.appendChild(sh);
     }
     if (it.opts) it.order.forEach(function (oi) {
       var ob = el('button', 'opt qopt'); ob.type = 'button'; ob.setAttribute('data-q', i); ob.setAttribute('data-o', oi);
-      var mk = el('span', 'qmark'); mk.setAttribute('aria-hidden', 'true'); ob.appendChild(mk); ob.appendChild(el('span', 'qtxt', it.opts[oi])); ob.appendChild(el('span', 'vh qsr'));
+      var mk = el('span', 'qmark'); mk.setAttribute('aria-hidden', 'true'); ob.appendChild(mk); var tx = el('span', 'qtxt', it.opts[oi]); if (it.k === 'pick') { tx.lang = 'zh-Hans'; tx.className += ' han'; } ob.appendChild(tx); ob.appendChild(el('span', 'vh qsr'));
       ob.addEventListener('click', function () { answer(l, i, oi); }); g.appendChild(ob);
     });
     else {
@@ -2370,17 +2385,24 @@ var PV = (function () {
     var fb = el('div', 'qfb'); fb.id = 'fb' + i; fb.setAttribute('role', 'status'); g.appendChild(fb); return g;
   }
   function answer(l, i, v) {
-    if (QZ.ans[i]) return;
+    if (QZ.ans[i]) return remark(l, i, v);
     var it = QZ.items[i], r = it.opts ? { ok: v === it.ans, note: '' } : judge(l.course, it, v);
     QZ.ans[i] = { v: v, ok: r.ok, note: r.note }; qzSave(l);
     mark(l, i); qprog();
     if (answered() < QZ.items.length) { PV.play(r.ok ? 'tick' : 'wrong'); return; }
     PV.play(score() === QZ.items.length ? 'perfect' : r.ok ? 'tick' : 'wrong'); finish(l);
   }
+  function remark(l, i, v) {
+    var it = QZ.items[i], fb = $('fb' + i); if (!it.opts || !fb) return;
+    var old = fb.querySelector('.qextra'); if (old) old.remove();
+    var t = v === it.ans ? 'Yes, this is the one. Keep it in mind.' : v === QZ.ans[i].v ? 'That was your pick. ' + (it.k === 'choose' ? factOf(it, v) : 'Compare it with the right one.') :
+      'Your first answer stays. ' + (it.k === 'choose' ? '\u201c' + it.opts[v] + '\u201d: ' + factOf(it, v) : '\u201c' + it.opts[v] + '\u201d is a different word.');
+    fb.appendChild(el('p', 'qextra', t));
+  }
   function mark(l, i) {
     var it = QZ.items[i], a = QZ.ans[i], fb = $('fb' + i), g = fb.parentNode;
     if (it.opts) [].forEach.call(g.querySelectorAll('.qopt'), function (x) {
-      var o = +x.getAttribute('data-o'), mk = x.querySelector('.qmark'), sr = x.querySelector('.qsr'); x.classList.add('locked'); x.disabled = true;
+      var o = +x.getAttribute('data-o'), mk = x.querySelector('.qmark'), sr = x.querySelector('.qsr'); x.classList.add('locked');
       if (o === it.ans) { x.classList.add('right'); mk.textContent = '\u2713'; sr.textContent = o === a.v ? 'Your answer. Correct.' : 'Correct answer.'; }
       else if (o === a.v) { x.classList.add('wrong'); mk.textContent = '\u2715'; sr.textContent = 'Your answer. Not correct.'; }
     });
@@ -2397,9 +2419,9 @@ var PV = (function () {
     if (n < total) { qp.appendChild(el('strong', '', 'Quiz progress: ' + n + ' of ' + total)); qp.appendChild(bar(n, total, 'Questions answered')); qp.appendChild(el('span', 'small', sc + ' correct so far')); return; }
     var p = pct(sc, total), all = sc === total, pts = sc * 10 + (all ? 10 : 0);
     qp.className = 'meter qp result ' + (all ? 'good' : 'mid');
-    qp.appendChild(el('strong', '', (all ? '\u2713 Bravo! ' : '') + 'Score: ' + sc + ' of ' + total + ' (' + p + '%)')); qp.appendChild(bar(sc, total, 'Quiz score'));
+    qp.appendChild(el('strong', '', (all ? 'Bravo! ' : '') + 'Score: ' + sc + ' of ' + total + ' (' + p + '%)')); qp.appendChild(bar(sc, total, 'Quiz score'));
     qp.appendChild(el('span', 'qpts', 'Points: ' + pts + ' of ' + maxPoints() + (all ? ' \u00b7 maximum points!' : '')));
-    qp.appendChild(el('span', 'small', all ? 'Every answer is correct.' : 'Maximum points are only for a perfect quiz. You need ' + PASS + '% to complete the lesson. Review the answers above, then retake.'));
+    qp.appendChild(el('span', 'small', all ? 'Every answer is correct.' : 'So close to discovering everything. Read the notes above and try again for the full score.'));
   }
   function exLeft() { return [].filter.call(document.querySelectorAll('#v-blocks .exl input'), function (i) { return i.getAttribute('data-ok') !== '1'; }).length; }
   function tryComplete() { var l = PV.lesson(openId); if (l && quizFull && !exLeft()) complete(l, true); }
@@ -2421,9 +2443,9 @@ var PV = (function () {
     var nav = $('v-next'); nav.textContent = ''; if (!on) return;
     var all = sameTopic(l), dn = PV.done(l.course), at = all.map(function (x) { return x.id; }).indexOf(l.id);
     var nxt = all.slice(at + 1).concat(all.slice(0, at)).filter(function (x) { return dn.indexOf(x.id) < 0; })[0];
-    if (nxt) { var n = XP[nxt.exp || 'learn'], g = el('button', 'btn btn-red sm', 'Next: ' + n[0] + ' \u00b7 ' + n[l.course === 'zh' ? 2 : 1] + ' \u2192'); g.type = 'button'; g.addEventListener('click', function () { stopEnd(); openLesson(nxt.id); }); nav.appendChild(g); }
-    else if (all.length > 1) nav.appendChild(el('p', 'small', 'Bravo! You have completed all four experiences.'));
-    var up = el('button', 'btn btn-line sm', 'Back to top \u2191'); up.type = 'button'; up.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); $('v-h').focus({ preventScroll: true }); }); nav.appendChild(up);
+    if (nxt) { var n = XP[nxt.exp || 'learn'], g = el('button', 'btn btn-red sm', 'Keep exploring: ' + n[l.course === 'zh' ? 2 : 1]); g.type = 'button'; g.addEventListener('click', function () { stopEnd(); openLesson(nxt.id); }); nav.appendChild(g); }
+    else if (all.length > 1) nav.appendChild(el('p', 'small', 'Bravo! You have explored all four.'));
+    var up = el('button', 'btn btn-line sm', 'Back to top'); up.type = 'button'; up.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); $('v-h').focus({ preventScroll: true }); }); nav.appendChild(up);
   }
   /* Lessons complete by themselves: a lesson with a quiz when the quiz is finished, any other lesson when the learner reaches the end. */
   var endObs = null, endTimer = null;
@@ -2621,21 +2643,65 @@ main .card h3 { font-size: 1.4rem; line-height: 1.15; font-weight: 800; }
 /* English first, then the community's language, on headings and menu names. */
 (function () {
   var T = {
-    'contest': ['Concours', 'B\u01d0s\u00e0i'],
-    'learn, discover, play, be inspired': ['Apprendre, d\u00e9couvrir, s\u2019amuser, s\u2019inspirer', 'Xu\u00e9x\u00ed \u00b7 F\u0101xi\u00e0n \u00b7 W\u00e1nl\u00e8 \u00b7 Q\u01d0f\u0101'],
-    'structured courses': ['Cours structur\u00e9s', 'X\u00ect\u01d2ng k\u00e8ch\u00e9ng'], 'structured lessons': ['Le\u00e7ons structur\u00e9es', 'X\u00ect\u01d2ng k\u00e8ch\u00e9ng'],
-    'francophone culture': ['Culture francophone', 'Zh\u014dnggu\u00f3 w\u00e9nhu\u00e0'], 'chinese culture': ['Culture chinoise', 'Zh\u014dnggu\u00f3 w\u00e9nhu\u00e0'], 'culture': ['Culture', 'W\u00e9nhu\u00e0'],
-    'playful space': ['Espace jeux', 'Q\u00f9w\u00e8i ti\u0101nd\u00ec'], 'games and quizzes': ['Jeux et quiz', 'Y\u00f3ux\u00ec y\u01d4 c\u00e8y\u00e0n'], 'daily inspiration': ['L\u2019inspiration du jour', 'M\u011bir\u00ec l\u00edngg\u01cen'],
-    'choose your level and experience': ['Choisissez votre niveau', 'Xu\u01cenz\u00e9 n\u01d0 de shu\u01d0p\u00edng'],
-    'learn together': ['Apprendre ensemble', 'Y\u00ecq\u01d0 xu\u00e9x\u00ed'], 'learner community': ['Communaut\u00e9', 'Xu\u00e9x\u00ed sh\u00e8q\u016b'],
-    'community group': ['Groupe', 'Q\u00fanli\u00e1o'], 'academy channel': ['Cha\u00eene de l\u2019acad\u00e9mie', 'Xu\u00e9yu\u00e0n p\u00ednd\u00e0o'], 'club group': ['Groupe du club', 'Sh\u00e8tu\u00e1n q\u00fan'], 'club channel': ['Cha\u00eene du club', 'Sh\u00e8tu\u00e1n p\u00ednd\u00e0o'],
-    'a friendly place to practise': ['Un lieu pour pratiquer', 'Y\u01d2uh\u01ceo de li\u00e0nx\u00ed ti\u0101nd\u00ec'], 'ask and help': ['Demander et aider', 'T\u00edw\u00e8n y\u01d4 b\u0101ngzh\u00f9'], 'practise together': ['Pratiquer ensemble', 'Y\u00ecq\u01d0 li\u00e0nx\u00ed'], 'stay informed': ['Restez inform\u00e9', 'J\u00edsh\u00ed li\u01ceoji\u011b'], 'respect first': ['Le respect d\u2019abord', 'Z\u016bnzh\u00f2ng d\u00ec-y\u012b'],
-    'a real academy, online': ['Une vraie acad\u00e9mie en ligne', 'Zh\u0113nzh\u00e8ng de xi\u00e0nsh\u00e0ng xu\u00e9yu\u00e0n'], 'who we are': ['Qui sommes-nous', 'Gu\u0101ny\u00fa w\u01d2men'], 'four skills, every lesson': ['Quatre comp\u00e9tences', 'S\u00ec xi\u00e0ng j\u00ecn\u00e9ng'],
-    'listen': ['\u00c9couter', 'T\u012bng'], 'speak': ['Parler', 'Shu\u014d'], 'read': ['Lire', 'D\u00fa'], 'write': ['\u00c9crire', 'Xi\u011b'], 'questions? we are here': ['Des questions ?', 'Y\u01d2u w\u00e8nt\u00ed ma?'],
-    'join, log in and get help': ['Inscription, connexion, aide', 'Zh\u00f9c\u00e8, d\u0113ngl\u00f9 y\u01d4 b\u0101ngzh\u00f9'], 'registration and log in': ['Inscription et connexion', 'Zh\u00f9c\u00e8 y\u01d4 d\u0113ngl\u00f9'],
-    'create account': ['Cr\u00e9er un compte', 'Chu\u00e0ngji\u00e0n zh\u00e0ngh\u00f9'], 'welcome back': ['Bon retour', 'Hu\u0101ny\u00edng hu\u00edl\u00e1i'], 'talk to the academy': ['Contacter l\u2019acad\u00e9mie', 'Li\u00e1nx\u00ec xu\u00e9yu\u00e0n'], 'share an idea': ['Partagez une id\u00e9e', 'F\u0113nxi\u01ceng xi\u01cengf\u01ce'],
-    'your learning': ['Votre apprentissage', 'W\u01d2 de xu\u00e9x\u00ed'], 'sign in to see your learner centre': ['Connectez-vous', 'Q\u01d0ng xi\u0101n d\u0113ngl\u00f9'], 'the race': ['La course', 'B\u01d0s\u00e0i'],
-    'chinese community group': ['Groupe chinois', 'Zh\u014dngw\u00e9n q\u00fan'], 'mmust chinese club channel': ['Cha\u00eene du club', 'Sh\u00e8tu\u00e1n p\u00ednd\u00e0o'], 'mmust chinese club': ['Club chinois', 'Zh\u014dngw\u00e9n sh\u00e8'], 'home': ['Accueil', 'Sh\u01d2uy\u00e8'], 'courses': ['Cours', 'K\u00e8ch\u00e9ng'], 'community': ['Communaut\u00e9', 'Sh\u00e8q\u016b'], 'account': ['Compte', 'Zh\u00e0ngh\u00f9'], 'about': ['\u00c0 propos', 'Gu\u0101ny\u00fa'], 'today': ['Aujourd\u2019hui', 'J\u012bnti\u0101n'], 'my learning': ['Mon apprentissage', 'W\u01d2 de xu\u00e9x\u00ed'], 'admin centre': ['Administration', 'Gu\u01cenl\u01d0 zh\u014dngx\u012bn']
+    "learn, discover, play, be inspired": ["Votre aventure commence", "N\u01d0 de m\u00e0oxi\u01cen k\u0101ish\u01d0 le"],
+    "structured courses": ["Un pas apr\u00e8s l\u2019autre", "Y\u012b b\u00f9 y\u012b b\u00f9 l\u00e1i"],
+    "structured lessons": ["Un pas apr\u00e8s l\u2019autre", "Y\u012b b\u00f9 y\u012b b\u00f9 l\u00e1i"],
+    "francophone culture": ["Ouvrez la fen\u00eatre", "K\u0101ik\u0101i chu\u0101ng"],
+    "chinese culture": ["Ouvrez la fen\u00eatre", "K\u0101ik\u0101i chu\u0101ng"],
+    "culture": ["Ouvrez la fen\u00eatre", "K\u0101ik\u0101i chu\u0101ng"],
+    "playful space": ["\u00c0 vous de jouer", "G\u0101i n\u01d0 w\u00e1n le"],
+    "games and quizzes": ["\u00c0 vous de jouer", "G\u0101i n\u01d0 w\u00e1n le"],
+    "daily inspiration": ["Une pens\u00e9e \u00e0 garder", "J\u00ec z\u00e0i x\u012bn l\u01d0"],
+    "choose your level and experience": ["O\u00f9 allez-vous aujourd\u2019hui ?", "J\u012bnti\u0101n q\u00f9 n\u01cel\u01d0?"],
+    "learn together": ["On avance ensemble", "Y\u00ecq\u01d0 j\u00ecnb\u00f9"],
+    "learner community": ["Vous n\u2019\u00eates pas seul", "N\u01d0 b\u00f9 g\u016bd\u0101n"],
+    "community group": ["Parlons-en", "Li\u00e1oli\u00e1o ba"],
+    "academy channel": ["Les nouvelles de la maison", "Ji\u0101 l\u01d0 de xi\u0101oxi"],
+    "club group": ["Parlons-en", "Li\u00e1oli\u00e1o ba"],
+    "club channel": ["Les nouvelles du club", "Sh\u00e8tu\u00e1n xi\u0101oxi"],
+    "a friendly place to practise": ["Osez une phrase", "Shu\u014d y\u00ed j\u00f9 ba"],
+    "ask and help": ["Aucune question n\u2019est b\u00eate", "Xi\u01ceng w\u00e8n ji\u00f9 w\u00e8n"],
+    "practise together": ["\u00c0 deux, c\u2019est mieux", "Li\u01ceng g\u00e8 r\u00e9n g\u00e8ng h\u01ceo"],
+    "stay informed": ["Ne ratez rien", "Bi\u00e9 cu\u00f2gu\u00f2"],
+    "respect first": ["Chacun a sa place", "M\u011bi g\u00e8 r\u00e9n d\u014du hu\u0101ny\u00edng"],
+    "a real academy, online": ["Partout avec vous", "Su\u00edsh\u00ed p\u00e9i n\u01d0"],
+    "who we are": ["Faisons connaissance", "R\u00e8nshi y\u00edxi\u00e0"],
+    "four skills, every lesson": ["Les quatre gestes", "S\u00ec xi\u00e0ng b\u011bnl\u01d0ng"],
+    "listen": ["Tendez l\u2019oreille", "Z\u01d0x\u00ec t\u012bng"],
+    "speak": ["Lancez-vous", "D\u00e0d\u01cen shu\u014d"],
+    "read": ["Page apr\u00e8s page", "Y\u00ed y\u00e8 y\u00ed y\u00e8"],
+    "write": ["Laissez une trace", "Li\u00faxi\u00e0 b\u01d0j\u00ec"],
+    "questions? we are here": ["\u00c9crivez-nous", "G\u011bi w\u01d2men xi\u011bx\u00ecn"],
+    "join, log in and get help": ["La porte est ouverte", "M\u00e9n k\u0101izhe"],
+    "registration and log in": ["Entrez", "Q\u01d0ng j\u00ecn"],
+    "your account and help": ["Vous \u00eates chez vous", "D\u00e0ng z\u00ecj\u01d0 ji\u0101"],
+    "create account": ["Premier pas", "D\u00ec-y\u012b b\u00f9"],
+    "welcome back": ["Ravi de vous revoir", "H\u011bn g\u0101ox\u00ecng z\u00e0i ji\u00e0n"],
+    "talk to the academy": ["Une vraie personne r\u00e9pond", "Y\u01d2u r\u00e9n hu\u00edf\u00f9"],
+    "share an idea": ["Aidez-nous \u00e0 grandir", "B\u0101ng w\u01d2men ch\u00e9ngzh\u01ceng"],
+    "your learning": ["Reprenez la route", "J\u00ecx\u00f9 qi\u00e1nx\u00edng"],
+    "sign in to see your learner centre": ["Votre carnet vous attend", "N\u01d0 de b\u011bnzi z\u00e0i d\u011bng n\u01d0"],
+    "home": ["Bienvenue chez vous", "Hu\u0101ny\u00edng hu\u00ed ji\u0101"],
+    "courses": ["Choisissez votre route", "Xu\u01cen y\u00ec ti\u00e1o l\u00f9"],
+    "community": ["On avance ensemble", "Y\u00ecq\u01d0 j\u00ecnb\u00f9"],
+    "account": ["Votre place ici", "N\u01d0 de w\u00e8izhi"],
+    "about": ["Notre histoire", "W\u01d2men de g\u00f9shi"],
+    "today": ["Quoi de neuf ?", "Y\u01d2u sh\u00e9nme x\u012bnxi\u0101n sh\u00ec?"],
+    "my learning": ["Votre chemin", "N\u01d0 de l\u00f9"],
+    "admin centre": ["Les coulisses", "M\u00f9h\u00f2u"],
+    "the contest": ["\u00c0 vos marques !", "Y\u00f9b\u00e8i!"],
+    "contest": ["\u00c0 vos marques !", "Y\u00f9b\u00e8i!"],
+    "your questions": ["Respirez, puis r\u00e9pondez", "Xi\u0101n x\u012bq\u00ec"],
+    "results": ["Bravo \u00e0 tous", "D\u00e0ji\u0101 h\u011bn b\u00e0ng"],
+    "contests": ["Qui ose ?", "Shu\u00ed g\u01cen l\u00e1i?"],
+    "sign in to join": ["Un nom, une chance", "Y\u00ed r\u00e9n y\u00ed c\u00ec"],
+    "continue": ["L\u00e0 o\u00f9 vous \u00e9tiez", "C\u00f3ng zh\u00e8l\u01d0 k\u0101ish\u01d0"],
+    "my courses": ["Vos terrains de jeu", "N\u01d0 de l\u00e8yu\u00e1n"],
+    "quiz": ["\u00c0 vous !", "G\u0101i n\u01d0 le!"],
+    "vocabulary": ["Des mots \u00e0 emporter", "D\u00e0i z\u01d2u de c\u00ed"],
+    "grammar": ["Le petit secret", "Xi\u01ceo m\u00ecm\u00ec"],
+    "exercises": ["Essayez, sans peur", "Sh\u00ec y\u00ed sh\u00ec"],
+    "choose your level": ["O\u00f9 allez-vous aujourd\u2019hui ?", "J\u012bnti\u0101n q\u00f9 n\u01cel\u01d0?"]
   };
   var busy = false;
   function paint() {
@@ -2914,7 +2980,7 @@ html:root:root:root main ul#stats li { padding: .7rem .6rem; font-size: .76rem; 
   /* wake the speech engine on the first touch of the page, so the first word is not slow */
   document.addEventListener('pointerdown', function wake() { document.removeEventListener('pointerdown', wake, true); load(); if (synth.speaking) return; var w = new SpeechSynthesisUtterance(' '); w.volume = 0; synth.speak(w); }, true);
   function button(getText, label) {
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'say-b'; b.innerHTML = ICON;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'say-b'; b.textContent = 'Listen';
     b.setAttribute('aria-label', label || 'Listen'); b.title = 'Listen (tap again for slow)';
     b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); say(getText(), b); });
     return b;
@@ -2922,25 +2988,10 @@ html:root:root:root main ul#stats li { padding: .7rem .6rem; font-size: .76rem; 
   /* the words of an element without its translation or our own button */
   function own(el) { var c = el.cloneNode(true); c.querySelectorAll('small, .say-b, .tl').forEach(function (x) { x.remove(); }); return c.textContent; }
   function add() {
-    document.querySelectorAll('.showcase .bubble, .showcase .sc-big').forEach(function (p) {
-      if (!p.querySelector('.say-b')) p.insertBefore(button(function () { return own(p); }), p.classList.contains('bubble') ? p.firstChild : null);
-    });
     document.querySelectorAll('#v-blocks table.vt th[scope="row"]').forEach(function (th) {
       if (!th.querySelector('.say-b')) th.appendChild(button(function () { return own(th); }));
     });
-    document.querySelectorAll('#v-blocks .transcript p').forEach(function (p) {
-      if (!p.querySelector('.say-b') && p.textContent !== 'No transcript yet.') p.appendChild(button(function () { return own(p); }, 'Read aloud'));
-    });
   }
-  /* highlight any words in a lesson to hear them */
-  var pick = null;
-  document.addEventListener('selectionchange', function () {
-    var s = window.getSelection(), t = s ? String(s).trim() : '', box = document.getElementById('v-blocks');
-    var inside = t && t.length < 600 && box && s.anchorNode && box.contains(s.anchorNode);
-    if (!inside) { if (pick) { pick.remove(); pick = null; } return; }
-    if (!pick) { pick = document.body.appendChild(document.createElement('button')); pick.id = 'say-sel'; pick.type = 'button'; pick.textContent = 'Listen'; pick.addEventListener('pointerdown', function (e) { e.preventDefault(); }); pick.addEventListener('click', function () { say(pick.getAttribute('data-t')); }); }
-    pick.setAttribute('data-t', t);
-  });
   var due = 0;
   new MutationObserver(function () { if (due) return; due = requestAnimationFrame(function () { due = 0; add(); }); }).observe(document.body, { childList: true, subtree: true });
   if (synth.getVoices) synth.getVoices();
@@ -3176,4 +3227,271 @@ html:root:root:root:root body .qwrite .btn{width:auto!important}
 .qacc button{min-width:36px;min-height:36px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font:600 1rem var(--font);cursor:pointer}
 </style>
 <style id="errc">html:root:root:root:root body .err{color:#f26b73!important}html:root:root:root:root[data-theme="light"] body .err{color:#c2202c!important}</style>
+<style id="v35">
+/* Identity text, luminous orange (French) or yellow (Chinese) neutrals and progress, soft cards */
+html:root:root:root:root:root[data-community]{--neutral:#ff9f1c;--prog:#ff9f1c;--muted:var(--neutral);--win:#4cc985}
+html:root:root:root:root:root[data-community][data-theme="light"]{--neutral:#a85200;--prog:#d96c00;--muted:var(--neutral);--win:#177a42}
+html:root:root:root:root:root[data-community="mcc"]{--neutral:#ffd23f;--prog:#ffd23f}
+html:root:root:root:root:root[data-community="mcc"][data-theme="light"]{--neutral:#7d5f00;--prog:#c29500}
+html:root:root:root:root:root[data-community] body :is(.site-footer,.ft-line,.ft-line a,.ft-tag,.small,.lead,.label,.flabel,.kind,.sc-kicker,.note,.guide,.td-meta){color:var(--neutral)!important}
+html:root:root:root:root:root[data-community] body :is(main,dialog,.mobile-menu) :is(h2,h3,h4,summary,legend,.eyebrow,.qlegend,.sc-title){color:var(--pt)!important}
+html:root:root:root:root:root[data-community] body .mobile-menu .mm-link strong,html:root:root:root:root:root[data-community] body .menu-row .mbtn[aria-current]{color:var(--pt)!important}
+html:root:root:root:root:root[data-community] body :is(h1,h2,h3) .tl,html:root:root:root:root:root[data-community] body .mm-link .tl{color:var(--neutral)!important;font-weight:500}
+html:root:root:root:root:root body main progress{accent-color:var(--prog)}
+html:root:root:root:root:root body main progress::-webkit-progress-value{background:var(--prog)!important}
+html:root:root:root:root:root body main progress::-moz-progress-bar{background:var(--prog)!important}
+html:root:root:root:root:root body main progress.full::-webkit-progress-value{background:var(--win)!important}
+html:root:root:root:root:root body main progress.full::-moz-progress-bar{background:var(--win)!important}
+/* Cards: one soft tint of the identity colour, flat, no pictures */
+html:root:root:root:root:root[data-community] body main :is(.panel,.card.card.card,.tile,.contact-row,.vb,.quiz.qgrp,.showcase,.cm-item,.sg li,.stats li,.lrow),
+html:root:root:root:root:root[data-community] body :is(dialog,.mobile-menu .mm-link,.mobile-menu .mm-set,#td-news li,#td-soon li){
+  background-image:none!important;background-color:color-mix(in srgb,var(--p) 11%,var(--bg))!important;border:1px solid color-mix(in srgb,var(--p) 30%,transparent)!important;box-shadow:none!important}
+html:root:root:root:root:root[data-community][data-theme="light"] body main :is(.panel,.card.card.card,.tile,.contact-row,.vb,.quiz.qgrp,.showcase,.cm-item,.sg li,.stats li,.lrow),
+html:root:root:root:root:root[data-community][data-theme="light"] body :is(dialog,.mobile-menu .mm-link,.mobile-menu .mm-set,#td-news li,#td-soon li){background-color:color-mix(in srgb,var(--p) 7%,#fff)!important}
+html:root:root:root:root:root body main .vb .quiz.qgrp{background-color:var(--bg)!important}
+html:root:root:root:root:root body main :is(.panel,.card,.tile,.showcase,.vb)::before{background-image:none!important}
+html:root:root:root:root:root body main :is(.tile-ico,.sc-ico,.scene,.vic,.tick,.qmark,.qic){display:none!important}
+/* Buttons: soft identity colour instead of solid blocks */
+html:root:root:root:root:root[data-community] body :is(.btn,.btn-sm,.chip){background-image:none!important;box-shadow:none!important;border-radius:10px}
+html:root:root:root:root:root[data-community] body :is(.btn-red,.chip[aria-pressed="true"],.seg .btn[aria-pressed="true"],a.chip.on,.chips-row .chip.on,#say-sel){
+  background:color-mix(in srgb,var(--p) 26%,var(--bg))!important;border:1px solid var(--p)!important;color:var(--ink)!important}
+html:root:root:root:root:root[data-community] body .btn-line{color:var(--pt)!important;background:transparent!important}
+/* One tick per community */
+html:root:root:root:root:root body main .comm-opt::after{display:none!important}
+html:root:root:root:root:root body main .comm-opt:has(input:checked){outline:0!important}
+/* Cleaner menu: name and a short line, nothing more */
+.mobile-menu .mm-link small{display:none!important}
+.mobile-menu .mm-link .tl{display:block;font-size:max(.8rem,12px)}
+/* News without underlines */
+#td-news{display:grid;gap:.5rem;padding:0;list-style:none}
+#td-news li{padding:.7rem .85rem!important;border-radius:10px;list-style:none;margin:0}
+#td-news a,.ft-line a{text-decoration:none!important}
+#td-news a{display:block;color:var(--ink)!important;font-weight:600;line-height:1.4}
+#td-news a:hover,#td-news a:focus-visible{color:var(--pt)!important}
+#td-news small{display:block;margin-top:.25rem;color:var(--neutral)}
+.fb-tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .7rem}
+html:root body .fb-tabs button{font:600 .85rem var(--font);min-height:40px;padding:.35rem .75rem;border-radius:10px;cursor:pointer;color:var(--ink);background:transparent;border:1px solid color-mix(in srgb,var(--p) 35%,transparent)}
+html:root body .fb-tabs button[aria-pressed="true"]{background:color-mix(in srgb,var(--p) 26%,var(--bg));border-color:var(--p)}
+/* Text and cards that fit any screen */
+html body main :is(p,li,td,label,input,select,textarea){font-size:max(1em,13px)}
+html body main p{text-wrap:pretty}
+html body main :is(h1,h2,h3){text-wrap:balance}
+@media (max-width:600px){html body main :is(.panel,.card,.tile,.vb){padding:1rem!important}html body main :is(.cards,.grid2,.tiles){grid-template-columns:1fr!important}}
+.signed-in main .only-guest{display:none!important}
+/* Community tiles: a soft tint of each platform's own colour, readable in both themes */
+html:root:root:root:root:root body main .tile.tile.tile{--app:var(--p)}
+html:root:root:root:root:root body main .tile.app-wa,html:root:root:root:root:root body main .tile.app-wac{--app:#25d366}
+html:root:root:root:root:root body main .tile.app-fb{--app:#1877f2}
+html:root:root:root:root:root body main .tile.app-tt{--app:#25c7c4}
+html:root:root:root:root:root[data-community] body main .tile.tile.tile:not(.is-soon){background:color-mix(in srgb,var(--app) 16%,var(--bg))!important;border-color:color-mix(in srgb,var(--app) 55%,transparent)!important}
+html:root:root:root:root:root body main .tile.tile.tile :is(h3,p,span,strong,small,a,div){color:var(--ink)!important}
+html:root:root:root:root:root body main details.fold{background:none!important;border:0!important}
+html:root:root:root:root:root[data-community] body main details.fold>summary{background:color-mix(in srgb,var(--p) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--p) 30%,transparent)!important;border-radius:12px}
+#td-soon{display:grid;gap:.4rem;padding:0}
+html:root body #td-soon li{padding:.6rem .85rem;border-radius:10px;list-style:none;margin:0}
+html:root:root:root:root:root[data-community] body main #overall .meter{background:color-mix(in srgb,var(--p) 9%,var(--bg))!important;border-color:color-mix(in srgb,var(--p) 30%,transparent)!important}
+</style>
+<script id="v35-js">
+/* Signed in: the page stops asking the learner to join and points to their next step instead. */
+(function () {
+  var was = null;
+  function put(a, text, href) {
+    if (!a) return;
+    if (!a._g) a._g = [a.textContent, a.getAttribute('href')];
+    var t = text || a._g[0], h = href || a._g[1];
+    if (a.textContent !== t) a.textContent = t;
+    if (a.getAttribute('href') !== h) a.setAttribute('href', h);
+  }
+  function paint() {
+    var on = !!(window.CFA_COMM && window.CFA_COMM.account());
+    document.documentElement.classList.toggle('signed-in', on);
+    put(document.querySelector('.hero .cta .btn-red'), on ? 'Continue your adventure' : '', on ? 'learner.html' : '');
+    put(document.querySelector('.hero .sc-link[href^="courses.html"]'), on ? 'Explore' : '', '');
+    put(document.getElementById('tray-go'), on ? 'My learning' : '', on ? 'learner.html' : '');
+    var h = document.querySelector('.acct-head h1');
+    if (h) { if (!h._g) h._g = h.innerHTML.replace(/<span class="tl"[\s\S]*?<\/span>/, ''); if (was !== on) h.innerHTML = on ? 'Your account <span>and help</span>' : h._g; }
+    var l = document.querySelector('.acct-head .lead');
+    if (l) { if (!l._g) l._g = l.textContent; var t = on ? 'Your communities, the team and your ideas, in one place.' : l._g; if (l.textContent !== t) l.textContent = t; }
+    was = on;
+  }
+  paint();
+  window.addEventListener('storage', paint); window.addEventListener('focus', paint); window.addEventListener('pageshow', paint);
+  document.addEventListener('click', function () { setTimeout(paint, 400); });
+  setInterval(paint, 2000);
+})();
+/* Today panel: football next to the headlines */
+(function () {
+  var nl = document.getElementById('td-news'), hd = document.getElementById('td-news-h'); if (!nl || !hd) return;
+  var TABS = [['', 'Headlines'], ['epl', 'Premier League'], ['nassr', 'Al Nassr \u00b7 Ronaldo'], ['miami', 'Inter Miami \u00b7 Messi']];
+  var bar = document.createElement('div'), list = document.createElement('ul'), cache = {}, cur = '';
+  bar.className = 'fb-tabs'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'News topic');
+  list.id = 'td-news'; nl.id = 'td-news-main'; nl.hidden = false; list.hidden = true;
+  nl.parentNode.insertBefore(bar, nl); nl.parentNode.insertBefore(list, nl.nextSibling);
+  var st = document.createElement('style'); st.textContent = '#td-news-main{display:grid;gap:.5rem;padding:0;list-style:none}#td-news-main[hidden],#td-news[hidden]{display:none}#td-news-main li{padding:.7rem .85rem;border-radius:10px;margin:0;border:1px solid color-mix(in srgb,var(--p) 30%,transparent);background:color-mix(in srgb,var(--p) 9%,var(--bg))}#td-news-main a{display:block;text-decoration:none;color:var(--ink);font-weight:600;line-height:1.4}#td-news-main small{display:block;margin-top:.25rem;color:var(--neutral)}'; document.head.appendChild(st);
+  function row(text, small, url) {
+    var li = document.createElement('li'), a = document.createElement(url ? 'a' : 'span'); a.textContent = text;
+    if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    li.appendChild(a); if (small) { var s = document.createElement('small'); s.textContent = small; li.appendChild(s); } list.appendChild(li);
+  }
+  function show(key) {
+    list.textContent = ''; var got = cache[key];
+    if (!got) return row('Loading\u2026');
+    if (!got.items.length) return row('No football news right now. Try again later.');
+    got.items.slice(0, 6).forEach(function (n) { if (/^https?:\/\//i.test(n.u || '')) row(n.t, n.d, n.u); });
+  }
+  function pick(key) {
+    cur = key; [].forEach.call(bar.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-k') === key); });
+    nl.hidden = !!key; list.hidden = !key; if (!key) return;
+    var lang = document.documentElement.getAttribute('data-course') === 'zh' ? 'zh' : 'fr', ck = key + lang;
+    if (cache[ck]) { cache[key] = cache[ck]; return show(key); }
+    delete cache[key]; show(key);
+    fetch('/api/news?lang=' + lang + '&topic=' + key).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+      cache[ck] = { items: j.topic === key ? j.items || [] : [] }; if (cur === key) { cache[key] = cache[ck]; show(key); }
+    }).catch(function () { cache[key] = { items: [] }; if (cur === key) show(key); });
+  }
+  TABS.forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t[1]; b.setAttribute('data-k', t[0]); b.addEventListener('click', function () { pick(t[0]); }); bar.appendChild(b); });
+  pick('');
+})();
+</script>
+<style id="v35-l">
+.say-b{width:auto!important;height:auto!important;border-radius:8px!important;padding:.2rem .6rem!important;font:600 .75rem var(--font)!important;min-height:32px;cursor:pointer;color:var(--pt)!important;background:transparent!important;border:1px solid color-mix(in srgb,var(--p) 40%,transparent)!important;display:inline-block!important}
+.say-b.on{background:color-mix(in srgb,var(--p) 26%,transparent)!important}
+.say-out{display:block;font-size:max(.75rem,12px);font-weight:600;margin-top:.2rem;color:var(--neutral)}
+.say-out.good{color:var(--win)}
+html:root body .qopt.locked{cursor:pointer;color:var(--ink)}
+.qextra{margin:.5rem 0 0;color:var(--neutral);font-weight:600}
+.qhan{font-size:clamp(2.6rem,14vw,4rem);text-align:center;margin:.2rem 0 .8rem;color:var(--ink);line-height:1.2}
+.qtxt.han{font-size:1.5rem}
+#v-blocks table.vt th{line-height:1.7}
+</style>
+<script id="v35-say">
+/* "Say it": the learner speaks, the phone's own speech recognition writes what it heard. It checks the words, not the fine detail of tones. */
+(function () {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, box = document.getElementById('v-blocks'); if (!box) return;
+  var busy = null;
+  function norm(s) { return String(s).toLowerCase().replace(/[\s.,!?'\u2019\-\u3002\uff0c\uff01\uff1f\u3001\u2026]/g, ''); }
+  function add() {
+    if (!SR) return;
+    box.querySelectorAll('table.vt th[scope="row"]').forEach(function (th) {
+      if (th.querySelector('.say-mic')) return;
+      var c = th.cloneNode(true); c.querySelectorAll('button,.say-out').forEach(function (x) { x.remove(); });
+      var full = c.textContent.trim(), zh = document.documentElement.getAttribute('data-course') === 'zh', han = full.match(/[\u4e00-\u9fff]+/g);
+      if (zh && !han) return;
+      var want = zh ? han.join('') : full;
+      var b = document.createElement('button'), out = document.createElement('span'); b.type = 'button'; b.className = 'say-b say-mic'; b.textContent = 'Say it'; out.className = 'say-out'; out.setAttribute('role', 'status');
+      b.addEventListener('click', function () {
+        if (busy) { try { busy.abort(); } catch (e) {} }
+        var r = new SR(); busy = r; r.lang = zh ? 'zh-CN' : 'fr-FR'; r.maxAlternatives = 3; r.interimResults = false;
+        out.className = 'say-out'; out.textContent = 'Speak now\u2026'; var got = false;
+        r.onresult = function (e) {
+          got = true; var alts = [].map.call(e.results[0], function (a) { return a.transcript; });
+          var ok = alts.some(function (a) { return want.split('/').some(function (w) { return norm(a) === norm(w.replace(/\([^)]*\)/g, '')); }); });
+          out.className = 'say-out' + (ok ? ' good' : ''); out.textContent = ok ? 'Heard it. Bravo!' : 'I heard \u201c' + alts[0] + '\u201d. Listen, then try again.';
+        };
+        r.onerror = function (e) { got = true; out.textContent = e.error === 'not-allowed' ? 'Allow the microphone to use this.' : 'Could not hear you. Check your internet and try again.'; };
+        r.onend = function () { if (!got) out.textContent = 'Nothing heard. Try again.'; if (busy === r) busy = null; };
+        try { r.start(); } catch (e) { out.textContent = 'The microphone is busy. Try again.'; }
+      });
+      th.appendChild(b); th.appendChild(out);
+    });
+  }
+  new MutationObserver(function () { requestAnimationFrame(add); }).observe(box, { childList: true, subtree: true });
+  add();
+})();
+</script>
+<style id="v36">
+/* Calm course-platform look: orange only in the footer and progress, one soft identity tint, flat and consistent */
+html:root:root:root:root:root:root[data-community]{--neutral:#b6bed0;--muted:#b6bed0;--foot:#ff9f1c;--card:color-mix(in srgb,var(--p) 10%,var(--bg));--edge:color-mix(in srgb,var(--p) 30%,transparent)}
+html:root:root:root:root:root:root[data-community][data-theme="light"]{--neutral:#4b5366;--muted:#4b5366;--foot:#a85200;--card:color-mix(in srgb,var(--p) 6%,#fff)}
+html:root:root:root:root:root:root[data-community="mcc"]{--neutral:#cdbfb6;--muted:#cdbfb6;--foot:#ffd23f}
+html:root:root:root:root:root:root[data-community="mcc"][data-theme="light"]{--neutral:#5e5049;--muted:#5e5049;--foot:#7d5f00}
+html:root:root:root:root:root:root[data-community] body :is(.site-footer,.site-footer *,.ft-line,.ft-line *){color:var(--foot)!important}
+html:root:root:root:root:root:root[data-community] body .site-header{background:var(--bg)!important;background-image:none!important;border-bottom:1px solid var(--edge)!important;box-shadow:none!important}
+html:root:root:root:root:root:root[data-community] body main :is(.panel,.card.card.card,.tile.tile.tile:not(.is-soon),.contact-row,.vb,.quiz.qgrp,.showcase,.cm-item,.sg li,.stats li,.lrow,.entry-list li,.entry-list li > *,#overall .meter,details.fold>summary,.lvl),
+html:root:root:root:root:root:root[data-community] body :is(dialog,.mobile-menu .mm-link,.mobile-menu .mm-set,#td-news li,#td-news-main li,#td-soon li){background-color:var(--card)!important;background-image:none!important;border-color:var(--edge)!important;border-radius:8px!important}
+html:root:root:root:root:root:root body main .entry-list li > *{border-width:0!important;background-color:transparent!important}
+html:root:root:root:root:root:root body main .vb .quiz.qgrp{background-color:var(--bg)!important}
+html:root:root:root:root:root:root body main #results .cards > .card{--sn:var(--p)!important}
+html:root:root:root:root:root:root body main #results .entry-list li{--sn:var(--p)!important}
+html:root:root:root:root:root:root[data-community] body :is(.btn,.btn-sm,.chip,input,select,textarea,.xtab,.fb-tabs button){border-radius:6px!important}
+/* Headings in one colour, labels in sentence case */
+html:root:root:root:root:root:root body main h1,html:root:root:root:root:root:root body main h1 > span:not(.tl):not(.alt){color:var(--ink)!important}
+html:root:root:root:root:root:root body :is(.label,.eyebrow,.kind,.flabel,.sc-kicker,.sc-title,.lvl-tag,legend,.qkind,.mm-lab){text-transform:none!important;letter-spacing:0!important}
+html:root:root:root:root:root:root[data-community] body .showcase .sc-big{color:var(--pt)!important}
+html:root:root:root:root:root:root body main .quizset .qgrp{padding:1rem!important}
+html:root:root:root:root:root:root body main #results .lvl-alt{display:none!important}
+html:root:root:root:root:root:root[data-community] body main .chip:not([aria-pressed="true"]):not(.on){background-color:var(--card)!important;border-color:var(--edge)!important}
+html body main .quizset .qwrite{flex-wrap:wrap}
+html body main .quizset .qwrite input{flex:1 1 8rem;min-width:0;width:auto}
+html body .quizset .qz-foot{flex-wrap:wrap}
+html:root body .quizset .qz-foot .btn{min-width:0!important;flex:0 1 auto}
+@media (max-width:320px){html body main .quizset{padding:.6rem!important}html:root:root:root:root:root:root body main .quizset .qgrp{padding:.6rem!important}}
+</style>
+<style id="v36-q">
+.quizset.paged .qgrp:not(.qcur){display:none}
+.qz-top{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;flex-wrap:wrap;margin:.2rem 0 .5rem;font-weight:600;color:var(--neutral)}
+.qz-line{height:4px;background:var(--edge);border-radius:2px;overflow:hidden;margin-bottom:.7rem}.qz-line i{display:block;height:100%;background:var(--prog)}
+.qz-nav{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:1rem}
+html:root body .qz-nav button{width:40px;height:40px;font:600 .85rem var(--font);border-radius:4px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);cursor:pointer}
+html:root body .qz-nav button.ok{border-color:var(--win);background:color-mix(in srgb,var(--win) 22%,var(--bg))}
+html:root body .qz-nav button.no{border-color:var(--no,#d9444f);background:color-mix(in srgb,var(--no,#d9444f) 20%,var(--bg))}
+html:root body .qz-nav button[aria-current]{outline:2px solid var(--pt);outline-offset:1px}
+.qz-foot{display:flex;justify-content:space-between;gap:.6rem;margin-top:.8rem}
+html:root body .qz-foot .btn{width:auto!important;min-width:7rem}
+.qz-foot .btn:disabled{opacity:.4;cursor:default}
+.qz-exp{font-weight:700;color:var(--pt);margin:0}
+html:root body main .quizset .qgrp{border-radius:8px!important}
+html:root:root:root:root:root:root body main .quizset .qkind{display:inline-block;font-size:.8rem;color:var(--neutral)}
+html:root:root:root:root:root:root body main .quizset button.qopt{border-radius:6px!important;justify-content:flex-start}
+html:root:root:root:root:root:root body main .quizset .qopt .qmark{display:inline-block!important;flex:none;width:18px;height:18px;min-width:18px;border-radius:50%;border:2px solid var(--neutral);font-size:0;background:transparent}
+html:root:root:root:root:root:root body main .quizset .qopt.right .qmark{border-color:var(--win)!important;background:var(--win)!important;box-shadow:inset 0 0 0 3px var(--bg)}
+html:root:root:root:root:root:root body main .quizset .qopt.wrong .qmark{border-color:var(--no,#d9444f)!important;background:var(--no,#d9444f)!important;box-shadow:inset 0 0 0 3px var(--bg)}
+.quizset .qfb .qfact::before{display:block;font-size:.8rem;font-weight:700;color:var(--pt);content:"Why"}
+.quizset[data-exp="discover"] .qfb .qfact::before{content:"What you discovered"}
+.quizset[data-exp="inspire"] .qfb .qfact::before{content:"Think about it"}
+@media print{.quizset.paged .qgrp{display:block!important}.qz-nav,.qz-foot{display:none}}
+</style>
+<script id="v36-quiz">
+/* One question at a time with a numbered map, like a course platform. Each part of the motto has its own kind of check. */
+(function () {
+  var box = document.getElementById('v-blocks'); if (!box) return;
+  var NAME = { learn: ['Apprendre', 'Xu\u00e9x\u00ed', 'Check your understanding'], discover: ['D\u00e9couvrir', 'F\u0101xi\u00e0n', 'What did you discover?'],
+    play: ['S\u2019amuser', 'W\u00e1n', 'Challenge: how long a run?'], inspire: ['S\u2019inspirer', 'Q\u01d0f\u0101', 'Pause and reflect'] };
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function setup(s) {
+    var qs = [].slice.call(s.querySelectorAll('.qgrp')); if (!qs.length) return;
+    var exp = s.getAttribute('data-exp') || 'learn', n = NAME[exp] || NAME.learn, zh = document.documentElement.getAttribute('data-course') === 'zh';
+    var head = s.querySelector('h3'), note = head.nextElementSibling; head.textContent = n[2];
+    head.parentNode.insertBefore(el('p', 'qz-exp', n[zh ? 1 : 0]), head);
+    var top = el('div', 'qz-top'), at = el('span'), run = el('span'), line = el('div', 'qz-line'), fill = el('i'), nav = el('div', 'qz-nav'), foot = el('div', 'qz-foot');
+    top.appendChild(at); top.appendChild(run); line.appendChild(fill); nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', 'Questions');
+    var after = note && note.tagName === 'P' ? note : head; [top, line, nav].forEach(function (e) { s.insertBefore(e, after.nextSibling); after = e; });
+    var back = el('button', 'btn btn-line sm', 'Previous'), next = el('button', 'btn btn-red sm', 'Next'); back.type = next.type = 'button'; foot.appendChild(back); foot.appendChild(next); s.appendChild(foot);
+    function state(q) { var f = q.querySelector('.qfb'); return f && f.classList.contains('good') ? 'ok' : f && f.classList.contains('bad') ? 'no' : ''; }
+    var cur = 0; while (cur < qs.length - 1 && state(qs[cur])) cur++;
+    var dots = qs.map(function (q, i) { var b = el('button', '', i + 1); b.type = 'button'; b.addEventListener('click', function () { go(i, true); }); nav.appendChild(b); return b; });
+    function paint() {
+      var done = 0, streak = 0, best = 0;
+      qs.forEach(function (q, i) {
+        var st = state(q); if (st) done++; streak = st === 'ok' ? streak + 1 : 0; best = Math.max(best, streak);
+        q.classList.toggle('qcur', i === cur); dots[i].className = st; if (i === cur) dots[i].setAttribute('aria-current', 'step'); else dots[i].removeAttribute('aria-current');
+        dots[i].setAttribute('aria-label', 'Question ' + (i + 1) + (st === 'ok' ? ', correct' : st === 'no' ? ', not correct' : ', not answered'));
+      });
+      at.textContent = 'Question ' + (cur + 1) + ' of ' + qs.length; run.textContent = exp === 'play' ? 'Best run: ' + best : done + ' answered';
+      fill.style.width = (100 * done / qs.length) + '%'; back.disabled = cur === 0;
+      var last = cur === qs.length - 1; next.textContent = last ? 'See results' : 'Next'; next.disabled = last && done < qs.length;
+    }
+    function go(i, focus) { cur = i; paint(); if (focus) { var l = qs[i].querySelector('.qlegend'); if (l) { l.tabIndex = -1; l.focus({ preventScroll: true }); } } }
+    back.addEventListener('click', function () { go(cur - 1, true); });
+    next.addEventListener('click', function () {
+      if (cur < qs.length - 1) return go(cur + 1, true);
+      var r = document.getElementById('qp'); if (r) r.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+    var mo = new MutationObserver(paint); qs.forEach(function (q) { var f = q.querySelector('.qfb'); if (f) mo.observe(f, { attributes: true, attributeFilter: ['class'] }); }); /* watch only the feedback boxes, never what paint() changes */
+    s.classList.add('paged'); paint();
+  }
+  function scan() { var s = box.querySelector('.quizset:not(.paged)'); if (s) setup(s); }
+  new MutationObserver(scan).observe(box, { childList: true, subtree: true }); scan();
+})();
+</script>
 </body></html>
