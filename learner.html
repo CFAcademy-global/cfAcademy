@@ -1861,7 +1861,7 @@ var PV = (function () {
     o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.03);
   }
   var SFX = {
-    correct: function () { tone(880, 0, 0.05, 'sine', 0.14); tone(1175, 0.04, 0.06, 'sine', 0.14); },
+    correct: function () { tone(1046.5, 0, 0.09, 'sine', 0.16); tone(1568, 0.07, 0.18, 'sine', 0.12); },
     wrong: function () { tone(200, 0, 0.09, 'triangle', 0.18); },
     perfect: function () { [659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, i * 0.09, 0.14); }); tone(1318.5, 0.27, 0.4, 'sine', 0.14); },
     done: function () { [523.25, 659.25].forEach(function (f, i) { tone(f, i * 0.1, 0.14); }); tone(783.99, 0.2, 0.35, 'sine', 0.14); },
@@ -2309,13 +2309,26 @@ var PV = (function () {
     if (w.length < 4) sameTopic(l).forEach(function (x) { if (x.id !== l.id) from(x).forEach(function (n) { if (!w.some(function (o) { return o.t === n.t || o.en === n.en; })) w.push(n); }); });
     return w;
   }
-  function buildQuiz(l, attempt) {
+  function made(l, w, pool, form) {
+    var key = form ? 't' : 'en', others = shuffle(pool.filter(function (o) { return o.en !== w.en && o.t !== w.t; })).slice(0, 3); if (others.length < 2) return null;
+    var list = shuffle(others.concat(w)), say = l.course === 'zh' ? 'Chinese (pinyin)' : 'French';
+    return { k: 'choose', q: form ? 'How do you say \u201c' + w.en + '\u201d in ' + say + '?' : 'What does \u201c' + w.t + '\u201d mean?', opts: list.map(function (o) { return o[key]; }), ans: list.indexOf(w), why: w.a + ' = ' + w.en,
+      opexp: list.map(function (o) { return o.a + ' = ' + o.en; }), optLang: '', order: list.map(function (o, j) { return j; }) };
+  }
+  function buildQuiz(l, attempt, used, missed) {
     var mc = [];
     l.blocks.forEach(function (b) { if (b.t === 'quiz') mc.push({ k: 'choose', q: b.q, opts: b.opts, ans: b.ans, why: b.why || '', opexp: b.opexp || null, optLang: b.optLang || '', order: shuffle(b.opts.map(function (o, i) { return i; }).filter(function (i) { return String(b.opts[i]).trim(); })) }); });
     if (!mc.length) return [];
-    var pool = shuffle(words(l)), skills = [], types = l.course === 'zh' ? ['char', 'write', 'pick', 'listen', 'spell'] : ['write', 'spell', 'listen'];
+    var pool = shuffle(words(l)); if (used) pool.sort(function (a, b) { return (used[a.t] || 0) - (used[b.t] || 0); });
+    if (attempt > 0 && pool.length >= 4) { /* keep about half of the written questions, missed ones first, and make the rest new from the same lesson */
+      shuffle(mc); if (missed) mc.sort(function (a, b) { return (missed.indexOf(b.q) >= 0) - (missed.indexOf(a.q) >= 0); });
+      var keep = Math.ceil(mc.length / 2), extra = [];
+      for (var f = 0; extra.length < mc.length - keep && f < pool.length; f++) { var mq = made(l, pool[pool.length - 1 - f], pool, (f + attempt) % 2); if (mq) extra.push(mq); }
+      mc = mc.slice(0, keep + (mc.length - keep - extra.length)).concat(extra);
+    }
+    var skills = [], types = l.course === 'zh' ? ['char', 'write', 'pick', 'listen', 'spell'] : ['write', 'spell', 'listen'];
     if (!canListen()) types = types.filter(function (x) { return x !== 'listen'; });
-    var n = Math.min(pool.length, Math.max(3, mc.length));
+    var n = Math.min(pool.length, Math.max(types.length, mc.length));
     for (var i = 0; i < n; i++) {
       var k = types[(i + attempt) % types.length], w = pool[i];
       if (k === 'char' || k === 'pick') {
@@ -2349,7 +2362,9 @@ var PV = (function () {
   function answered() { return QZ.ans.filter(Boolean).length; }
   function quiz(l, box, fresh) {
     var saved = qzLoad(l);
-    if (!saved || fresh) { var at = saved ? saved.at + 1 : 0, items = buildQuiz(l, at); if (!items.length) { QZ = null; return 0; } QZ = { v: l.updated || 0, at: at, items: items, ans: [] }; qzSave(l); }
+    if (!saved || fresh) { var at = saved ? saved.at + 1 : 0, used = saved && saved.used || {}, missed = [];
+      if (saved) saved.items.forEach(function (it, i) { if (it.w) used[it.w.t] = (used[it.w.t] || 0) + 1; if (it.k === 'choose' && saved.ans[i] && !saved.ans[i].ok) missed.push(it.q); });
+      var items = buildQuiz(l, at, used, missed); if (!items.length) { QZ = null; return 0; } QZ = { v: l.updated || 0, at: at, items: items, ans: [], used: used }; qzSave(l); }
     else QZ = saved;
     var s = el('section', 'vb quizset'); s.setAttribute('data-exp', l.exp || 'learn'); s.appendChild(el('h3', 'vb-h', l.course === 'zh' ? 'Quiz' : 'Quiz'));
     s.appendChild(el('p', 'small', 'Your first answer counts. Tap another one to learn why it is different.'));
@@ -2389,8 +2404,8 @@ var PV = (function () {
     var it = QZ.items[i], r = it.opts ? { ok: v === it.ans, note: '' } : judge(l.course, it, v);
     QZ.ans[i] = { v: v, ok: r.ok, note: r.note }; qzSave(l);
     mark(l, i); qprog();
-    if (answered() < QZ.items.length) { PV.play(r.ok ? 'tick' : 'wrong'); return; }
-    PV.play(score() === QZ.items.length ? 'perfect' : r.ok ? 'tick' : 'wrong'); finish(l);
+    if (answered() < QZ.items.length) { PV.play(r.ok ? 'correct' : 'wrong'); return; }
+    PV.play(score() === QZ.items.length ? 'perfect' : r.ok ? 'correct' : 'wrong'); finish(l);
   }
   function remark(l, i, v) {
     var it = QZ.items[i], fb = $('fb' + i); if (!it.opts || !fb) return;
@@ -3305,7 +3320,8 @@ html:root:root:root:root:root[data-community] body main #overall .meter{backgrou
   function paint() {
     var on = !!(window.CFA_COMM && window.CFA_COMM.account());
     document.documentElement.classList.toggle('signed-in', on);
-    put(document.querySelector('.hero .cta .btn-red'), on ? 'Continue your adventure' : '', on ? 'learner.html' : '');
+    var reg = false; try { reg = !on && !!localStorage.getItem('cfa-account'); } catch (e) {}
+    put(document.querySelector('.hero .cta .btn-red'), on ? 'Continue adventure' : reg ? 'Sign in' : '', on ? window.CFA_NEXT || 'learner.html' : reg ? 'account.html' : '');
     put(document.querySelector('.hero .sc-link[href^="courses.html"]'), on ? 'Explore' : '', '');
     put(document.getElementById('tray-go'), on ? 'My learning' : '', on ? 'learner.html' : '');
     var h = document.querySelector('.acct-head h1');
@@ -3477,6 +3493,9 @@ html:root:root:root:root:root:root body main .quizset .qopt.wrong .qmark{border-
         q.classList.toggle('qcur', i === cur); dots[i].className = st; if (i === cur) dots[i].setAttribute('aria-current', 'step'); else dots[i].removeAttribute('aria-current');
         dots[i].setAttribute('aria-label', 'Question ' + (i + 1) + (st === 'ok' ? ', correct' : st === 'no' ? ', not correct' : ', not answered'));
       });
+      var reach = cur; qs.forEach(function (q, i) { if (state(q)) reach = Math.max(reach, i + 1); });
+      dots.forEach(function (d, i) { d.hidden = i > reach; });
+      var on = dots[cur]; if (on.offsetLeft + on.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = on.offsetLeft + on.offsetWidth - nav.clientWidth + 6; else if (on.offsetLeft < nav.scrollLeft) nav.scrollLeft = on.offsetLeft - 4;
       at.textContent = 'Question ' + (cur + 1) + ' of ' + qs.length; run.textContent = exp === 'play' ? 'Best run: ' + best : done + ' answered';
       fill.style.width = (100 * done / qs.length) + '%'; back.disabled = cur === 0;
       var last = cur === qs.length - 1; next.textContent = last ? 'See results' : 'Next'; next.disabled = last && done < qs.length;
@@ -3494,4 +3513,106 @@ html:root:root:root:root:root:root body main .quizset .qopt.wrong .qmark{border-
   new MutationObserver(scan).observe(box, { childList: true, subtree: true }); scan();
 })();
 </script>
+<style id="v37">
+/* Reading comfort: soft black on warm white, soft white on deep navy or maroon. Text is black, white, blue, red, yellow or orange; green only marks success. */
+html:root:root:root:root:root:root:root[data-community]{--ink:#ececec;--neutral:#ececec;--muted:#ececec;--text-2:#ececec}
+html:root:root:root:root:root:root:root[data-community][data-theme="light"]{--ink:#16181d;--neutral:#16181d;--muted:#16181d;--text-2:#16181d;--bg:#fcfbf7}
+html:root:root:root:root:root:root:root body{font-size:12pt;line-height:1.5}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(p,li,dd,dt,td,th,label,a,span,small,summary,blockquote){line-height:1.5}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(p,li,dd,td,label,summary,blockquote,small,.small,.lead,.hint,input,select,textarea,.btn,.chip){font-size:12pt!important}
+html:root:root:root:root:root:root:root body main :is(h1,h2,.sc-big),html:root:root:root:root:root:root:root body dialog :is(h1,h2){font-size:18pt!important;line-height:1.5!important}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(h3,h4){font-size:16pt!important;line-height:1.5!important}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(h2,h3,h4){color:var(--pt)!important}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(p,dd,blockquote):not(.fp *,.sc-rows *,.sc-chat *,.want,.qlegend,.qfb *,#fp-all *){text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+html:root:root:root:root:root:root:root body main :is(.sc-slide,.fest,.center,[style*="text-align:center"]) p{text-align-last:center}
+html:root:root:root:root:root:root:root body main .sc-slide:not(.fest) p{text-align-last:auto}
+html body .want{margin:.5rem 0 0;font-weight:600;color:var(--pt)}
+</style>
+<style id="v37-s">
+html:root:root:root:root:root:root:root body main :is(.small,small,.vb-sub,.hint,.xtab *){opacity:1!important}
+</style>
+<script id="v37-want">
+(function () {
+  var h = document.querySelector('main h1'); if (!h || document.querySelector('.want')) return;
+  var p = document.createElement('p'); p.className = 'want'; p.textContent = 'Nothing here is homework. Come for one word, and stay if it is fun.';
+  var at = h; while (at.nextElementSibling && /^(P|SPAN)$/.test(at.nextElementSibling.tagName)) at = at.nextElementSibling;
+  at.parentNode.insertBefore(p, at.nextSibling);
+})();
+</script>
+<style id="v37-l">
+html:root:root:root:root:root:root:root body main .quizset .qopt .qmark,html:root:root:root:root:root:root:root body main .quizset .qopt:is(.right,.wrong) .qmark{display:inline-grid!important;place-items:center;width:22px;height:22px;min-width:22px;font-size:14px!important;font-weight:800;line-height:1!important;box-shadow:none!important;color:#fff!important}
+html:root:root:root:root:root:root:root[data-theme="dark"] body main .quizset .qopt:is(.right,.wrong) .qmark{color:#08120c!important}
+</style>
+<script id="v37-type">
+/* Answer boxes: ask the keyboard for no suggestions, and refuse any replacement it still tries to make. */
+(function () {
+  var SEL = '.qwrite input, .exl input';
+  function fix(i) {
+    if (i._plain) return; i._plain = 1;
+    var a = { autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false', inputmode: 'email', name: 'a' + Math.random().toString(36).slice(2), 'data-gramm': 'false', 'data-lt-active': 'false', 'data-ms-editor': 'false', 'data-lpignore': 'true', 'aria-autocomplete': 'none' };
+    for (var k in a) i.setAttribute(k, a[k]);
+    i.addEventListener('beforeinput', function (e) { if (e.inputType === 'insertReplacementText') e.preventDefault(); });
+  }
+  function scan() { [].forEach.call(document.querySelectorAll(SEL), fix); }
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true }); scan();
+})();
+</script>
+<script id="v38-next">
+/* Signed in: find the first task not yet done and point to it. */
+(function () {
+  var line = null, XP = { learn: ['Apprendre', 'Xu\u00e9x\u00ed'], discover: ['D\u00e9couvrir', 'F\u0101xi\u00e0n'], play: ['S\u2019amuser', 'W\u00e1n'], inspire: ['S\u2019inspirer', 'Q\u01d0f\u0101'] };
+  function read(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+  function find() {
+    var a = window.CFA_COMM && window.CFA_COMM.account(); if (!a) return null;
+    var course = document.documentElement.getAttribute('data-course') === 'zh' ? 'zh' : 'fr', store = read('cfa-pv-v1', null);
+    if (!store || !store.lessons) return { href: 'learner.html', text: 'Your first task: open Topic 1' };
+    function quiz(l) { return read('cfa-qz-' + a.email + '-' + l.id, null) || read('cfa-qz-' + a.name + '-' + l.id, null); }
+    var done = read('cfa-lp2-' + course, []);
+    var list = store.lessons.map(function (l, i) { return [l, i]; }).filter(function (x) { return x[0].status === 'published' && x[0].course === course; })
+      .sort(function (x, y) { return String(x[0].level).localeCompare(String(y[0].level)) || x[1] - y[1]; }).map(function (x) { return x[0]; });
+    if (!list.length) return null;
+    var open = list.filter(function (l) { return done.indexOf(l.id) < 0; });
+    if (!open.length) return { href: 'courses.html', text: 'All tasks done. Bravo!', done: true };
+    var started = open.filter(function (l) { var q = quiz(l); return q && q.ans && q.ans.some(Boolean); })[0], l = started || open[0];
+    var q = quiz(l), full = q && q.items && q.ans.filter(Boolean).length === q.items.length;
+    var verb = !started ? 'Next' : !full ? 'Finish your quiz' : q.ans.every(function (x) { return x.ok; }) ? 'Finish your exercises' : 'Retake your quiz';
+    return { href: 'learner.html#lesson=' + l.id, text: verb + ': ' + (XP[l.exp || 'learn'] || XP.learn)[course === 'zh' ? 1 : 0] + ', ' + l.title };
+  }
+  function paint() {
+    var n = find(), viewing = document.getElementById('viewer') && !document.getElementById('viewer').hidden;
+    window.CFA_NEXT = n ? n.href : '';
+    var h = [].filter.call(document.querySelectorAll('main h1'), function (e) { return e.getClientRects().length; })[0];
+    if (!n || !h || viewing) { if (line) line.hidden = true; return; }
+    if (!line) { line = document.createElement('a'); line.className = 'next-task'; }
+    if (line.textContent !== n.text) line.textContent = n.text;
+    if (line.getAttribute('href') !== n.href) line.setAttribute('href', n.href);
+    line.classList.toggle('done', !!n.done); line.hidden = false;
+    var want = h.parentNode.querySelector('.want'), after = want || h;
+    if (line.previousElementSibling !== after) after.parentNode.insertBefore(line, after.nextSibling);
+    var btn = document.querySelector('.hero .cta .btn-red'); if (btn && btn.getAttribute('href') !== n.href) btn.setAttribute('href', n.href);
+  }
+  paint();
+  ['storage', 'focus', 'pageshow', 'hashchange'].forEach(function (e) { window.addEventListener(e, paint); });
+  setInterval(paint, 2000);
+})();
+</script>
+<style>
+html body main a.next-task{display:block;margin:.8rem 0;padding:.7rem .9rem;border-radius:8px;font-size:12pt;line-height:1.5;font-weight:700;text-decoration:none;text-align:left;color:var(--ink);border:1px solid color-mix(in srgb,var(--p) 45%,transparent);border-left:5px solid var(--pt);background:color-mix(in srgb,var(--p) 10%,var(--bg))}
+html body main a.next-task.done{border-left-color:var(--win)}
+html body main a.next-task[hidden]{display:none}
+</style>
+<style id="v38">
+html:root:root:root:root:root:root:root body main .quizset .qz-nav{display:flex;flex-wrap:nowrap!important;overflow-x:auto;position:relative;gap:.4rem;padding:4px;scrollbar-width:none}
+html body main .quizset .qz-nav::-webkit-scrollbar{display:none}
+html:root:root:root:root:root:root:root body main .quizset .qz-nav button{flex:0 0 2.4rem;width:2.4rem;min-width:2.4rem!important}
+html:root:root:root:root:root:root:root body main .quizset .qz-nav button[hidden]{display:none!important}
+html:root:root:root:root:root:root:root body main .quizset .qz-nav button.ok{background:#177a42!important;border-color:#177a42!important;color:#fff!important}
+html:root:root:root:root:root:root:root body main .quizset .qz-nav button.no{background:#c4151d!important;border-color:#c4151d!important;color:#fff!important}
+/* Lesson sections: two soft identity tints take turns, each with its own edge, so every part has a clear start and end */
+html{--s1:#2f62d9;--s2:#e0444c}
+html[data-community="mcc"]{--s1:#e0444c;--s2:#e6a817}
+html:root:root:root:root:root:root:root[data-community] body main #v-blocks > .vb{--sc:var(--s1);background:color-mix(in srgb,var(--sc) 9%,var(--bg))!important;border:1px solid color-mix(in srgb,var(--sc) 35%,transparent)!important;border-top:5px solid color-mix(in srgb,var(--sc) 70%,var(--bg))!important;margin-top:2rem}
+html:root:root:root:root:root:root:root[data-community] body main #v-blocks > .vb:nth-of-type(even){--sc:var(--s2)}
+html:root:root:root:root:root:root:root body main .xtab.done strong::after{content:" \2713";color:var(--win)}
+</style>
 </body></html>
