@@ -2023,6 +2023,10 @@ html:root:root:root:root body main .chips-row .chip.on,html:root:root:root:root 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="supabase-config.js"></script>
 <script>
+var actx = null;
+function wake() { try { var A = window.AudioContext || window.webkitAudioContext; if (!actx && A) actx = new A(); if (actx && actx.state === 'suspended') actx.resume(); } catch (e) {} }
+function chime() { if (!actx) return; [[1046.5, 0, 0.09], [1568, 0.07, 0.18]].forEach(function (n) { var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + n[1]; o.frequency.value = n[0]; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.14, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + n[2]); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + n[2] + 0.03); }); }
+
 /* Contest: the server holds the questions, the clock, the groups and the scores. This page only shows them. */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -2109,11 +2113,11 @@ html:root:root:root:root body main .chips-row .chip.on,html:root:root:root:root 
       }
       q.options.forEach(function (o, i) {
         var b = btn('', o, function () {
-          if (sent) return; lock(); fb.textContent = 'Checking…';
+          if (sent) return; lock(); wake(); fb.textContent = 'Checking…';
           function send() {
             rpc('contest_answer', { p_contest: c.id, p_n: q.n, p_choice: i }).then(function (r) {
               b.className = r.correct ? 'good' : 'bad';
-              fb.textContent = r.late ? 'Too late.' : r.correct ? '✓ Correct: +' + r.points : '✗ Not this one.';
+              fb.textContent = r.late ? 'Too late.' : r.correct ? '✓ Correct: +' + r.points : '✕ Not this one.'; if (r.correct && !r.late) chime();
               setTimeout(next, 1100);
             }).catch(function (e) {
               if (/no longer open|closed/i.test(e.message || '')) return next();
@@ -2270,7 +2274,8 @@ html:root:root:root:root:root[data-community] body main #overall .meter{backgrou
   function paint() {
     var on = !!(window.CFA_COMM && window.CFA_COMM.account());
     document.documentElement.classList.toggle('signed-in', on);
-    put(document.querySelector('.hero .cta .btn-red'), on ? 'Continue your adventure' : '', on ? 'learner.html' : '');
+    var reg = false; try { reg = !on && !!localStorage.getItem('cfa-account'); } catch (e) {}
+    put(document.querySelector('.hero .cta .btn-red'), on ? 'Continue adventure' : reg ? 'Sign in' : '', on ? window.CFA_NEXT || 'learner.html' : reg ? 'account.html' : '');
     put(document.querySelector('.hero .sc-link[href^="courses.html"]'), on ? 'Explore' : '', '');
     put(document.getElementById('tray-go'), on ? 'My learning' : '', on ? 'learner.html' : '');
     var h = document.querySelector('.acct-head h1');
@@ -2346,4 +2351,30 @@ html body .quizset .qz-foot{flex-wrap:wrap}
 html:root body .quizset .qz-foot .btn{min-width:0!important;flex:0 1 auto}
 @media (max-width:320px){html body main .quizset{padding:.6rem!important}html:root:root:root:root:root:root body main .quizset .qgrp{padding:.6rem!important}}
 </style>
+<style id="v37">
+/* Reading comfort: soft black on warm white, soft white on deep navy or maroon. Text is black, white, blue, red, yellow or orange; green only marks success. */
+html:root:root:root:root:root:root:root[data-community]{--ink:#ececec;--neutral:#ececec;--muted:#ececec;--text-2:#ececec}
+html:root:root:root:root:root:root:root[data-community][data-theme="light"]{--ink:#16181d;--neutral:#16181d;--muted:#16181d;--text-2:#16181d;--bg:#fcfbf7}
+html:root:root:root:root:root:root:root body{font-size:12pt;line-height:1.5}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(p,li,dd,dt,td,th,label,a,span,small,summary,blockquote){line-height:1.5}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(p,li,dd,td,label,summary,blockquote,small,.small,.lead,.hint,input,select,textarea,.btn,.chip){font-size:12pt!important}
+html:root:root:root:root:root:root:root body main :is(h1,h2,.sc-big),html:root:root:root:root:root:root:root body dialog :is(h1,h2){font-size:18pt!important;line-height:1.5!important}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(h3,h4){font-size:16pt!important;line-height:1.5!important}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(h2,h3,h4){color:var(--pt)!important}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(p,dd,blockquote):not(.fp *,.sc-rows *,.sc-chat *,.want,.qlegend,.qfb *,#fp-all *){text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+html:root:root:root:root:root:root:root body main :is(.sc-slide,.fest,.center,[style*="text-align:center"]) p{text-align-last:center}
+html:root:root:root:root:root:root:root body main .sc-slide:not(.fest) p{text-align-last:auto}
+html body .want{margin:.5rem 0 0;font-weight:600;color:var(--pt)}
+</style>
+<style id="v37-s">
+html:root:root:root:root:root:root:root body main :is(.small,small,.vb-sub,.hint,.xtab *){opacity:1!important}
+</style>
+<script id="v37-want">
+(function () {
+  var h = document.querySelector('main h1'); if (!h || document.querySelector('.want')) return;
+  var p = document.createElement('p'); p.className = 'want'; p.textContent = 'Nobody has to play, which is exactly why it is worth winning.';
+  var at = h; while (at.nextElementSibling && /^(P|SPAN)$/.test(at.nextElementSibling.tagName)) at = at.nextElementSibling;
+  at.parentNode.insertBefore(p, at.nextSibling);
+})();
+</script>
 </body></html>
