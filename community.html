@@ -2100,7 +2100,8 @@ html:root:root:root:root:root[data-community] body main #overall .meter{backgrou
   function paint() {
     var on = !!(window.CFA_COMM && window.CFA_COMM.account());
     document.documentElement.classList.toggle('signed-in', on);
-    put(document.querySelector('.hero .cta .btn-red'), on ? 'Continue your adventure' : '', on ? 'learner.html' : '');
+    var reg = false; try { reg = !on && !!localStorage.getItem('cfa-account'); } catch (e) {}
+    put(document.querySelector('.hero .cta .btn-red'), on ? 'Continue adventure' : reg ? 'Sign in' : '', on ? window.CFA_NEXT || 'learner.html' : reg ? 'account.html' : '');
     put(document.querySelector('.hero .sc-link[href^="courses.html"]'), on ? 'Explore' : '', '');
     put(document.getElementById('tray-go'), on ? 'My learning' : '', on ? 'learner.html' : '');
     var h = document.querySelector('.acct-head h1');
@@ -2176,4 +2177,30 @@ html body .quizset .qz-foot{flex-wrap:wrap}
 html:root body .quizset .qz-foot .btn{min-width:0!important;flex:0 1 auto}
 @media (max-width:320px){html body main .quizset{padding:.6rem!important}html:root:root:root:root:root:root body main .quizset .qgrp{padding:.6rem!important}}
 </style>
+<style id="v37">
+/* Reading comfort: soft black on warm white, soft white on deep navy or maroon. Text is black, white, blue, red, yellow or orange; green only marks success. */
+html:root:root:root:root:root:root:root[data-community]{--ink:#ececec;--neutral:#ececec;--muted:#ececec;--text-2:#ececec}
+html:root:root:root:root:root:root:root[data-community][data-theme="light"]{--ink:#16181d;--neutral:#16181d;--muted:#16181d;--text-2:#16181d;--bg:#fcfbf7}
+html:root:root:root:root:root:root:root body{font-size:12pt;line-height:1.5}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(p,li,dd,dt,td,th,label,a,span,small,summary,blockquote){line-height:1.5}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(p,li,dd,td,label,summary,blockquote,small,.small,.lead,.hint,input,select,textarea,.btn,.chip){font-size:12pt!important}
+html:root:root:root:root:root:root:root body main :is(h1,h2,.sc-big),html:root:root:root:root:root:root:root body dialog :is(h1,h2){font-size:18pt!important;line-height:1.5!important}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(h3,h4){font-size:16pt!important;line-height:1.5!important}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(h2,h3,h4){color:var(--pt)!important}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(p,dd,blockquote):not(.fp *,.sc-rows *,.sc-chat *,.want,.qlegend,.qfb *,#fp-all *){text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+html:root:root:root:root:root:root:root body main :is(.sc-slide,.fest,.center,[style*="text-align:center"]) p{text-align-last:center}
+html:root:root:root:root:root:root:root body main .sc-slide:not(.fest) p{text-align-last:auto}
+html body .want{margin:.5rem 0 0;font-weight:600;color:var(--pt)}
+</style>
+<style id="v37-s">
+html:root:root:root:root:root:root:root body main :is(.small,small,.vb-sub,.hint,.xtab *){opacity:1!important}
+</style>
+<script id="v37-want">
+(function () {
+  var h = document.querySelector('main h1'); if (!h || document.querySelector('.want')) return;
+  var p = document.createElement('p'); p.className = 'want'; p.textContent = 'Turn up because you want to. Bring a friend because it is better that way.';
+  var at = h; while (at.nextElementSibling && /^(P|SPAN)$/.test(at.nextElementSibling.tagName)) at = at.nextElementSibling;
+  at.parentNode.insertBefore(p, at.nextSibling);
+})();
+</script>
 </body></html>
