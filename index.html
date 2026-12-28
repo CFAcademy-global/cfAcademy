@@ -2175,7 +2175,8 @@ html:root:root:root:root:root[data-community] body main #overall .meter{backgrou
   function paint() {
     var on = !!(window.CFA_COMM && window.CFA_COMM.account());
     document.documentElement.classList.toggle('signed-in', on);
-    put(document.querySelector('.hero .cta .btn-red'), on ? 'Continue your adventure' : '', on ? 'learner.html' : '');
+    var reg = false; try { reg = !on && !!localStorage.getItem('cfa-account'); } catch (e) {}
+    put(document.querySelector('.hero .cta .btn-red'), on ? 'Continue adventure' : reg ? 'Sign in' : '', on ? window.CFA_NEXT || 'learner.html' : reg ? 'account.html' : '');
     put(document.querySelector('.hero .sc-link[href^="courses.html"]'), on ? 'Explore' : '', '');
     put(document.getElementById('tray-go'), on ? 'My learning' : '', on ? 'learner.html' : '');
     var h = document.querySelector('.acct-head h1');
@@ -2286,5 +2287,178 @@ html body main .quizset .qwrite input{flex:1 1 8rem;min-width:0;width:auto}
 html body .quizset .qz-foot{flex-wrap:wrap}
 html:root body .quizset .qz-foot .btn{min-width:0!important;flex:0 1 auto}
 @media (max-width:320px){html body main .quizset{padding:.6rem!important}html:root:root:root:root:root:root body main .quizset .qgrp{padding:.6rem!important}}
+</style>
+<style id="v37">
+/* Reading comfort: soft black on warm white, soft white on deep navy or maroon. Text is black, white, blue, red, yellow or orange; green only marks success. */
+html:root:root:root:root:root:root:root[data-community]{--ink:#ececec;--neutral:#ececec;--muted:#ececec;--text-2:#ececec}
+html:root:root:root:root:root:root:root[data-community][data-theme="light"]{--ink:#16181d;--neutral:#16181d;--muted:#16181d;--text-2:#16181d;--bg:#fcfbf7}
+html:root:root:root:root:root:root:root body{font-size:12pt;line-height:1.5}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(p,li,dd,dt,td,th,label,a,span,small,summary,blockquote){line-height:1.5}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(p,li,dd,td,label,summary,blockquote,small,.small,.lead,.hint,input,select,textarea,.btn,.chip){font-size:12pt!important}
+html:root:root:root:root:root:root:root body main :is(h1,h2,.sc-big),html:root:root:root:root:root:root:root body dialog :is(h1,h2){font-size:18pt!important;line-height:1.5!important}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(h3,h4){font-size:16pt!important;line-height:1.5!important}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(h2,h3,h4){color:var(--pt)!important}
+html:root:root:root:root:root:root:root body :is(main,dialog) :is(p,dd,blockquote):not(.fp *,.sc-rows *,.sc-chat *,.want,.qlegend,.qfb *,#fp-all *){text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+html:root:root:root:root:root:root:root body main :is(.sc-slide,.fest,.center,[style*="text-align:center"]) p{text-align-last:center}
+html:root:root:root:root:root:root:root body main .sc-slide:not(.fest) p{text-align-last:auto}
+html body .want{margin:.5rem 0 0;font-weight:600;color:var(--pt)}
+</style>
+<style id="v37-s">
+html:root:root:root:root:root:root:root body main :is(.small,small,.vb-sub,.hint,.xtab *){opacity:1!important}
+</style>
+<script id="v37-want">
+(function () {
+  var h = document.querySelector('main h1'); if (!h || document.querySelector('.want')) return;
+  var p = document.createElement('p'); p.className = 'want'; p.textContent = 'No bells, no detention. Curiosity brought you here, and that is the best teacher there is.';
+  var at = h; while (at.nextElementSibling && /^(P|SPAN)$/.test(at.nextElementSibling.tagName)) at = at.nextElementSibling;
+  at.parentNode.insertBefore(p, at.nextSibling);
+})();
+</script>
+<style id="v37-fp">
+.fp{justify-content:flex-start!important;gap:.35rem!important;overflow:hidden;text-align:left}
+html body .fp :is(p,ul,li){margin:0;padding:0;list-style:none;text-align:left!important}
+html body .fp .fp-h{font-size:12pt;font-weight:700;color:var(--pt);line-height:1.3}
+html body :is(.fp,#fp-all) .fp-m{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.45rem;padding:.25rem .55rem;border-radius:8px;border:1px solid var(--edge,var(--line));background:var(--bg);font-size:12pt;font-weight:600;color:var(--ink);line-height:1.35}
+html body :is(.fp,#fp-all) .fp-m span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html body :is(.fp,#fp-all) .fp-m span:first-child{text-align:right}
+html body :is(.fp,#fp-all) .fp-m b{color:var(--pt);min-width:3.4rem;text-align:center;font-variant-numeric:tabular-nums}
+html body .fp .fp-n{font-size:12pt;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html body .fp .btn{align-self:flex-start;width:auto;margin-top:auto;flex:none}
+#fp-all{width:min(34rem,94vw);max-height:86vh;overflow:auto;padding:1rem;color:var(--ink);border:1px solid var(--edge,#888)}
+#fp-all::backdrop{background:rgba(0,0,0,.6)}
+html body #fp-all h2{margin:0 0 .5rem}html body #fp-all h3{margin:1rem 0 .4rem;color:var(--pt)}
+html body #fp-all div.fp-m{margin:0;padding:0;border:0;background:none}
+.fp-ev{display:grid;gap:.15rem;margin:.35rem 0}.fp-ev strong{margin-top:.4rem;color:var(--pt)}.fp-ev .fp-y{color:#b07a00}.fp-ev .fp-r{color:#d5121b}
+html[data-theme="dark"] .fp-ev .fp-y{color:#ffd23f}html[data-theme="dark"] .fp-ev .fp-r{color:#ff6b72}
+#fp-all ul{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+#fp-all li{padding:.55rem .7rem;border:1px solid var(--edge,#8884);border-radius:8px}
+html body #fp-all a{color:var(--ink);text-decoration:none;display:block;font-weight:600}
+html body #fp-all small{display:block;color:var(--ink);font-size:12pt}
+.sc-stage{height:20rem!important}
+</style>
+<script id="v37-poster">
+/* S'amuser poster on the home card: last 24 hours and next 24 hours of football. */
+(function () {
+  var sc = document.getElementById('showcase'); if (!sc || !window.CFA_SC) return;
+  var stage = sc.querySelector('.sc-stage'), dots = sc.querySelector('.sc-dots'), data = {}, busy = {};
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  var slide = el('div', 'sc-slide fp'); slide.setAttribute('data-title', 'S\u2019amuser'); slide.setAttribute('aria-hidden', 'true'); slide.inert = true;
+  var dot = el('button', 'sc-dot'); dot.type = 'button'; dot.setAttribute('aria-label', 'Show football');
+  var first = stage.querySelector('.sc-slide'); stage.insertBefore(slide, first.nextSibling); dots.insertBefore(dot, dots.children[1] || null);
+  var dlg = el('dialog'); dlg.id = 'fp-all'; dlg.setAttribute('aria-label', 'Football, all of the last 24 hours'); document.body.appendChild(dlg);
+  function lang() { return document.documentElement.getAttribute('data-course') === 'zh' ? 'zh' : 'fr'; }
+  /* French communities read French, the Chinese community reads pinyin. Team and player names stay as they are. */
+  var W = {
+    fr: { res: 'R\u00e9sultats des derni\u00e8res 24 h', live: 'En direct', next: 'Dans les 24 prochaines heures', read: '\u00c0 lire', title: 'Le football du jour', more: 'Voir plus', close: 'Fermer', link: 'Fiche du match', load: 'Chargement des matchs\u2026', fail: 'Impossible de charger les scores et les nouvelles. Nouvel essai bient\u00f4t.', off: 'Scores indisponibles pour le moment.', nonext: 'Pas de grand match dans les 24 prochaines heures.', nores: 'Pas de grand r\u00e9sultat ces derni\u00e8res 24 h.', goals: 'Buts', assist: 'passe de', pen: 'sur penalty', own: 'contre son camp', yellow: 'Cartons jaunes', red: 'Cartons rouges', star: 'Le plus d\u00e9cisif', g: ['but', 'buts'], a: ['passe d\u00e9cisive', 'passes d\u00e9cisives'], none: 'D\u00e9tails du match non disponibles.' },
+    zh: { res: 'Gu\u00f2q\u00f9 24 xi\u01ceosh\u00ed s\u00e0igu\u01d2', live: 'Zh\u00e8ngz\u00e0i zh\u00edb\u014d', next: 'W\u00e8il\u00e1i 24 xi\u01ceosh\u00ed', read: 'Zh\u00edd\u00e9 y\u00ec d\u00fa', title: 'J\u012bnr\u00ec z\u00faqi\u00fa', more: 'K\u00e0n g\u00e8ng du\u014d', close: 'Gu\u0101nb\u00ec', link: 'B\u01d0s\u00e0i xi\u00e1ngq\u00edng', load: 'Zh\u00e8ngz\u00e0i ji\u0101z\u01cei\u2026', fail: 'Z\u00e0nsh\u00ed w\u00faf\u01ce ji\u0101z\u01cei, sh\u0101oh\u00f2u z\u00e0i sh\u00ec.', off: 'Z\u00e0nsh\u00ed m\u00e9iy\u01d2u b\u01d0f\u0113n.', nonext: 'W\u00e8il\u00e1i 24 xi\u01ceosh\u00ed m\u00e9iy\u01d2u zh\u00f2ngy\u00e0o b\u01d0s\u00e0i.', nores: 'Gu\u00f2q\u00f9 24 xi\u01ceosh\u00ed m\u00e9iy\u01d2u zh\u00f2ngy\u00e0o s\u00e0igu\u01d2.', goals: 'J\u00ecnqi\u00fa', assist: 'zh\u00f9g\u014dng', pen: 'di\u01cenqi\u00fa', own: 'w\u016bl\u00f3ngqi\u00fa', yellow: 'Hu\u00e1ngp\u00e1i', red: 'H\u00f3ngp\u00e1i', star: 'Gu\u0101nji\u00e0n qi\u00fayu\u00e1n', g: ['q\u00fa', 'q\u00fa'], a: ['c\u00ec zh\u00f9g\u014dng', 'c\u00ec zh\u00f9g\u014dng'], none: 'Z\u00e0nw\u00fa b\u01d0s\u00e0i xi\u00e1ngq\u00edng.' }
+  };
+  var LG = { fr: { 'Champions League': 'Ligue des champions', 'Saudi Pro League': 'Championnat saoudien' }, zh: { 'Champions League': '\u014cugu\u00e0n', 'Saudi Pro League': 'Sh\u0101t\u00e8 li\u00e1ns\u00e0i', 'Premier League': 'Y\u012bngch\u0101o', 'La Liga': 'X\u012bji\u01ce', 'MLS': 'M\u011bizh\u00edli\u00e1n' } };
+  function w() { return W[lang()]; }
+  function head(i) { return w()[['res', 'live', 'next', 'read'][i]]; }
+  function events(m) {
+    var box = el('div', 'fp-ev'), t = w(), played = m.state !== 'pre'; if (!played) return box;
+    function group(label, kinds, cls) {
+      var list = (m.events || []).filter(function (e) { return kinds.indexOf(e.k) >= 0; }); if (!list.length) return;
+      box.appendChild(el('strong', cls, label));
+      list.forEach(function (e) {
+        var extra = e.k === 'pen' ? ', ' + t.pen : e.k === 'own' ? ', ' + t.own : '';
+        box.appendChild(el('span', '', (e.min ? e.min + ' ' : '') + e.who + (e.team ? ' (' + e.team + ')' : '') + extra + (e.assist ? ', ' + t.assist + ' ' + e.assist : '')));
+      });
+    }
+    group(t.goals, ['goal', 'pen', 'own'], ''); group(t.yellow, ['yellow'], 'fp-y'); group(t.red, ['red'], 'fp-r');
+    if (m.star) { var s = m.star, bits = []; if (s.goals) bits.push(s.goals + ' ' + t.g[s.goals > 1 ? 1 : 0]); if (s.assists) bits.push(s.assists + ' ' + t.a[s.assists > 1 ? 1 : 0]); box.appendChild(el('strong', '', t.star)); box.appendChild(el('span', '', s.who + ': ' + bits.join(', '))); }
+    if (!box.firstChild && (+m.hs || +m.as)) box.appendChild(el('span', '', t.none));
+    return box;
+  }
+  function when(t) { var d = new Date(t), h = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); return d.getDate() === new Date().getDate() ? h : d.toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + h; }
+  function row(tag, m) {
+    var r = el(tag, 'fp-m'); r.appendChild(el('span', '', m.home)); r.appendChild(el('b', '', m.state === 'pre' ? when(m.time) : m.hs + ' \u2013 ' + m.as)); r.appendChild(el('span', '', m.away));
+    r.title = (LG[lang()][m.league] || m.league) + (m.note && m.state !== 'pre' ? ', ' + m.note : ''); return r;
+  }
+  function paint() {
+    var j = data[lang()]; slide.textContent = '';
+    if (!j) { slide.appendChild(el('p', 'fp-h', w().title)); slide.appendChild(el('p', 'fp-n', w().load)); return; }
+    if (j.error) { slide.appendChild(el('p', 'fp-h', w().title)); slide.appendChild(el('p', 'fp-n', w().fail)); return; }
+    var now = j.live.length ? [1, j.live] : [0, j.results];
+    var room = 3;
+    [now, [2, j.upcoming]].forEach(function (s, k) {
+      slide.appendChild(el('p', 'fp-h', head(s[0])));
+      if (!s[1].length) slide.appendChild(el('p', 'fp-n', !j.scoresOk ? w().off : s[0] === 2 ? w().nonext : w().nores));
+      var take = k ? room : Math.min(2, s[1].length);
+      s[1].slice(0, take).forEach(function (m) { slide.appendChild(row('p', m)); });
+      if (!k) room = 3 - Math.min(take, s[1].length) || 1;
+    });
+    if (j.news[0]) slide.appendChild(el('p', 'fp-n', j.news[0].t));
+    if (j.results.length + j.live.length + j.upcoming.length + j.news.length) { var b = el('button', 'btn btn-line sm', w().more); b.type = 'button'; b.addEventListener('click', all); slide.appendChild(b); }
+  }
+  function all() {
+    var j = data[lang()]; dlg.textContent = '';
+    var x = el('button', 'btn btn-line sm', w().close); x.type = 'button'; x.addEventListener('click', function () { dlg.close(); }); dlg.appendChild(x);
+    dlg.appendChild(el('h2', '', w().title));
+    [[1, j.live], [0, j.results], [2, j.upcoming]].forEach(function (s) {
+      if (!s[1].length) return; dlg.appendChild(el('h3', '', head(s[0]))); var u = el('ul');
+      s[1].forEach(function (m) { var li = el('li'); li.appendChild(row('div', m)); li.appendChild(el('small', '', LG[lang()][m.league] || m.league)); li.appendChild(events(m)); if (/^https:\/\//.test(m.url)) { var a = el('a', '', w().link); a.href = m.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.appendChild(a); } u.appendChild(li); });
+      dlg.appendChild(u);
+    });
+    if (j.news.length) {
+      dlg.appendChild(el('h3', '', head(3))); var u = el('ul');
+      j.news.forEach(function (n) { if (!/^https?:\/\//i.test(n.u || '')) return; var li = el('li'), a = el('a', '', n.t); a.href = n.u; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.appendChild(a); li.appendChild(el('small', '', (n.s ? n.s + ' \u00b7 ' : '') + when(n.time))); u.appendChild(li); });
+      dlg.appendChild(u);
+    }
+    dlg.showModal();
+  }
+  function load() {
+    var l = lang(); if (busy[l]) return; busy[l] = 1;
+    fetch('/api/news?poster=1&lang=' + l).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { if (!j.results) throw 0; data[l] = j; })
+      .catch(function () { if (!data[l] || data[l].error) data[l] = { error: 1 }; }).then(function () { busy[l] = 0; if (l === lang()) paint(); });
+  }
+  paint(); window.CFA_SC.refresh(); load();
+  setInterval(function () { if (!document.hidden) load(); }, 300000);
+  new MutationObserver(function () { paint(); if (!data[lang()]) load(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-course'] });
+})();
+</script>
+<script id="v38-next">
+/* Signed in: find the first task not yet done and point to it. */
+(function () {
+  var line = null, XP = { learn: ['Apprendre', 'Xu\u00e9x\u00ed'], discover: ['D\u00e9couvrir', 'F\u0101xi\u00e0n'], play: ['S\u2019amuser', 'W\u00e1n'], inspire: ['S\u2019inspirer', 'Q\u01d0f\u0101'] };
+  function read(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+  function find() {
+    var a = window.CFA_COMM && window.CFA_COMM.account(); if (!a) return null;
+    var course = document.documentElement.getAttribute('data-course') === 'zh' ? 'zh' : 'fr', store = read('cfa-pv-v1', null);
+    if (!store || !store.lessons) return { href: 'learner.html', text: 'Your first task: open Topic 1' };
+    function quiz(l) { return read('cfa-qz-' + a.email + '-' + l.id, null) || read('cfa-qz-' + a.name + '-' + l.id, null); }
+    var done = read('cfa-lp2-' + course, []);
+    var list = store.lessons.map(function (l, i) { return [l, i]; }).filter(function (x) { return x[0].status === 'published' && x[0].course === course; })
+      .sort(function (x, y) { return String(x[0].level).localeCompare(String(y[0].level)) || x[1] - y[1]; }).map(function (x) { return x[0]; });
+    if (!list.length) return null;
+    var open = list.filter(function (l) { return done.indexOf(l.id) < 0; });
+    if (!open.length) return { href: 'courses.html', text: 'All tasks done. Bravo!', done: true };
+    var started = open.filter(function (l) { var q = quiz(l); return q && q.ans && q.ans.some(Boolean); })[0], l = started || open[0];
+    var q = quiz(l), full = q && q.items && q.ans.filter(Boolean).length === q.items.length;
+    var verb = !started ? 'Next' : !full ? 'Finish your quiz' : q.ans.every(function (x) { return x.ok; }) ? 'Finish your exercises' : 'Retake your quiz';
+    return { href: 'learner.html#lesson=' + l.id, text: verb + ': ' + (XP[l.exp || 'learn'] || XP.learn)[course === 'zh' ? 1 : 0] + ', ' + l.title };
+  }
+  function paint() {
+    var n = find(), viewing = document.getElementById('viewer') && !document.getElementById('viewer').hidden;
+    window.CFA_NEXT = n ? n.href : '';
+    var h = [].filter.call(document.querySelectorAll('main h1'), function (e) { return e.getClientRects().length; })[0];
+    if (!n || !h || viewing) { if (line) line.hidden = true; return; }
+    if (!line) { line = document.createElement('a'); line.className = 'next-task'; }
+    if (line.textContent !== n.text) line.textContent = n.text;
+    if (line.getAttribute('href') !== n.href) line.setAttribute('href', n.href);
+    line.classList.toggle('done', !!n.done); line.hidden = false;
+    var want = h.parentNode.querySelector('.want'), after = want || h;
+    if (line.previousElementSibling !== after) after.parentNode.insertBefore(line, after.nextSibling);
+    var btn = document.querySelector('.hero .cta .btn-red'); if (btn && btn.getAttribute('href') !== n.href) btn.setAttribute('href', n.href);
+  }
+  paint();
+  ['storage', 'focus', 'pageshow', 'hashchange'].forEach(function (e) { window.addEventListener(e, paint); });
+  setInterval(paint, 2000);
+})();
+</script>
+<style>
+html body main a.next-task{display:block;margin:.8rem 0;padding:.7rem .9rem;border-radius:8px;font-size:12pt;line-height:1.5;font-weight:700;text-decoration:none;text-align:left;color:var(--ink);border:1px solid color-mix(in srgb,var(--p) 45%,transparent);border-left:5px solid var(--pt);background:color-mix(in srgb,var(--p) 10%,var(--bg))}
+html body main a.next-task.done{border-left-color:var(--win)}
+html body main a.next-task[hidden]{display:none}
 </style>
 </body></html>
