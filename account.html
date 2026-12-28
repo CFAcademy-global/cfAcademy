@@ -11,7 +11,7 @@ window.CFA_COMM = (function () {
     mcc: { id: 'mcc', course: 'zh', short: 'MCC', parts: ['MMUST', 'Chinese', 'Club'], name: 'MMUST Chinese Club', motto: 'Xu\u00e9x\u00ed, F\u0101xi\u00e0n, W\u00e1nl\u00e8, Q\u01d0f\u0101', offers: 'Chinese (Simplified), HSK 1 to HSK 6', parent: 'Masinde Muliro University of Science and Technology' },
     kik: { id: 'kik', course: 'ki', short: 'KIK', parts: ['', 'Kikuyu', ''], name: 'Kikuyu', motto: '', offers: 'Coming soon', soon: true }
   };
-  var ORDER = ['cfa', 'lcm', 'mcc', 'kik'];
+  var ORDER = ['cfa', 'lcm', 'mcc'];
   /* Texts that change with the community (the rest follows the course) */
   var TXT = {
     lcm: {
@@ -1041,7 +1041,7 @@ html .pw .pw-eye { position: absolute; top: 0; bottom: 0; right: 0; min-height: 
 <main class="wrap" id="main" tabindex="-1">
   <div class="page-head acct-head" id="top">
     <p class="label">Account</p>
-    <h1>Join, log in <span>and get help.</span></h1>
+    <h1>Join, log in <span>and get help</span></h1>
     <p class="lead">Create your account, contact the team on WhatsApp, or tell us how to make the academy better.</p>
   </div>
 
@@ -1993,20 +1993,65 @@ main .card h3 { font-size: 1.4rem; line-height: 1.15; font-weight: 800; }
 /* English first, then the community's language, on headings and menu names. */
 (function () {
   var T = {
-    'learn, discover, play, be inspired': ['Apprendre, d\u00e9couvrir, s\u2019amuser, s\u2019inspirer', 'Xu\u00e9x\u00ed \u00b7 F\u0101xi\u00e0n \u00b7 W\u00e1nl\u00e8 \u00b7 Q\u01d0f\u0101'],
-    'structured courses': ['Cours structur\u00e9s', 'X\u00ect\u01d2ng k\u00e8ch\u00e9ng'], 'structured lessons': ['Le\u00e7ons structur\u00e9es', 'X\u00ect\u01d2ng k\u00e8ch\u00e9ng'],
-    'francophone culture': ['Culture francophone', 'Zh\u014dnggu\u00f3 w\u00e9nhu\u00e0'], 'chinese culture': ['Culture chinoise', 'Zh\u014dnggu\u00f3 w\u00e9nhu\u00e0'], 'culture': ['Culture', 'W\u00e9nhu\u00e0'],
-    'playful space': ['Espace jeux', 'Q\u00f9w\u00e8i ti\u0101nd\u00ec'], 'games and quizzes': ['Jeux et quiz', 'Y\u00f3ux\u00ec y\u01d4 c\u00e8y\u00e0n'], 'daily inspiration': ['L\u2019inspiration du jour', 'M\u011bir\u00ec l\u00edngg\u01cen'],
-    'choose your level and experience': ['Choisissez votre niveau', 'Xu\u01cenz\u00e9 n\u01d0 de shu\u01d0p\u00edng'],
-    'learn together': ['Apprendre ensemble', 'Y\u00ecq\u01d0 xu\u00e9x\u00ed'], 'learner community': ['Communaut\u00e9', 'Xu\u00e9x\u00ed sh\u00e8q\u016b'],
-    'community group': ['Groupe', 'Q\u00fanli\u00e1o'], 'academy channel': ['Cha\u00eene de l\u2019acad\u00e9mie', 'Xu\u00e9yu\u00e0n p\u00ednd\u00e0o'], 'club group': ['Groupe du club', 'Sh\u00e8tu\u00e1n q\u00fan'], 'club channel': ['Cha\u00eene du club', 'Sh\u00e8tu\u00e1n p\u00ednd\u00e0o'],
-    'a friendly place to practise': ['Un lieu pour pratiquer', 'Y\u01d2uh\u01ceo de li\u00e0nx\u00ed ti\u0101nd\u00ec'], 'ask and help': ['Demander et aider', 'T\u00edw\u00e8n y\u01d4 b\u0101ngzh\u00f9'], 'practise together': ['Pratiquer ensemble', 'Y\u00ecq\u01d0 li\u00e0nx\u00ed'], 'stay informed': ['Restez inform\u00e9', 'J\u00edsh\u00ed li\u01ceoji\u011b'], 'respect first': ['Le respect d\u2019abord', 'Z\u016bnzh\u00f2ng d\u00ec-y\u012b'],
-    'a real academy, online': ['Une vraie acad\u00e9mie en ligne', 'Zh\u0113nzh\u00e8ng de xi\u00e0nsh\u00e0ng xu\u00e9yu\u00e0n'], 'who we are': ['Qui sommes-nous', 'Gu\u0101ny\u00fa w\u01d2men'], 'four skills, every lesson': ['Quatre comp\u00e9tences', 'S\u00ec xi\u00e0ng j\u00ecn\u00e9ng'],
-    'listen': ['\u00c9couter', 'T\u012bng'], 'speak': ['Parler', 'Shu\u014d'], 'read': ['Lire', 'D\u00fa'], 'write': ['\u00c9crire', 'Xi\u011b'], 'questions? we are here': ['Des questions ?', 'Y\u01d2u w\u00e8nt\u00ed ma?'],
-    'join, log in and get help': ['Inscription, connexion, aide', 'Zh\u00f9c\u00e8, d\u0113ngl\u00f9 y\u01d4 b\u0101ngzh\u00f9'], 'registration and log in': ['Inscription et connexion', 'Zh\u00f9c\u00e8 y\u01d4 d\u0113ngl\u00f9'],
-    'create account': ['Cr\u00e9er un compte', 'Chu\u00e0ngji\u00e0n zh\u00e0ngh\u00f9'], 'welcome back': ['Bon retour', 'Hu\u0101ny\u00edng hu\u00edl\u00e1i'], 'talk to the academy': ['Contacter l\u2019acad\u00e9mie', 'Li\u00e1nx\u00ec xu\u00e9yu\u00e0n'], 'share an idea': ['Partagez une id\u00e9e', 'F\u0113nxi\u01ceng xi\u01cengf\u01ce'],
-    'your learning': ['Votre apprentissage', 'W\u01d2 de xu\u00e9x\u00ed'], 'sign in to see your learner centre': ['Connectez-vous', 'Q\u01d0ng xi\u0101n d\u0113ngl\u00f9'], 'the race': ['La course', 'B\u01d0s\u00e0i'],
-    'chinese community group': ['Groupe chinois', 'Zh\u014dngw\u00e9n q\u00fan'], 'mmust chinese club channel': ['Cha\u00eene du club', 'Sh\u00e8tu\u00e1n p\u00ednd\u00e0o'], 'mmust chinese club': ['Club chinois', 'Zh\u014dngw\u00e9n sh\u00e8'], 'home': ['Accueil', 'Sh\u01d2uy\u00e8'], 'courses': ['Cours', 'K\u00e8ch\u00e9ng'], 'community': ['Communaut\u00e9', 'Sh\u00e8q\u016b'], 'account': ['Compte', 'Zh\u00e0ngh\u00f9'], 'about': ['\u00c0 propos', 'Gu\u0101ny\u00fa'], 'today': ['Aujourd\u2019hui', 'J\u012bnti\u0101n'], 'my learning': ['Mon apprentissage', 'W\u01d2 de xu\u00e9x\u00ed'], 'admin centre': ['Administration', 'Gu\u01cenl\u01d0 zh\u014dngx\u012bn']
+    "learn, discover, play, be inspired": ["Votre aventure commence", "N\u01d0 de m\u00e0oxi\u01cen k\u0101ish\u01d0 le"],
+    "structured courses": ["Un pas apr\u00e8s l\u2019autre", "Y\u012b b\u00f9 y\u012b b\u00f9 l\u00e1i"],
+    "structured lessons": ["Un pas apr\u00e8s l\u2019autre", "Y\u012b b\u00f9 y\u012b b\u00f9 l\u00e1i"],
+    "francophone culture": ["Ouvrez la fen\u00eatre", "K\u0101ik\u0101i chu\u0101ng"],
+    "chinese culture": ["Ouvrez la fen\u00eatre", "K\u0101ik\u0101i chu\u0101ng"],
+    "culture": ["Ouvrez la fen\u00eatre", "K\u0101ik\u0101i chu\u0101ng"],
+    "playful space": ["\u00c0 vous de jouer", "G\u0101i n\u01d0 w\u00e1n le"],
+    "games and quizzes": ["\u00c0 vous de jouer", "G\u0101i n\u01d0 w\u00e1n le"],
+    "daily inspiration": ["Une pens\u00e9e \u00e0 garder", "J\u00ec z\u00e0i x\u012bn l\u01d0"],
+    "choose your level and experience": ["O\u00f9 allez-vous aujourd\u2019hui ?", "J\u012bnti\u0101n q\u00f9 n\u01cel\u01d0?"],
+    "learn together": ["On avance ensemble", "Y\u00ecq\u01d0 j\u00ecnb\u00f9"],
+    "learner community": ["Vous n\u2019\u00eates pas seul", "N\u01d0 b\u00f9 g\u016bd\u0101n"],
+    "community group": ["Parlons-en", "Li\u00e1oli\u00e1o ba"],
+    "academy channel": ["Les nouvelles de la maison", "Ji\u0101 l\u01d0 de xi\u0101oxi"],
+    "club group": ["Parlons-en", "Li\u00e1oli\u00e1o ba"],
+    "club channel": ["Les nouvelles du club", "Sh\u00e8tu\u00e1n xi\u0101oxi"],
+    "a friendly place to practise": ["Osez une phrase", "Shu\u014d y\u00ed j\u00f9 ba"],
+    "ask and help": ["Aucune question n\u2019est b\u00eate", "Xi\u01ceng w\u00e8n ji\u00f9 w\u00e8n"],
+    "practise together": ["\u00c0 deux, c\u2019est mieux", "Li\u01ceng g\u00e8 r\u00e9n g\u00e8ng h\u01ceo"],
+    "stay informed": ["Ne ratez rien", "Bi\u00e9 cu\u00f2gu\u00f2"],
+    "respect first": ["Chacun a sa place", "M\u011bi g\u00e8 r\u00e9n d\u014du hu\u0101ny\u00edng"],
+    "a real academy, online": ["Partout avec vous", "Su\u00edsh\u00ed p\u00e9i n\u01d0"],
+    "who we are": ["Faisons connaissance", "R\u00e8nshi y\u00edxi\u00e0"],
+    "four skills, every lesson": ["Les quatre gestes", "S\u00ec xi\u00e0ng b\u011bnl\u01d0ng"],
+    "listen": ["Tendez l\u2019oreille", "Z\u01d0x\u00ec t\u012bng"],
+    "speak": ["Lancez-vous", "D\u00e0d\u01cen shu\u014d"],
+    "read": ["Page apr\u00e8s page", "Y\u00ed y\u00e8 y\u00ed y\u00e8"],
+    "write": ["Laissez une trace", "Li\u00faxi\u00e0 b\u01d0j\u00ec"],
+    "questions? we are here": ["\u00c9crivez-nous", "G\u011bi w\u01d2men xi\u011bx\u00ecn"],
+    "join, log in and get help": ["La porte est ouverte", "M\u00e9n k\u0101izhe"],
+    "registration and log in": ["Entrez", "Q\u01d0ng j\u00ecn"],
+    "your account and help": ["Vous \u00eates chez vous", "D\u00e0ng z\u00ecj\u01d0 ji\u0101"],
+    "create account": ["Premier pas", "D\u00ec-y\u012b b\u00f9"],
+    "welcome back": ["Ravi de vous revoir", "H\u011bn g\u0101ox\u00ecng z\u00e0i ji\u00e0n"],
+    "talk to the academy": ["Une vraie personne r\u00e9pond", "Y\u01d2u r\u00e9n hu\u00edf\u00f9"],
+    "share an idea": ["Aidez-nous \u00e0 grandir", "B\u0101ng w\u01d2men ch\u00e9ngzh\u01ceng"],
+    "your learning": ["Reprenez la route", "J\u00ecx\u00f9 qi\u00e1nx\u00edng"],
+    "sign in to see your learner centre": ["Votre carnet vous attend", "N\u01d0 de b\u011bnzi z\u00e0i d\u011bng n\u01d0"],
+    "home": ["Bienvenue chez vous", "Hu\u0101ny\u00edng hu\u00ed ji\u0101"],
+    "courses": ["Choisissez votre route", "Xu\u01cen y\u00ec ti\u00e1o l\u00f9"],
+    "community": ["On avance ensemble", "Y\u00ecq\u01d0 j\u00ecnb\u00f9"],
+    "account": ["Votre place ici", "N\u01d0 de w\u00e8izhi"],
+    "about": ["Notre histoire", "W\u01d2men de g\u00f9shi"],
+    "today": ["Quoi de neuf ?", "Y\u01d2u sh\u00e9nme x\u012bnxi\u0101n sh\u00ec?"],
+    "my learning": ["Votre chemin", "N\u01d0 de l\u00f9"],
+    "admin centre": ["Les coulisses", "M\u00f9h\u00f2u"],
+    "the contest": ["\u00c0 vos marques !", "Y\u00f9b\u00e8i!"],
+    "contest": ["\u00c0 vos marques !", "Y\u00f9b\u00e8i!"],
+    "your questions": ["Respirez, puis r\u00e9pondez", "Xi\u0101n x\u012bq\u00ec"],
+    "results": ["Bravo \u00e0 tous", "D\u00e0ji\u0101 h\u011bn b\u00e0ng"],
+    "contests": ["Qui ose ?", "Shu\u00ed g\u01cen l\u00e1i?"],
+    "sign in to join": ["Un nom, une chance", "Y\u00ed r\u00e9n y\u00ed c\u00ec"],
+    "continue": ["L\u00e0 o\u00f9 vous \u00e9tiez", "C\u00f3ng zh\u00e8l\u01d0 k\u0101ish\u01d0"],
+    "my courses": ["Vos terrains de jeu", "N\u01d0 de l\u00e8yu\u00e1n"],
+    "quiz": ["\u00c0 vous !", "G\u0101i n\u01d0 le!"],
+    "vocabulary": ["Des mots \u00e0 emporter", "D\u00e0i z\u01d2u de c\u00ed"],
+    "grammar": ["Le petit secret", "Xi\u01ceo m\u00ecm\u00ec"],
+    "exercises": ["Essayez, sans peur", "Sh\u00ec y\u00ed sh\u00ec"],
+    "choose your level": ["O\u00f9 allez-vous aujourd\u2019hui ?", "J\u012bnti\u0101n q\u00f9 n\u01cel\u01d0?"]
   };
   var busy = false;
   function paint() {
@@ -2343,4 +2388,158 @@ html:root:root:root:root body main .comm-opt:has(input:checked)::after{backgroun
 html:root:root:root:root body main .chips-row .chip.on,html:root:root:root:root body main a.chip.on{background:var(--p)!important;border-color:var(--p)!important;color:#fff!important}
 </style>
 <style id="errc">html:root:root:root:root body .err{color:#f26b73!important}html:root:root:root:root[data-theme="light"] body .err{color:#c2202c!important}</style>
+<style id="v35">
+/* Identity text, luminous orange (French) or yellow (Chinese) neutrals and progress, soft cards */
+html:root:root:root:root:root[data-community]{--neutral:#ff9f1c;--prog:#ff9f1c;--muted:var(--neutral);--win:#4cc985}
+html:root:root:root:root:root[data-community][data-theme="light"]{--neutral:#a85200;--prog:#d96c00;--muted:var(--neutral);--win:#177a42}
+html:root:root:root:root:root[data-community="mcc"]{--neutral:#ffd23f;--prog:#ffd23f}
+html:root:root:root:root:root[data-community="mcc"][data-theme="light"]{--neutral:#7d5f00;--prog:#c29500}
+html:root:root:root:root:root[data-community] body :is(.site-footer,.ft-line,.ft-line a,.ft-tag,.small,.lead,.label,.flabel,.kind,.sc-kicker,.note,.guide,.td-meta){color:var(--neutral)!important}
+html:root:root:root:root:root[data-community] body :is(main,dialog,.mobile-menu) :is(h2,h3,h4,summary,legend,.eyebrow,.qlegend,.sc-title){color:var(--pt)!important}
+html:root:root:root:root:root[data-community] body .mobile-menu .mm-link strong,html:root:root:root:root:root[data-community] body .menu-row .mbtn[aria-current]{color:var(--pt)!important}
+html:root:root:root:root:root[data-community] body :is(h1,h2,h3) .tl,html:root:root:root:root:root[data-community] body .mm-link .tl{color:var(--neutral)!important;font-weight:500}
+html:root:root:root:root:root body main progress{accent-color:var(--prog)}
+html:root:root:root:root:root body main progress::-webkit-progress-value{background:var(--prog)!important}
+html:root:root:root:root:root body main progress::-moz-progress-bar{background:var(--prog)!important}
+html:root:root:root:root:root body main progress.full::-webkit-progress-value{background:var(--win)!important}
+html:root:root:root:root:root body main progress.full::-moz-progress-bar{background:var(--win)!important}
+/* Cards: one soft tint of the identity colour, flat, no pictures */
+html:root:root:root:root:root[data-community] body main :is(.panel,.card.card.card,.tile,.contact-row,.vb,.quiz.qgrp,.showcase,.cm-item,.sg li,.stats li,.lrow),
+html:root:root:root:root:root[data-community] body :is(dialog,.mobile-menu .mm-link,.mobile-menu .mm-set,#td-news li,#td-soon li){
+  background-image:none!important;background-color:color-mix(in srgb,var(--p) 11%,var(--bg))!important;border:1px solid color-mix(in srgb,var(--p) 30%,transparent)!important;box-shadow:none!important}
+html:root:root:root:root:root[data-community][data-theme="light"] body main :is(.panel,.card.card.card,.tile,.contact-row,.vb,.quiz.qgrp,.showcase,.cm-item,.sg li,.stats li,.lrow),
+html:root:root:root:root:root[data-community][data-theme="light"] body :is(dialog,.mobile-menu .mm-link,.mobile-menu .mm-set,#td-news li,#td-soon li){background-color:color-mix(in srgb,var(--p) 7%,#fff)!important}
+html:root:root:root:root:root body main .vb .quiz.qgrp{background-color:var(--bg)!important}
+html:root:root:root:root:root body main :is(.panel,.card,.tile,.showcase,.vb)::before{background-image:none!important}
+html:root:root:root:root:root body main :is(.tile-ico,.sc-ico,.scene,.vic,.tick,.qmark,.qic){display:none!important}
+/* Buttons: soft identity colour instead of solid blocks */
+html:root:root:root:root:root[data-community] body :is(.btn,.btn-sm,.chip){background-image:none!important;box-shadow:none!important;border-radius:10px}
+html:root:root:root:root:root[data-community] body :is(.btn-red,.chip[aria-pressed="true"],.seg .btn[aria-pressed="true"],a.chip.on,.chips-row .chip.on,#say-sel){
+  background:color-mix(in srgb,var(--p) 26%,var(--bg))!important;border:1px solid var(--p)!important;color:var(--ink)!important}
+html:root:root:root:root:root[data-community] body .btn-line{color:var(--pt)!important;background:transparent!important}
+/* One tick per community */
+html:root:root:root:root:root body main .comm-opt::after{display:none!important}
+html:root:root:root:root:root body main .comm-opt:has(input:checked){outline:0!important}
+/* Cleaner menu: name and a short line, nothing more */
+.mobile-menu .mm-link small{display:none!important}
+.mobile-menu .mm-link .tl{display:block;font-size:max(.8rem,12px)}
+/* News without underlines */
+#td-news{display:grid;gap:.5rem;padding:0;list-style:none}
+#td-news li{padding:.7rem .85rem!important;border-radius:10px;list-style:none;margin:0}
+#td-news a,.ft-line a{text-decoration:none!important}
+#td-news a{display:block;color:var(--ink)!important;font-weight:600;line-height:1.4}
+#td-news a:hover,#td-news a:focus-visible{color:var(--pt)!important}
+#td-news small{display:block;margin-top:.25rem;color:var(--neutral)}
+.fb-tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .7rem}
+html:root body .fb-tabs button{font:600 .85rem var(--font);min-height:40px;padding:.35rem .75rem;border-radius:10px;cursor:pointer;color:var(--ink);background:transparent;border:1px solid color-mix(in srgb,var(--p) 35%,transparent)}
+html:root body .fb-tabs button[aria-pressed="true"]{background:color-mix(in srgb,var(--p) 26%,var(--bg));border-color:var(--p)}
+/* Text and cards that fit any screen */
+html body main :is(p,li,td,label,input,select,textarea){font-size:max(1em,13px)}
+html body main p{text-wrap:pretty}
+html body main :is(h1,h2,h3){text-wrap:balance}
+@media (max-width:600px){html body main :is(.panel,.card,.tile,.vb){padding:1rem!important}html body main :is(.cards,.grid2,.tiles){grid-template-columns:1fr!important}}
+.signed-in main .only-guest{display:none!important}
+/* Community tiles: a soft tint of each platform's own colour, readable in both themes */
+html:root:root:root:root:root body main .tile.tile.tile{--app:var(--p)}
+html:root:root:root:root:root body main .tile.app-wa,html:root:root:root:root:root body main .tile.app-wac{--app:#25d366}
+html:root:root:root:root:root body main .tile.app-fb{--app:#1877f2}
+html:root:root:root:root:root body main .tile.app-tt{--app:#25c7c4}
+html:root:root:root:root:root[data-community] body main .tile.tile.tile:not(.is-soon){background:color-mix(in srgb,var(--app) 16%,var(--bg))!important;border-color:color-mix(in srgb,var(--app) 55%,transparent)!important}
+html:root:root:root:root:root body main .tile.tile.tile :is(h3,p,span,strong,small,a,div){color:var(--ink)!important}
+html:root:root:root:root:root body main details.fold{background:none!important;border:0!important}
+html:root:root:root:root:root[data-community] body main details.fold>summary{background:color-mix(in srgb,var(--p) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--p) 30%,transparent)!important;border-radius:12px}
+#td-soon{display:grid;gap:.4rem;padding:0}
+html:root body #td-soon li{padding:.6rem .85rem;border-radius:10px;list-style:none;margin:0}
+html:root:root:root:root:root[data-community] body main #overall .meter{background:color-mix(in srgb,var(--p) 9%,var(--bg))!important;border-color:color-mix(in srgb,var(--p) 30%,transparent)!important}
+</style>
+<script id="v35-js">
+/* Signed in: the page stops asking the learner to join and points to their next step instead. */
+(function () {
+  var was = null;
+  function put(a, text, href) {
+    if (!a) return;
+    if (!a._g) a._g = [a.textContent, a.getAttribute('href')];
+    var t = text || a._g[0], h = href || a._g[1];
+    if (a.textContent !== t) a.textContent = t;
+    if (a.getAttribute('href') !== h) a.setAttribute('href', h);
+  }
+  function paint() {
+    var on = !!(window.CFA_COMM && window.CFA_COMM.account());
+    document.documentElement.classList.toggle('signed-in', on);
+    put(document.querySelector('.hero .cta .btn-red'), on ? 'Continue your adventure' : '', on ? 'learner.html' : '');
+    put(document.querySelector('.hero .sc-link[href^="courses.html"]'), on ? 'Explore' : '', '');
+    put(document.getElementById('tray-go'), on ? 'My learning' : '', on ? 'learner.html' : '');
+    var h = document.querySelector('.acct-head h1');
+    if (h) { if (!h._g) h._g = h.innerHTML.replace(/<span class="tl"[\s\S]*?<\/span>/, ''); if (was !== on) h.innerHTML = on ? 'Your account <span>and help</span>' : h._g; }
+    var l = document.querySelector('.acct-head .lead');
+    if (l) { if (!l._g) l._g = l.textContent; var t = on ? 'Your communities, the team and your ideas, in one place.' : l._g; if (l.textContent !== t) l.textContent = t; }
+    was = on;
+  }
+  paint();
+  window.addEventListener('storage', paint); window.addEventListener('focus', paint); window.addEventListener('pageshow', paint);
+  document.addEventListener('click', function () { setTimeout(paint, 400); });
+  setInterval(paint, 2000);
+})();
+/* Today panel: football next to the headlines */
+(function () {
+  var nl = document.getElementById('td-news'), hd = document.getElementById('td-news-h'); if (!nl || !hd) return;
+  var TABS = [['', 'Headlines'], ['epl', 'Premier League'], ['nassr', 'Al Nassr \u00b7 Ronaldo'], ['miami', 'Inter Miami \u00b7 Messi']];
+  var bar = document.createElement('div'), list = document.createElement('ul'), cache = {}, cur = '';
+  bar.className = 'fb-tabs'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'News topic');
+  list.id = 'td-news'; nl.id = 'td-news-main'; nl.hidden = false; list.hidden = true;
+  nl.parentNode.insertBefore(bar, nl); nl.parentNode.insertBefore(list, nl.nextSibling);
+  var st = document.createElement('style'); st.textContent = '#td-news-main{display:grid;gap:.5rem;padding:0;list-style:none}#td-news-main[hidden],#td-news[hidden]{display:none}#td-news-main li{padding:.7rem .85rem;border-radius:10px;margin:0;border:1px solid color-mix(in srgb,var(--p) 30%,transparent);background:color-mix(in srgb,var(--p) 9%,var(--bg))}#td-news-main a{display:block;text-decoration:none;color:var(--ink);font-weight:600;line-height:1.4}#td-news-main small{display:block;margin-top:.25rem;color:var(--neutral)}'; document.head.appendChild(st);
+  function row(text, small, url) {
+    var li = document.createElement('li'), a = document.createElement(url ? 'a' : 'span'); a.textContent = text;
+    if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    li.appendChild(a); if (small) { var s = document.createElement('small'); s.textContent = small; li.appendChild(s); } list.appendChild(li);
+  }
+  function show(key) {
+    list.textContent = ''; var got = cache[key];
+    if (!got) return row('Loading\u2026');
+    if (!got.items.length) return row('No football news right now. Try again later.');
+    got.items.slice(0, 6).forEach(function (n) { if (/^https?:\/\//i.test(n.u || '')) row(n.t, n.d, n.u); });
+  }
+  function pick(key) {
+    cur = key; [].forEach.call(bar.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-k') === key); });
+    nl.hidden = !!key; list.hidden = !key; if (!key) return;
+    var lang = document.documentElement.getAttribute('data-course') === 'zh' ? 'zh' : 'fr', ck = key + lang;
+    if (cache[ck]) { cache[key] = cache[ck]; return show(key); }
+    delete cache[key]; show(key);
+    fetch('/api/news?lang=' + lang + '&topic=' + key).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+      cache[ck] = { items: j.topic === key ? j.items || [] : [] }; if (cur === key) { cache[key] = cache[ck]; show(key); }
+    }).catch(function () { cache[key] = { items: [] }; if (cur === key) show(key); });
+  }
+  TABS.forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t[1]; b.setAttribute('data-k', t[0]); b.addEventListener('click', function () { pick(t[0]); }); bar.appendChild(b); });
+  pick('');
+})();
+</script>
+<style id="v36">
+/* Calm course-platform look: orange only in the footer and progress, one soft identity tint, flat and consistent */
+html:root:root:root:root:root:root[data-community]{--neutral:#b6bed0;--muted:#b6bed0;--foot:#ff9f1c;--card:color-mix(in srgb,var(--p) 10%,var(--bg));--edge:color-mix(in srgb,var(--p) 30%,transparent)}
+html:root:root:root:root:root:root[data-community][data-theme="light"]{--neutral:#4b5366;--muted:#4b5366;--foot:#a85200;--card:color-mix(in srgb,var(--p) 6%,#fff)}
+html:root:root:root:root:root:root[data-community="mcc"]{--neutral:#cdbfb6;--muted:#cdbfb6;--foot:#ffd23f}
+html:root:root:root:root:root:root[data-community="mcc"][data-theme="light"]{--neutral:#5e5049;--muted:#5e5049;--foot:#7d5f00}
+html:root:root:root:root:root:root[data-community] body :is(.site-footer,.site-footer *,.ft-line,.ft-line *){color:var(--foot)!important}
+html:root:root:root:root:root:root[data-community] body .site-header{background:var(--bg)!important;background-image:none!important;border-bottom:1px solid var(--edge)!important;box-shadow:none!important}
+html:root:root:root:root:root:root[data-community] body main :is(.panel,.card.card.card,.tile.tile.tile:not(.is-soon),.contact-row,.vb,.quiz.qgrp,.showcase,.cm-item,.sg li,.stats li,.lrow,.entry-list li,.entry-list li > *,#overall .meter,details.fold>summary,.lvl),
+html:root:root:root:root:root:root[data-community] body :is(dialog,.mobile-menu .mm-link,.mobile-menu .mm-set,#td-news li,#td-news-main li,#td-soon li){background-color:var(--card)!important;background-image:none!important;border-color:var(--edge)!important;border-radius:8px!important}
+html:root:root:root:root:root:root body main .entry-list li > *{border-width:0!important;background-color:transparent!important}
+html:root:root:root:root:root:root body main .vb .quiz.qgrp{background-color:var(--bg)!important}
+html:root:root:root:root:root:root body main #results .cards > .card{--sn:var(--p)!important}
+html:root:root:root:root:root:root body main #results .entry-list li{--sn:var(--p)!important}
+html:root:root:root:root:root:root[data-community] body :is(.btn,.btn-sm,.chip,input,select,textarea,.xtab,.fb-tabs button){border-radius:6px!important}
+/* Headings in one colour, labels in sentence case */
+html:root:root:root:root:root:root body main h1,html:root:root:root:root:root:root body main h1 > span:not(.tl):not(.alt){color:var(--ink)!important}
+html:root:root:root:root:root:root body :is(.label,.eyebrow,.kind,.flabel,.sc-kicker,.sc-title,.lvl-tag,legend,.qkind,.mm-lab){text-transform:none!important;letter-spacing:0!important}
+html:root:root:root:root:root:root[data-community] body .showcase .sc-big{color:var(--pt)!important}
+html:root:root:root:root:root:root body main .quizset .qgrp{padding:1rem!important}
+html:root:root:root:root:root:root body main #results .lvl-alt{display:none!important}
+html:root:root:root:root:root:root[data-community] body main .chip:not([aria-pressed="true"]):not(.on){background-color:var(--card)!important;border-color:var(--edge)!important}
+html body main .quizset .qwrite{flex-wrap:wrap}
+html body main .quizset .qwrite input{flex:1 1 8rem;min-width:0;width:auto}
+html body .quizset .qz-foot{flex-wrap:wrap}
+html:root body .quizset .qz-foot .btn{min-width:0!important;flex:0 1 auto}
+@media (max-width:320px){html body main .quizset{padding:.6rem!important}html:root:root:root:root:root:root body main .quizset .qgrp{padding:.6rem!important}}
+</style>
 </body></html>
